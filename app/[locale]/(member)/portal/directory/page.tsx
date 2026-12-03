@@ -1,3 +1,4 @@
+import {inactiveMembership, MembershipRequired} from "@/components/portal/membership-required";
 import {getTranslations, setRequestLocale} from "next-intl/server";
 
 import {DirectoryResults} from "@/components/portal/directory-results";
@@ -21,8 +22,9 @@ export default async function DirectoryPage({params, searchParams}: Props) {
   const search = queryValue(query.q);
   const cursor = queryValue(query.cursor) || null;
   const actor = await requireActor();
-  const page = await searchDirectory(actor, {search, limit: 20}, cursor);
   const t = await getTranslations({locale, namespace: "Portal"});
+  const page = await searchDirectory(actor, {search, limit: 20}, cursor).catch(inactiveMembership);
+  if (page === null) return <MembershipRequired locale={locale} title={t("directory.title")} description={t("activeMembershipRequired")} statusLabel={t("membershipStatus")} />;
 
   return (
     <div className="space-y-8">

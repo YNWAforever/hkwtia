@@ -2,6 +2,7 @@
 
 import {useActionState, useRef} from "react";
 
+import {useActionFormReset} from "@/components/ui/use-action-form-reset";
 import type {AppLocale} from "@/i18n/routing";
 import type {LeadRequestResult} from "@/lib/showcase/lead-actions";
 import {newAttemptId} from "@/lib/random-id";
@@ -33,6 +34,7 @@ export function RequestIntroForm({
   slug: string;
   labels: Labels;
 }>) {
+  const {formRef, allowResetRef} = useActionFormReset();
   const attemptId = useRef<string | null>(null);
   const tokenInput = useRef<HTMLInputElement>(null);
   const [state, formAction, pending] = useActionState(
@@ -45,6 +47,7 @@ export function RequestIntroForm({
         : attemptId.current ?? newAttemptId();
       formData.set("idempotencyKey", attemptId.current);
       const result = await action(formData);
+      allowResetRef.current = result.ok;
       if (result.ok) {
         attemptId.current = null;
         return {status: "success"};
@@ -61,7 +64,7 @@ export function RequestIntroForm({
         ? labels.rateLimited
         : "";
 
-  return <form action={formAction} className="partner-form" noValidate onSubmit={() => {
+  return <form action={formAction} ref={formRef} className="partner-form" noValidate onSubmit={() => {
     attemptId.current ??= newAttemptId();
     if (tokenInput.current) tokenInput.current.value = attemptId.current;
   }}>

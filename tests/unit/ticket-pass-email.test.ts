@@ -42,6 +42,7 @@ const paidOrder: OrderRecord = {
 };
 
 const eventSummary = {
+  visibility: "public", memberOnly: false,
   title: "Edge AI for Builders",
   startsAt: new Date("2026-10-01T10:00:00Z"),
   slug: "edge-ai-for-builders",

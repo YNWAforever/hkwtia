@@ -1,7 +1,8 @@
 import {render, screen} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
 
-vi.mock("next/navigation", () => ({usePathname: () => "/portal/company/listing"}));
+const search = vi.hoisted(() => new URLSearchParams());
+vi.mock("next/navigation", () => ({usePathname: () => "/portal/company/listing", useSearchParams: () => search}));
 vi.mock("next-intl", () => ({useTranslations: () => (key: string) => key}));
 vi.mock("@/components/portal/portal-sign-out-button", () => ({
   PortalSignOutButton: () => <button type="button">Sign out</button>,
@@ -20,6 +21,15 @@ describe("PortalNav", () => {
     const dashboardLink = links.find((link) => link.getAttribute("href") === "/portal");
     expect(dashboardLink).toBeDefined();
     expect(dashboardLink).not.toHaveAttribute("aria-current");
+  });
+
+  it("keeps the selected company on company navigation links", () => {
+    search.set("companyId", "company-two");
+    try {
+      render(<PortalNav locale="en" />);
+      expect(screen.getByRole("link", {name: "company"})).toHaveAttribute("href", "/portal/company?companyId=company-two");
+      expect(screen.getByRole("link", {name: "showcaseListing.nav"})).toHaveAttribute("aria-current", "page");
+    } finally {search.delete("companyId");}
   });
 
   it("renders exactly one real sign-out button, not the old inert span", () => {

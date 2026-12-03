@@ -18,7 +18,8 @@ function makeDependencies(overrides: Record<string, unknown> = {}) {
   return {
     getCompany: async () => ({id: "company-a", seatLimit: 3}),
     listMembers: async () => members,
-    listPendingInvitations: async () => invitations,
+    hasActiveMemberEmail: async (_companyId: string, email: string) => members.some(row => !row.revokedAt && profiles.get(String(row.userId))?.email === email),
+    listPendingInvitations: async () => invitations.filter(row => !row.acceptedAt && !row.revokedAt),
     getProfileByUserId: async (_actor: Actor, userId: string) => profiles.get(userId) ?? null,
     insertInvitation: async (input: unknown) => { const row = {...(input as Record<string, unknown>), id: `inv-${invitations.length + 1}`, acceptedAt: null, revokedAt: null}; invitations.push(row); return row; },
     getInvitationByDigest: async (tokenDigest: string) => invitations.find((candidate) => candidate.tokenDigest === tokenDigest) ?? null,
@@ -35,8 +36,31 @@ function makeDependencies(overrides: Record<string, unknown> = {}) {
 
 describe("transactional company seat service", () => {
   it("rejects invites when active members plus pending invitations reach the seat limit", async () => {
-    const deps = makeDependencies({getCompany: async () => ({id: "company-a", seatLimit: 2}), listMembers: async () => [{id: "m-owner", companyId: "company-a", userId: "owner", role: "owner", revokedAt: null}], listPendingInvitations: async () => [{id: "pending", companyId: "company-a"}]});
+    const deps = makeDependencies({getCompany: async () => ({id: "company-a", seatLimit: 2}), listMembers: async () => [{id: "m-owner", companyId: "company-a", userId: "owner", role: "owner", revokedAt: null}], listPendingInvitations: async () => [{id: "pending", companyId: "company-a", invitedEmail: "pending@example.com"}]});
     await expect(createSeatService(deps).inviteSeat(actor("owner"), "company-a", {email: "new@example.com"})).rejects.toThrow("SEAT_LIMIT_REACHED");
+  });
+  it("reserves one seat per normalized email and retains the originally invited role", async () => {
+    const service = createSeatService(makeDependencies());
+    const first = await service.inviteSeat(actor("owner"), "company-a", {email: "Member@example.com"});
+    const second = await service.inviteSeat(actor("owner"), "company-a", {email: " member@example.com ", role: "admin"});
+    expect(second).toMatchObject({id: first.id, role: "member", token: ""});
+    await service.acceptSeatInvitation(actor("member"), first.token);
+    await expect(service.inviteSeat(actor("owner"), "company-a", {email: "other@example.com"})).resolves.toHaveProperty("token");
+  });
+  it("refuses another role invitation for a colleague who already occupies a seat", async () => {
+    const service = createSeatService(makeDependencies());
+    const invite = await service.inviteSeat(actor("owner"), "company-a", {email: "member@example.com"});
+    await service.acceptSeatInvitation(actor("member"), invite.token);
+    await expect(service.inviteSeat(actor("owner"), "company-a", {email: " Member@example.com ", role: "admin"})).rejects.toThrow("MEMBERSHIP_EXISTS");
+  });
+  it("counts duplicate legacy invitations once and revokes the sibling on acceptance", async () => {
+    const deps = makeDependencies();
+    const service = createSeatService(deps);
+    const invite = await service.inviteSeat(actor("owner"), "company-a", {email: "member@example.com"});
+    const sibling = await deps.insertInvitation({...invite, invitedEmail: " Member@example.com ", role: "admin", tokenDigest: "old-digest"});
+    await expect(service.inviteSeat(actor("owner"), "company-a", {email: "other@example.com"})).resolves.toHaveProperty("token");
+    await service.acceptSeatInvitation(actor("member"), invite.token);
+    expect((await deps.getInvitation?.(sibling.id))?.revokedAt).toBeInstanceOf(Date);
   });
   it("normalizes invitation email and rejects an authenticated user with a different email", async () => {
     const service = createSeatService(makeDependencies());

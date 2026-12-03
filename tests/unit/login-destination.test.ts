@@ -15,6 +15,11 @@ describe("login destination allowlist", () => {
     expect(parseLoginDestination("/admin/members", "member").path).toBe("/portal");
   });
 
+  it("returns a member to the public Launch Pad application after sign-in", () => {
+    expect(parseLoginDestination("/launchpad", "member").path).toBe("/launchpad");
+    expect(parseLoginDestination("/launchpad/other", "member").path).toBe("/portal");
+  });
+
   it("preserves only validated Join plans and owned application hints for members", () => {
     expect(parseLoginDestination(`/join?plan=startup&application=${uuid}`, "member").path)
       .toBe(`/join?plan=startup&application=${uuid}`);

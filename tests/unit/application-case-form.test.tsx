@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ApplicationCaseForm } from "@/components/admin/application-case-form";
 import type { ApplicationCase } from "@/lib/admin/application-case-types";
@@ -76,6 +76,80 @@ describe("application case editor snapshot", () => {
       container.querySelector('input[name="expectedVersion"]'),
     ).toHaveValue(original.version);
   });
+});
+
+describe("application case recovery after a failed save", () => {
+  it("clears a saved note and retries later edits against the last saved version", async () => {
+    const saved = await action();
+    const save = vi.fn().mockResolvedValueOnce(saved).mockResolvedValueOnce({status: "error"}).mockResolvedValueOnce({...saved, version: "later"});
+    const editor = (record: ApplicationCase) => <ApplicationCaseForm record={record} owners={[]} labels={labels} action={save} refreshHref="/admin/members/queue/example"/>;
+    const view = render(editor(original));
+    const note = screen.getByLabelText("Note");
+    const button = screen.getByRole<HTMLButtonElement>("button", {name: "Save"});
+    fireEvent.change(note, {target: {value: "First review"}});
+    await act(async () => {button.form!.requestSubmit();});
+    expect(note).toHaveValue("");
+    expect(button).toBeDisabled();
+    view.rerender(editor({...original, version: saved.version}));
+    fireEvent.change(note, {target: {value: "Second review"}});
+    await act(async () => {button.form!.requestSubmit();});
+    expect(button).toBeEnabled();
+    expect(new FormData(button.form!).get("expectedVersion")).toBe(saved.version);
+    await act(async () => {button.form!.requestSubmit();});
+    expect(save.mock.calls[2][1].get("note")).toBe("Second review");
+  });
+
+  it.each(["conflict", "error"] as const)(
+    "retains the review fields and retry state after a %s result",
+    async (status) => {
+      const save = vi.fn(async () => ({ status }));
+      render(
+        <ApplicationCaseForm
+          record={original}
+          owners={[{ id: "synthetic-owner", name: "Synthetic owner" }]}
+          labels={labels}
+          action={save}
+          refreshHref="/admin/members/queue/example"
+        />,
+      );
+      fireEvent.change(screen.getByLabelText("Owner"), {
+        target: { value: "synthetic-owner" },
+      });
+      fireEvent.change(screen.getByLabelText("Due"), {
+        target: { value: "2030-12-01T10:00" },
+      });
+      fireEvent.change(screen.getByLabelText("Next action"), {
+        target: { value: "await_documents" },
+      });
+      fireEvent.click(screen.getByRole("checkbox", { name: "Website" }));
+      fireEvent.change(screen.getByLabelText("Note"), {
+        target: { value: "Synthetic recovery note" },
+      });
+      const form = screen.getByRole("button", { name: "Save" }).closest("form")!;
+      await act(async () => {
+        form.requestSubmit();
+      });
+      await waitFor(() =>
+        expect(screen.getByRole("alert")).toHaveTextContent(
+          status === "conflict" ? "Conflict" : "Error",
+        ),
+      );
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(screen.getByLabelText("Owner")).toHaveValue("synthetic-owner");
+      expect(screen.getByLabelText("Due")).toHaveValue("2030-12-01T10:00");
+      expect(screen.getByLabelText("Next action")).toHaveValue(
+        "await_documents",
+      );
+      expect(screen.getByRole("checkbox", { name: "Website" })).toBeChecked();
+      expect(screen.getByLabelText("Note")).toHaveValue(
+        "Synthetic recovery note",
+      );
+      expect(
+        form.querySelector('input[name="expectedVersion"]'),
+      ).toHaveValue(original.version);
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+    },
+  );
 });
 
 const proposal = {
@@ -216,6 +290,7 @@ describe("application AI drafting remains separate from manual follow-up", () =>
       screen.getByRole("button", { name: "Draft with AI" }),
     ).toBeDisabled();
     expect(screen.getByText(draftLabels.disabled)).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Note"), {target: {value: "Manual review"}});
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
   it("an enabled request only creates a review link and retains unsaved manual notes", async () => {

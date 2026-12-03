@@ -49,6 +49,18 @@ describe("rendered private media upload form", () => {
     expect(refresh).toHaveBeenCalledOnce();
   });
 
+  it("locks editable inputs for the duration of an upload", async () => {
+    let finish!: (value: Response) => void;
+    vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    const {container} = render(<MediaUploadForm labels={labels}/>);
+    fireEvent.change(container.querySelector("input[type=file]")!, {target: {files: [new File(["image"], "image.png", {type: "image/png"})]}});
+    for (const field of container.querySelectorAll("input[type=text]")) fireEvent.change(field, {target: {value: "Logo"}});
+    fireEvent.click(screen.getByRole("button"));
+    for (const field of container.querySelectorAll("input")) expect(field).toBeDisabled();
+    finish(new Response("{}", {status: 201}));
+    await waitFor(() => expect(screen.getByRole("button")).toBeEnabled());
+  });
+
   it("rejects an over-limit file locally without losing the other fields", async () => {
     const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", {status: 201}));
     render(<MediaUploadForm labels={labels}/>);

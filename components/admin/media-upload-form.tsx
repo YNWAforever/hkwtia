@@ -93,6 +93,7 @@ export function MediaUploadForm({labels}: Readonly<{labels: Labels}>) {
       <label className="text-sm font-semibold md:col-span-2" htmlFor="media-upload-file">
         {labels.file}
         <input
+          disabled={pending}
           accept="image/png,image/jpeg,image/webp"
           aria-describedby="media-upload-file-help"
           className={field}
@@ -107,20 +108,20 @@ export function MediaUploadForm({labels}: Readonly<{labels: Labels}>) {
       </label>
       <label className="text-sm font-semibold" htmlFor="media-upload-alt-en">
         {labels.altEn}
-        <input className={field} id="media-upload-alt-en" maxLength={300} onChange={(event) => setAltEn(event.currentTarget.value)} required type="text" value={altEn}/>
+        <input disabled={pending} className={field} id="media-upload-alt-en" maxLength={300} onChange={(event) => setAltEn(event.currentTarget.value)} required type="text" value={altEn}/>
       </label>
       <label className="text-sm font-semibold" htmlFor="media-upload-alt-zh">
         {labels.altZh}
-        <input className={field} id="media-upload-alt-zh" maxLength={300} onChange={(event) => setAltZh(event.currentTarget.value)} required type="text" value={altZh}/>
+        <input disabled={pending} className={field} id="media-upload-alt-zh" maxLength={300} onChange={(event) => setAltZh(event.currentTarget.value)} required type="text" value={altZh}/>
       </label>
       <p className="text-xs text-muted-foreground md:col-span-2">{labels.altHelp}</p>
       <label className="text-sm font-semibold" htmlFor="media-upload-focal-x">
         {labels.focalX}
-        <input className={field} id="media-upload-focal-x" max={100} min={0} onChange={(event) => setFocalX(event.currentTarget.value)} required step={1} type="number" value={focalX}/>
+        <input disabled={pending} className={field} id="media-upload-focal-x" max={100} min={0} onChange={(event) => setFocalX(event.currentTarget.value)} required step={1} type="number" value={focalX}/>
       </label>
       <label className="text-sm font-semibold" htmlFor="media-upload-focal-y">
         {labels.focalY}
-        <input className={field} id="media-upload-focal-y" max={100} min={0} onChange={(event) => setFocalY(event.currentTarget.value)} required step={1} type="number" value={focalY}/>
+        <input disabled={pending} className={field} id="media-upload-focal-y" max={100} min={0} onChange={(event) => setFocalY(event.currentTarget.value)} required step={1} type="number" value={focalY}/>
       </label>
       <div className="flex items-center justify-end gap-4 md:col-span-2">
         {message ? <p aria-live="polite" className={status === "error" ? "text-sm text-destructive" : "text-sm text-muted-foreground"} role={status === "error" ? "alert" : "status"}>{message}</p> : null}

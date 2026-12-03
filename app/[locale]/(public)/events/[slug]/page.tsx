@@ -21,6 +21,7 @@ import {formatEventDate} from "@/lib/home/format-event-date";
 import {isPrivateMediaDeliveryUrl, isRegistrableMediaUrl} from "@/lib/media/url";
 import {runPublicEventRegistrationAction} from "@/lib/events/registration-action";
 import type {RegistrationActionState} from "@/lib/events/registration-state";
+import {ticketCheckoutLabels} from "@/lib/tickets/checkout-labels";
 import {formatTicketPrice} from "@/lib/tickets/format";
 import {brandedTitle, buildPageMetadata} from "@/lib/metadata";
 import {ogImagePath} from "@/lib/og/resolve-renderer";
@@ -87,13 +88,14 @@ export default async function EventPage({params}: Props) {
   // The spec requires a signed-in member's own details prefilled. The read is
   // caught because it is an optimisation here, not the page's content: an
   // unreachable profile leaves an empty form rather than failing the page.
-  const memberProfile = actor?.kind === "member"
+  const memberProfile = actor?.kind === "member" && displayEvent.registrationMode === "ticketed"
     ? await profilesRepository.getById(actor, actor.profileId).catch(() => null)
     : null;
   const registrationMessages = {registered: t("registration.registered"), waitlist: t("registration.waitlist"), alreadyRegistered: t("registration.alreadyRegistered"), alreadyWaitlisted: t("registration.alreadyWaitlisted"), unauthenticated: t("registration.unauthenticated"), ineligible: t("registration.ineligible"), closed: t("registration.closed"), error: t("registration.error")};
   async function registerAction(state: RegistrationActionState, formData: FormData): Promise<RegistrationActionState> { "use server"; return runPublicEventRegistrationAction(state, formData, {messages: registrationMessages}); }
   const displayStatus = deriveEventDisplayStatus({...displayEvent, confirmedSeats: null, waitlistAvailable: false}, asOf);
   const past = displayStatus.lifecycle === "ended";
+  const ticketSalesClosed = displayEvent.registrationMode === "ticketed" && Date.parse(displayEvent.startsAt) <= asOf.getTime();
   const detailLabels = {date: t("detail.date"), venue: t("detail.venue"), capacity: t("detail.capacity"), format: t("detail.format"), formats: {in_person: t("detail.formats.in_person"), online: t("detail.formats.online"), hybrid: t("detail.formats.hybrid")}, onlineUrl: t("detail.onlineUrl")};
   // Programme B-6 / D-11: the organiser links to its /members page when it has one, and is
   // otherwise a name in the facts grid and an unlinked Event.organizer. The slug alone is the
@@ -114,6 +116,15 @@ export default async function EventPage({params}: Props) {
       : actor === null && displayEvent.registrationMode === "rsvp"
         ? {kind: "guest" as const}
         : {kind: "member" as const};
+  const savedRegistration = actor?.kind === "member" && displayEvent.registrationMode === "rsvp" && !displayEvent.cancelled
+    ? await eventsRepository.getOwnRegistrationStatus(actor, displayEvent.id).catch(() => "unavailable" as const)
+    : null;
+  const statusLabels = {registered: "alreadyRegistered", waitlist: "alreadyWaitlisted", attended: "attended", no_show: "noShow"} as const;
+  const rsvpNotice = savedRegistration === "unavailable"
+    ? <p role="alert">{t("guest.unavailable")}</p>
+    : savedRegistration && savedRegistration !== "cancelled"
+      ? <p role="status">{t(`registration.${statusLabels[savedRegistration]}`)}</p>
+      : null;
   const guestLabels = {
     title: t("guest.title"), name: t("guest.name"), email: t("guest.email"), organisation: t("guest.organisation"), whatsappNumber: t("guest.whatsappNumber"),
     marketingConsent: t("guest.marketingConsent"), consent: t("guest.consent"), website: t("guest.website"), submit: t("guest.submit"), submitting: t("guest.submitting"),
@@ -121,14 +132,7 @@ export default async function EventPage({params}: Props) {
     closed: t("guest.closed"), external: t("guest.external"), unavailable: t("guest.unavailable"),
     requiredField: t("guest.requiredField"), invalidField: t("guest.invalidField"), invalidEmail: t("guest.invalidEmail"), invalidWhatsapp: t("guest.invalidWhatsapp"), errorReference: t("guest.errorReference"),
   };
-  const ticketLabels = {
-    heading: tTicket("heading"), buyerName: tTicket("buyerName"), buyerEmail: tTicket("buyerEmail"),
-    seatCount: tTicket("seatCount"), attendeeName: tTicket("attendeeName"), attendeeEmail: tTicket("attendeeEmail"),
-    website: tTicket("website"), submit: tTicket("submit"), submitting: tTicket("submitting"), refundPolicy: tTicket("refundPolicy"),
-    fillBuyer: tTicket("fillBuyer"), removeSeat: tTicket("removeSeat"), total: tTicket("total"), paymentNature: tTicket("paymentNature"), eventDate: tTicket("eventDate"), fieldErrors: {required: tTicket("fieldErrors.required"), invalid: tTicket("fieldErrors.invalid"), extra: tTicket("fieldErrors.extra")},
-    recoveryLoading: tTicket("recoveryLoading"), recoveryTitle: tTicket("recoveryTitle"), recoverySummary: tTicket("recoverySummary"), recoveryResume: tTicket("recoveryResume"), recoveryChecking: tTicket("recoveryChecking"), recoveryUnavailable: tTicket("recoveryUnavailable"),
-    errors: {INVALID: tTicket("errors.INVALID"), SOLD_OUT: tTicket("errors.SOLD_OUT"), NOT_ELIGIBLE: tTicket("errors.NOT_ELIGIBLE"), EVENT_CLOSED: tTicket("errors.EVENT_CLOSED"), UNAVAILABLE: tTicket("errors.UNAVAILABLE"), RETRY_CHANGED: tTicket("errors.RETRY_CHANGED"), RETRY_EXPIRED: tTicket("errors.RETRY_EXPIRED"), ALREADY_COMPLETED: tTicket("errors.ALREADY_COMPLETED"), RATE_LIMITED: tTicket("errors.RATE_LIMITED")},
-  };
+  const ticketLabels = ticketCheckoutLabels(tTicket);
 
   return (
     <>
@@ -163,6 +167,27 @@ export default async function EventPage({params}: Props) {
                   ) : null}
                 </div>
               </section>
+              {registration.kind === "ticket" || (!displayEvent.cancelled && !past && registration.kind === "guest") ? (
+                <section id="event-registration" className="event-registration" tabIndex={-1} aria-label={registration.kind === "ticket" ? ticketLabels.heading : guestLabels.title}>
+                  {registration.kind === "ticket" ? (
+                    <TicketCheckoutForm
+                      cancelled={displayEvent.cancelled} salesClosed={ticketSalesClosed || past || displayEvent.cancelled}
+                      key={displayEvent.id}
+                      defaultBuyerEmail={memberProfile?.email ?? undefined}
+                      defaultBuyerName={memberProfile?.displayName ?? undefined}
+                      eventId={displayEvent.id}
+                      locale={appLocale}
+                      labels={ticketLabels}
+                      pricePerSeat={tTicket("price", {price: formatTicketPrice(displayEvent.ticketPriceHkdCents, appLocale)})}
+                      unitAmountHkdCents={displayEvent.ticketPriceHkdCents ?? 0}
+                      eventStartsAt={displayEvent.startsAt}
+                      refundPolicyHref={localizedPath(appLocale, "/refund-policy")}
+                    />
+                  ) : (
+                    <GuestRsvpForm action={submitGuestRsvpAction} eventId={displayEvent.id} labels={guestLabels} locale={appLocale} />
+                  )}
+                </section>
+              ) : null}
             </div>
             <aside className="event-detail-aside">
               <h2>{t("detail.asideTitle")}</h2>
@@ -189,31 +214,19 @@ export default async function EventPage({params}: Props) {
               <strong>{t("lifecycle." + displayStatus.lifecycle)}</strong>
             </div>
             <div>
-              {registration.kind === "ticket" ? (
-                <TicketCheckoutForm
-                  defaultBuyerEmail={memberProfile?.email ?? undefined}
-                  defaultBuyerName={memberProfile?.displayName ?? undefined}
-                  eventId={displayEvent.id}
-                  locale={appLocale}
-                  labels={ticketLabels}
-                  pricePerSeat={tTicket("price", {price: formatTicketPrice(displayEvent.ticketPriceHkdCents, appLocale)})}
-                  unitAmountHkdCents={displayEvent.ticketPriceHkdCents ?? 0}
-                  eventStartsAt={displayEvent.startsAt}
-                  refundPolicyHref={localizedPath(appLocale, "/refund-policy")}
-                />
-              ) : registration.kind === "external" ? (
+              {ticketSalesClosed ? null : registration.kind === "external" ? (
                 <a className="button" href={registration.url} rel="noopener noreferrer" target="_blank">{t("detail.registerExternally")}</a>
-              ) : registration.kind === "guest" ? (
-                <GuestRsvpForm action={submitGuestRsvpAction} eventId={displayEvent.id} labels={guestLabels} locale={appLocale} />
-              ) : (
+              ) : registration.kind === "member" ? rsvpNotice ?? (
                 <EventRegistrationForm action={registerAction} eventId={displayEvent.id} links={{ineligible: localizedPath(appLocale, "/membership"), unauthenticated: localizedPath(appLocale, "/join")}} messages={registrationMessages} pendingLabel={t("registration.pending")} registerLabel={t("registration.submit")} />
+              ) : (
+                <a className="button" href="#event-registration">{registration.kind === "ticket" ? ticketLabels.heading : guestLabels.title}</a>
               )}
             </div>
           </div>
         ) : (
           <div className="event-action-bar">
             <div><strong>{t("detail.pastEventLabel")}</strong></div>
-            <div><p>{t("detail.pastEventNotice")}</p></div>
+            <div><p>{t("detail.pastEventNotice")}</p>{rsvpNotice}</div>
           </div>
         )}
       </section>

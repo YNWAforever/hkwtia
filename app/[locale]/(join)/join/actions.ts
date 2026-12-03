@@ -154,6 +154,7 @@ export async function saveProfile(locale: AppLocale, plan: PlanCode, application
         await requirePolicyAcceptanceForApplication(actor,applicationId);
       }else if(formData.get("policyVersion")!==policy.version)return {message:t("policy.stale")};
     }
+    const resumed = applicationId ? await startJoin(actor, {plan, applicationId}) : null;
     const existing = await profilesRepository.getById(actor, actor.profileId);
     // Programme D-7: the join step is the consent source; provenance is stamped
     // here, and completeApplication() only forwards name/locale afterwards.
@@ -177,7 +178,7 @@ export async function saveProfile(locale: AppLocale, plan: PlanCode, application
       email: saved?.email ?? existing?.email ?? null,
       phoneE164: parsed.data.whatsappNumber,
     }).catch(() => undefined);
-    const application = await startJoin(actor, {plan, applicationId});
+    const application = resumed ?? await startJoin(actor, {plan, applicationId});
     const id = application.applicationId;
     if(policyAcceptanceEnabled()&&formData.get("policyAccepted")==="on")await recordPolicyAcceptance(actor,{applicationId:id,policyVersion:String(formData.get("policyVersion"))});
     const companyPlan = ["startup", "corporate"].includes(plan);

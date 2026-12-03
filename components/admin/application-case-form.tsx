@@ -1,4 +1,6 @@
 "use client";
+
+import {useActionFormReset} from "@/components/ui/use-action-form-reset";
 import { useActionState, useState, useRef, useEffect } from "react";
 import type { ApplicationCase } from "@/lib/admin/application-case-types";
 import { useAdminUnsavedChanges } from "@/components/admin/unsaved-changes-guard";
@@ -74,6 +76,10 @@ export function ApplicationCaseForm({
     }>;
   }>;
 }>) {
+  const {formRef} = useActionFormReset();
+  const [note, setNote] = useState("");
+  const [loadedVersion, setLoadedVersion] = useState(record.version);
+  const [savedVersion, setSavedVersion] = useState(loadedVersion);
   const sequence = useRef(0),
     [dirty, setDirty] = useState(false),
     guard = useAdminUnsavedChanges();
@@ -89,8 +95,14 @@ export function ApplicationCaseForm({
     async (previous, data) => {
       const version = sequence.current,
         result = await action(previous, data);
-      if (result.status === "saved" && sequence.current === version)
-        setDirty(false);
+      if (result.status === "saved") {
+        if (result.version) {
+          setLoadedVersion(record.version);
+          setSavedVersion(result.version);
+        }
+        setNote(current => current === data.get("note") ? "" : current);
+        if (sequence.current === version) setDirty(false);
+      }
       return result;
     },
     { status: "idle" },
@@ -114,15 +126,12 @@ export function ApplicationCaseForm({
       setPreparing(false);
     }
   }
-  // Keep unsaved fields attached to the version loaded when editing began.
-  const [loadedVersion] = useState(record.version);
-  const staleCase =
-    record.version !== loadedVersion && record.version !== state.version;
+  // A revalidation can still carry the prop used for the last successful save.
+  const staleCase = record.version !== loadedVersion && record.version !== savedVersion;
   const [selectedMissing, setSelectedMissing] = useState<readonly string[]>(
     record.missingFields,
   );
-  const [nextAction, setNextAction] = useState(record.nextActionCode),
-    [note, setNote] = useState("");
+  const [nextAction, setNextAction] = useState(record.nextActionCode);
   const [showProposal, setShowProposal] = useState(false),
     [keptNote, setKeptNote] = useState(false);
   const [loadedProposalHash] = useState(triageProposal?.factsHash);
@@ -130,7 +139,7 @@ export function ApplicationCaseForm({
     triageProposal &&
     (triageProposal.factsHash !== loadedProposalHash ||
       triageProposal.caseVersion !== loadedVersion ||
-      (state.version && state.version !== triageProposal.caseVersion)),
+      savedVersion !== triageProposal.caseVersion),
   );
   function applyProposal() {
     if (!triageProposal || staleProposal) return;
@@ -171,6 +180,7 @@ export function ApplicationCaseForm({
   return (
     <form
       action={submit}
+      ref={formRef}
       onChange={markDirty}
       className="glass-card space-y-5 p-5 sm:p-6"
     >
@@ -270,7 +280,7 @@ export function ApplicationCaseForm({
       <input
         type="hidden"
         name="expectedVersion"
-        value={state.version ?? loadedVersion}
+        value={savedVersion}
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="grid gap-2">
@@ -376,7 +386,7 @@ export function ApplicationCaseForm({
       ) : null}
       <button
         type="submit"
-        disabled={pending || staleCase}
+        disabled={pending || staleCase || !dirty || !note.trim()}
         className="min-h-11 rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
       >
         {pending ? labels.saving : labels.save}

@@ -1,4 +1,4 @@
-import {fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 const social = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/auth/client", () => ({authClient: {signIn: {social}}}));
@@ -30,6 +30,24 @@ describe("shared sign-in form", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Try again");
     expect(screen.getByRole("alert")).not.toHaveTextContent("internal secret");
   });
+  it.each([true, false])("finishes a server cooldown across reload with storage available=%s", (storageAvailable) => {
+    vi.useFakeTimers();
+    const now = new Date("2030-01-01").getTime();
+    vi.setSystemTime(now);
+    const storage = vi.spyOn(Storage.prototype, "getItem");
+    if (!storageAvailable) storage.mockImplementation(() => {throw new Error("storage disabled");});
+    try {
+      const form = () => render(<SignInForm {...props} googleEnabled={false} retryUntil={now + 30_000}/>);
+      const first = form();
+      act(() => {vi.advanceTimersByTime(10_000);});
+      expect(screen.getByText("Wait 20")).toBeVisible();
+      first.unmount();
+      form();
+      act(() => {vi.advanceTimersByTime(20_001);});
+      expect(screen.getByRole("button", {name: labels.send})).toBeEnabled();
+    } finally {storage.mockRestore(); vi.useRealTimers();}
+  });
+
   it("shows confirmation when the same form receives a new sent result", () => {
     const {rerender} = render(<SignInForm {...props} googleEnabled sent={false}/>);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();

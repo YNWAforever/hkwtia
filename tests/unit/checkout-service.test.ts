@@ -230,12 +230,14 @@ describe("receipt mapping", () => {
       ...{customerEmail: "billing@example.test", description: "private memo"},
       hostedInvoiceUrl: "https://invoice.stripe.test/in_2",
     }, {
-      id: "in_1", created: 1_720_000_000, amountPaid: 100_000, currency: "hkd", status: "open", hostedInvoiceUrl: null,
+      id: "in_open", created: 1_720_000_050, amountPaid: 0, currency: "hkd", status: "open", hostedInvoiceUrl: null,
+    }, {
+      id: "in_1", created: 1_720_000_000, amountPaid: 100_000, currency: "hkd", status: "paid", hostedInvoiceUrl: null,
     }];
     const receipts = await listReceipts(actorFor("user@example.test"), membershipId, setup.dependencies);
     expect(receipts).toEqual([
       {id: "in_2", date: "2024-07-03T09:48:20.000Z", amount: 125_000, currency: "HKD", status: "paid", hostedInvoiceUrl: "https://invoice.stripe.test/in_2"},
-      {id: "in_1", date: "2024-07-03T09:46:40.000Z", amount: 100_000, currency: "HKD", status: "open", hostedInvoiceUrl: null},
+      {id: "in_1", date: "2024-07-03T09:46:40.000Z", amount: 100_000, currency: "HKD", status: "paid", hostedInvoiceUrl: null},
     ]);
     expect(JSON.stringify(receipts)).not.toContain("billing@example.test");
     expect(JSON.stringify(receipts)).not.toContain("private memo");

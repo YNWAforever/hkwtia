@@ -54,7 +54,8 @@ for (const {locale, prefix} of locales) {
     // The field name is the contract; the element is a `<textarea>`, so an
     // `input[name=…]` selector matches nothing and the fill times out.
     await form.locator('textarea[name="descriptionEn"]').fill("Ticket checkout acceptance walk.");
-    await form.locator('input[name="startsAt"]').fill("2026-12-01T19:00");
+    const futureDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+    await form.locator('input[name="startsAt"]').fill(`${futureDate}T19:00`);
     await form.locator('input[name="capacity"]').fill("4");
     await form.locator('select[name="registrationMode"]').selectOption("ticketed");
     // The admin form takes whole HKD dollars and the boundary converts to cents
@@ -76,7 +77,7 @@ for (const {locale, prefix} of locales) {
       await buyerPage.route(`${new URL(baseURL!).origin}/**`,route=>route.continue({headers:{...route.request().headers(),"x-real-ip":proxyIp}}));
     }
     await buyerPage.goto(`${prefix}/events/${slug}`);
-    await expect(buyerPage.getByText(copy.Ticket.heading)).toBeVisible();
+    await expect(buyerPage.getByRole("heading", {name: copy.Ticket.heading})).toBeVisible();
     await buyerPage.locator('input[name="buyerName"]').fill("Ada Lovelace");
     await buyerPage.locator('input[name="buyerEmail"]').fill("ada@example.test");
     // The selected quantity is submitted and the server rejects any missing

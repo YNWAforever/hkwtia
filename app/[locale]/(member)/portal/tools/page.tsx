@@ -1,3 +1,4 @@
+import {inactiveMembership, MembershipRequired} from "@/components/portal/membership-required";
 import {PrivateLink as Link} from "@/components/internal-shell/private-link";
 import {getTranslations, setRequestLocale} from "next-intl/server";
 
@@ -18,9 +19,10 @@ export default async function PortalToolsPage({params}: Props) {
   setRequestLocale(locale);
   const actor = await requireActor();
   const [dashboard, t] = await Promise.all([
-    getDashboard(actor),
+    getDashboard(actor).catch(inactiveMembership),
     getTranslations({locale, namespace: "Portal"}),
   ]);
+  if (!dashboard) return <MembershipRequired locale={locale} title={t("tools.title")} description={t("activeMembershipRequired")} statusLabel={t("membershipStatus")} />;
 
   return (
     <div className="space-y-8">

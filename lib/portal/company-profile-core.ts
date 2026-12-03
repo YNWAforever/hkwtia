@@ -30,14 +30,15 @@ const defaultDependencies: MemberCompanyProfileDependencies = {profiles: company
 
 export type CompanyProfileContext = Readonly<{companyId: string; companyName: string}>;
 
-/** The first company the member manages. Membership alone is not enough: only owners and admins edit the page. */
+/** Resolve an explicit company, or the first manageable company for callers without a selection. */
 export async function loadCompanyProfileContext(
   actor: Actor,
   deps: MemberCompanyProfileDependencies = defaultDependencies,
+  companyId?: string,
 ): Promise<CompanyProfileContext> {
   requireMember(actor);
   const dashboard = await deps.dashboard(actor);
-  const company = dashboard.companies.find((entry) => entry.canManage);
+  const company = dashboard.companies.find(entry => entry.canManage && (companyId === undefined || entry.id === companyId));
   if (!company) throw new Error("NO_MANAGED_COMPANY");
   return {companyId: company.id, companyName: company.displayName};
 }
@@ -47,8 +48,9 @@ export async function saveCompanyProfile(
   actor: Actor,
   input: unknown,
   deps: MemberCompanyProfileDependencies = defaultDependencies,
+  companyId?: string,
 ): Promise<CompanyProfileRow> {
-  const context = await loadCompanyProfileContext(actor, deps);
+  const context = await loadCompanyProfileContext(actor, deps, companyId);
   return deps.profiles.updateProfile(actor, context.companyId, input);
 }
 
@@ -56,7 +58,8 @@ export async function saveCompanyProfile(
 export async function submitCompanyProfile(
   actor: Actor,
   deps: MemberCompanyProfileDependencies = defaultDependencies,
+  companyId?: string,
 ): Promise<CompanyProfileRow> {
-  const context = await loadCompanyProfileContext(actor, deps);
+  const context = await loadCompanyProfileContext(actor, deps, companyId);
   return deps.profiles.submitForReview(actor, context.companyId);
 }

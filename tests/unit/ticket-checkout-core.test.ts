@@ -2,7 +2,7 @@ import {describe, expect, it, vi} from "vitest";
 
 import {ANONYMOUS_ACTOR} from "@/lib/membership/lifecycle";
 
-import {createTicketCheckout, type TicketCheckoutDependencies} from "@/lib/tickets/checkout-core";
+import {createTicketCheckout, retryUnattachedCheckout, type TicketCheckoutDependencies} from "@/lib/tickets/checkout-core";
 
 const now = new Date("2026-09-14T04:00:00Z");
 const seats = [{name: "Ada", email: "ada@example.test"}];
@@ -44,6 +44,9 @@ describe("ticket purchase eligibility", () => {
     await expect(createTicketCheckout({actor, eventId: "ev-1", buyer: {profileId: actor.profileId, name: "Ada", email: "ada@example.test"}, seats, idempotencyKey: "idem-1", locale: "en"}, deps))
       .resolves.toEqual({status: "redirect", url: "https://checkout.stripe.test/1"});
     expect(deps.orders.createOrder).toHaveBeenCalledWith(expect.objectContaining({actor, buyerProfileId: actor.profileId}));
+    expect(deps.stripe.createEventTicketSession).toHaveBeenCalledWith(expect.objectContaining({
+      successUrl: "https://w.test/portal/events/ev-1/tickets?ticket=received", cancelUrl: "https://w.test/portal/events/ev-1/tickets?ticket=cancelled",
+    }));
   });
 
   it("refuses an invite-only event until invitation authority exists", async () => {
@@ -54,6 +57,33 @@ describe("ticket purchase eligibility", () => {
     expect(deps.stripe.createEventTicketSession).not.toHaveBeenCalled();
   });
 });
+describe("retrying the stored order", () => {
+  const storedBuyer = {profileId: null, name: "Ada", email: "ada@example.test"};
+  const member = {kind: "member", userId: "auth-1", profileId: "profile-1"} as const;
+  const storedSeats = seats.map((seat, i) => ({seatId: `seat-${i}`, position: i + 1, attendeeName: seat.name, attendeeEmail: seat.email}));
+  it("replays the original Stripe request after an outage, even if a guest has since signed in", async () => {
+    const base = dependencies();
+    const deps = {...base, orders: {...base.orders, orderById: vi.fn().mockResolvedValue(pendingOrder), orderSeats: vi.fn().mockResolvedValue(storedSeats)}};
+    vi.mocked(deps.stripe.createEventTicketSession).mockRejectedValueOnce(new Error("temporary outage"));
+    const first = await createTicketCheckout({actor: ANONYMOUS_ACTOR, eventId: pendingOrder.eventId, buyer: storedBuyer,
+      seats, idempotencyKey: pendingOrder.idempotencyKey, locale: pendingOrder.buyerLocale}, deps);
+    expect(first).toEqual({status: "error", code: "UNAVAILABLE", orderAccepted: true});
+    const next = await retryUnattachedCheckout(pendingOrder.id, member, {...deps, now: () => new Date(now.getTime() + 60_000)});
+    expect(next).toEqual({status: "redirect", url: "https://checkout.stripe.test/1"});
+    const requests = vi.mocked(deps.stripe.createEventTicketSession).mock.calls;
+    expect(requests).toHaveLength(2);
+    expect(requests[1]).toEqual(requests[0]);
+    expect(vi.mocked(deps.orders.createOrder).mock.calls[1]?.[0]).toMatchObject({actor: ANONYMOUS_ACTOR, buyerProfileId: null, seats, idempotencyKey: pendingOrder.idempotencyKey});
+  });
+  it.each(["refund_pending", "expired"])("retains recovery when a concurrent %s transition has no provider confirmation", async (status) => {
+    const base = dependencies();
+    const deps = {...base, orders: {...base.orders, orderById: vi.fn().mockResolvedValueOnce(pendingOrder).mockResolvedValue({...pendingOrder, status}),
+      orderSeats: vi.fn().mockResolvedValue(storedSeats), createOrder: vi.fn().mockResolvedValue({ok: false, reason: "ATTEMPT_EXPIRED"})}};
+    expect(await retryUnattachedCheckout(pendingOrder.id, member, deps)).toEqual({status: "error", code: "UNAVAILABLE"});
+    expect(deps.stripe.createEventTicketSession).not.toHaveBeenCalled();
+  });
+});
+
 describe("createTicketCheckout", () => {
   it("computes the amount from the event price and redirects to Stripe", async () => {
     const deps = dependencies();
@@ -119,7 +149,7 @@ describe("createTicketCheckout", () => {
       stripe: {createEventTicketSession: vi.fn(), ticketSessionStatus} as never,
     });
     await expect(createTicketCheckout({actor: ANONYMOUS_ACTOR, eventId: "ev-1", buyer: {profileId: null, name: "Ada", email: "ada@example.test"}, seats, idempotencyKey: "idem-1", locale: "en"}, deps))
-      .resolves.toEqual({status: "error", code});
+      .resolves.toEqual({status: "error", code, ...(providerStatus === "expired" ? {orderReleased: true} : {})});
     expect(ticketSessionStatus).toHaveBeenCalledWith("cs_existing");
     if (providerStatus === "expired") expect(deps.orders.expireBySession).toHaveBeenCalledWith("cs_existing", pendingOrder.id);
     expect(deps.stripe.createEventTicketSession).not.toHaveBeenCalled();
@@ -134,7 +164,7 @@ describe("createTicketCheckout", () => {
     });
     await expect(createTicketCheckout({actor: ANONYMOUS_ACTOR, eventId: "ev-1", buyer: {profileId: null, name: "Ada", email: "ada@example.test"},
       seats, idempotencyKey: "idem-1", locale: "en"}, deps))
-      .resolves.toEqual({status: "error", code: "UNAVAILABLE"});
+      .resolves.toEqual({status: "error", code: "UNAVAILABLE", orderAccepted: true});
   });
   it("keeps the key on a Stripe session read failure", async () => {
     const deps = dependencies({
@@ -143,7 +173,7 @@ describe("createTicketCheckout", () => {
       stripe: {createEventTicketSession: vi.fn(), ticketSessionStatus: vi.fn(async () => { throw new Error("provider_down"); })} as never,
     });
     await expect(createTicketCheckout({actor: ANONYMOUS_ACTOR, eventId: "ev-1", buyer: {profileId: null, name: "Ada", email: "ada@example.test"}, seats, idempotencyKey: "idem-1", locale: "en"}, deps))
-      .resolves.toEqual({status: "error", code: "UNAVAILABLE"});
+      .resolves.toEqual({status: "error", code: "UNAVAILABLE", orderAccepted: true});
     expect(deps.stripe.createEventTicketSession).not.toHaveBeenCalled();
   });
   it("sends the event's Chinese title and localized return urls for a zh-HK buyer", async () => {
@@ -197,7 +227,7 @@ describe("createTicketCheckout", () => {
     });
     await expect(createTicketCheckout({actor: ANONYMOUS_ACTOR, eventId: "ev-1", buyer: {profileId: null, name: "Ada", email: "ada@example.test"},
       seats, idempotencyKey: "idem-1", locale: "en"}, deps))
-      .resolves.toEqual({status: "error", code: "RETRY_EXPIRED"});
+      .resolves.toEqual({status: "error", code: "RETRY_EXPIRED", orderReleased: true});
     expect(deps.stripe.createEventTicketSession).not.toHaveBeenCalled();
     expect(deps.orders.expireUnattachedOrder).toHaveBeenCalledWith("order-1");
   });
@@ -211,7 +241,7 @@ describe("createTicketCheckout", () => {
     });
     await expect(createTicketCheckout({actor: ANONYMOUS_ACTOR, eventId: "ev-1", buyer: {profileId: null, name: "Ada", email: "ada@example.test"},
       seats, idempotencyKey: "idem-1", locale: "en"}, deps))
-      .resolves.toEqual({status: "error", code: "UNAVAILABLE"});
+      .resolves.toEqual({status: "error", code: "UNAVAILABLE", orderAccepted: true});
     expect(deps.stripe.createEventTicketSession).not.toHaveBeenCalled();
   });
 
@@ -220,7 +250,7 @@ describe("createTicketCheckout", () => {
       attachSession: vi.fn(async () => false)} as never});
     await expect(createTicketCheckout({actor: ANONYMOUS_ACTOR, eventId: "ev-1", buyer: {profileId: null, name: "Ada", email: "ada@example.test"},
       seats, idempotencyKey: "idem-1", locale: "en"}, deps))
-      .resolves.toEqual({status: "error", code: "UNAVAILABLE"});
+      .resolves.toEqual({status: "error", code: "UNAVAILABLE", orderAccepted: true});
     expect(deps.orders.attachSession).toHaveBeenCalledWith("order-1", "cs_1", "https://checkout.stripe.test/1");
   });
   it("expires the Stripe session at least 30 minutes after the reading taken at the call", async () => {

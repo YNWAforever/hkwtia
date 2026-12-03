@@ -37,7 +37,7 @@ function fixture(claimOverrides: Partial<TicketEmailClaim> = {}, orderOverrides:
     orderById: vi.fn(async () => ({...order, ...orderOverrides})),
     eventSummary: vi.fn(async () => ({
       title: "Edge AI for Builders", startsAt: new Date("2026-10-01T10:00:00Z"),
-      slug: "edge-ai", venue: "WTIA",
+      slug: "edge-ai", venue: "WTIA", visibility: "public", memberOnly: false,
     })),
     orderSeats: vi.fn(async () => [{seatId: "66666666-6666-4666-8666-666666666666", position: 1, attendeeName: "Ada"}]),
     seatsOfOrder: vi.fn(async () => 1),
@@ -70,6 +70,12 @@ describe("ticket email outbox runner", () => {
     expect(outbox.markSent).toHaveBeenCalledWith(noticeId, 1, "test-email-1");
   });
 
+  it("links a private event receipt to the authenticated localized ticket page", async () => {
+    const {dependencies, orders, renderEmail} = fixture({}, {buyerLocale: "zh-HK"});
+    orders.eventSummary.mockResolvedValue({...await orders.eventSummary(), memberOnly: true});
+    await deliverTicketEmailsForOrder(orderId, dependencies, now);
+    expect(renderEmail).toHaveBeenCalledWith(expect.objectContaining({variables: expect.objectContaining({ctaUrl: `https://wtia.test/zh/portal/events/${order.eventId}/tickets`})}));
+  });
   it("records provider latency and aggregate queue health without recipient details", async () => {
     const {dependencies, outbox} = fixture();
     const queueHealth = vi.fn(async () => ({backlog: 499, oldestPendingAgeSeconds: 601}));

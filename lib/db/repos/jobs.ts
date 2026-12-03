@@ -339,6 +339,13 @@ export const jobsRepository = {
             if (!completedAttempt) throw new Error("WEBHOOK_MUTATION_FAILED");
           }
           await insertWebhookLifecycleEnrollment(actor, tx, transition, membership);
+          if (transition.nextStatus === "active") {
+            await tx.execute(sql`UPDATE ${membershipApplications}
+              SET "status" = 'completed', "current_step" = 'complete', "updated_at" = now()
+              WHERE ${membershipApplications.id} = ${command.applicationId}
+                AND ${membershipApplications.planCode} = ${command.planCode}
+                AND ${membershipApplications.status} = 'pending_payment'`);
+          }
         }
 
         // A stale invoice is an ignored observation, including engagement metrics.

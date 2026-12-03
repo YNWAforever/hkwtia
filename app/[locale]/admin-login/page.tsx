@@ -11,7 +11,7 @@ import {siteConfig} from "@/config/site";
 import {Link} from "@/i18n/navigation";
 import type {AppLocale} from "@/i18n/routing";
 import {resolveCurrentLogin} from "@/lib/auth/login-resolution-server";
-import {parseLoginDestination} from "@/lib/auth/login-destination";
+import {loginFeedbackParams, parseLoginDestination} from "@/lib/auth/login-destination";
 import {localizedPath} from "@/lib/urls";
 import {requestAdminLoginLink} from "@/app/[locale]/member-login/actions";
 
@@ -55,9 +55,7 @@ export default async function AdminLoginPage({params, searchParams}: Props) {
     "use server";
     const result = await requestAdminLoginLink({email: formData.get("email"), next: destination}, locale);
     const {redirect} = await import("next/navigation");
-    const target = new URLSearchParams({next: destination});
-    target.set(result.ok ? "sent" : "error", result.ok ? "1" : result.error);
-    if (!result.ok && result.retryAfterSeconds) target.set("wait", String(result.retryAfterSeconds));
+    const target = loginFeedbackParams(destination, result);
     redirect(`${localizedPath(locale, "/admin-login")}?${target.toString()}`);
   }
 
@@ -89,7 +87,7 @@ export default async function AdminLoginPage({params, searchParams}: Props) {
           <p className="mt-3 text-muted-foreground">{t("help")}</p>
           {errorKey(scalar(query.error)) ? <p className="mt-4 text-sm text-destructive" role="alert">{t(errorKey(scalar(query.error))!)}</p> : null}
           <SignInForm action={submitAdminLogin} destination={destination} googleEnabled={process.env.AUTH_GOOGLE_ENABLED === "true"}
-            intent="admin" locale={locale} sent={scalar(query.sent) === "1"} retryAfterSeconds={Math.min(3600, Math.max(0, Number(scalar(query.wait)) || 0))}
+            intent="admin" locale={locale} sent={scalar(query.sent) === "1"} retryUntil={Number(scalar(query.retryUntil)) || 0} retryAfterSeconds={Math.min(3600, Math.max(0, Number(scalar(query.wait)) || 0))}
             labels={{email: t("emailLabel"), send: t("submit"), resend: t("resend"), sending: t("sending"),
               google: t("google"), separator: t("separator"), changeEmail: t("changeEmail"), sent: t("sent"),
               googleUnavailable: t("googleUnavailable"), providerError: t("errors.auth"), maskedTo: t("maskedTo"), waitSeconds: t("waitSeconds")}}/>

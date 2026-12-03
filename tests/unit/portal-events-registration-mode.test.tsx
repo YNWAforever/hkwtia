@@ -21,6 +21,18 @@ const event = (slug: string, registrationMode: string, visibility = "public", ex
 });
 
 describe("member portal event registration modes", () => {
+  it("shows the saved RSVP status, Hong Kong start time and confirmed attendee's join link", async () => {
+    state.events = [
+      {...event("webinar", "rsvp", "members_only"), format: "online", onlineUrl: "https://meeting.example.hk/join", ownRegistrationStatus: "registered"},
+      {...event("full", "rsvp", "members_only"), format: "online", onlineUrl: null, ownRegistrationStatus: "waitlist"},
+    ];
+    const html = renderToStaticMarkup(await MemberEventsPage({params: Promise.resolve({locale: "en"})}));
+    expect(html).toContain("https://meeting.example.hk/join");
+    expect(html).toMatch(/6:00\s*PM|18:00/i);
+    expect(html).toContain("alreadyRegistered");
+    expect(html).toContain("alreadyWaitlisted");
+    expect(html).not.toContain("data-rsvp");
+  });
   it("offers free RSVP only for RSVP events and routes other modes appropriately", async () => {
     state.events = [
       event("free", "rsvp"),
@@ -34,6 +46,6 @@ describe("member portal event registration modes", () => {
     expect(html).toContain('href="https://tickets.example.hk/offsite"');
     expect(html).toContain('href="/events/paid"');
     expect(html).not.toContain('href="/events/private-paid"');
-    expect(html).toContain("events.registrationUnavailable");
+    expect(html).toContain('href="/portal/events/private-paid/tickets"');
   });
 });

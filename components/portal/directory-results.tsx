@@ -58,10 +58,10 @@ export function DirectoryResults({locale, page, query, labels}: Props) {
         </div>
       )}
 
-      {(page.nextCursor || query) ? (
+      {(page.nextCursor || page.previousCursor !== null) ? (
         <nav aria-label={labels.search} className="flex items-center justify-between gap-4 text-sm">
-          <span>{page.nextCursor ? <Link className="rounded-md border border-border px-3 py-2 hover:bg-muted" href={pageHref(locale, query, page.nextCursor)}>{labels.next}</Link> : null}</span>
-          <Link className="rounded-md border border-border px-3 py-2 hover:bg-muted" href={localizedPath(locale, "/portal/directory")}>{labels.previous}</Link>
+          {page.previousCursor !== null ? <Link className="rounded-md border border-border px-3 py-2 hover:bg-muted" href={pageHref(locale, query, page.previousCursor)}>{labels.previous}</Link> : null}
+          {page.nextCursor ? <Link className="ml-auto rounded-md border border-border px-3 py-2 hover:bg-muted" href={pageHref(locale, query, page.nextCursor)}>{labels.next}</Link> : null}
         </nav>
       ) : null}
     </div>

@@ -72,6 +72,14 @@ describe("protected member portal", () => {
     await expect(getDashboard(anonymous, deps)).rejects.toThrow("FORBIDDEN");
   });
 
+  it("uses the same primary membership for the dashboard plan and status", async () => {
+    const [active] = await dependencies().memberships.list(member);
+    const pending = {...active, id: "pending", planCode: "corporate", status: "pending_payment"};
+    const dashboard = await getDashboard(member, dependencies({memberships: {list: async () => [pending, active]}}));
+    expect(dashboard.primaryStatus).toBe("active");
+    expect(dashboard.memberships[0]).toMatchObject({status: "active", planCode: "community"});
+  });
+
   it("returns the member's active status and onboarding next action", async () => {
     const dashboard = await getDashboard(member, dependencies());
 

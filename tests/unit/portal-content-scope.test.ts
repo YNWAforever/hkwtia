@@ -73,6 +73,17 @@ describe("member portal content scope", () => {
     expect(page.items[0]).not.toHaveProperty("phone");
   });
 
+  it("paginates names with equivalent Unicode spellings in both directions", async () => {
+    const rows = ["José", "Jose\u0301", "Zoe"].map((name, index) => directoryRow(`member-${index}`, name));
+    const deps = dependencies({directory: {list: async () => rows}});
+    const page = (cursor: string | null) => searchDirectory(member, {limit: 1}, cursor, deps);
+    const first = await page(null);
+    const second = await page(first.nextCursor);
+    const third = await page(second.nextCursor);
+    expect([first, second, third].map(result => result.items[0].userId)).toEqual(["member-0", "member-1", "member-2"]);
+    expect((await page(third.previousCursor)).items).toEqual(second.items);
+  });
+
   it("uses an opaque cursor for deterministic server pagination", async () => {
     const rows = ["Ava", "Bea", "Cleo", "Dina"].map((name, index) => directoryRow(`member-${index}`, name));
     const deps = dependencies({directory: {list: async () => rows}});
@@ -84,6 +95,20 @@ describe("member portal content scope", () => {
     expect(second.items.map((item) => item.displayName)).toEqual(["Cleo", "Dina"]);
     expect(first.nextCursor).toEqual(expect.any(String));
     expect(second.nextCursor).toBeNull();
+  });
+
+  it("can page backwards from a directly visited last page to the same filtered results", async () => {
+    const rows = ["A", "B", "C", "D", "E"].map(name => directoryRow(name, name));
+    const deps = dependencies({directory: {list: async () => rows}});
+    const search = (cursor: string | null) => searchDirectory(member, {search: "Technology", limit: 2}, cursor, deps);
+    const first = await search(null);
+    const second = await search(first.nextCursor);
+    const third = await search(second.nextCursor);
+    expect(third.nextCursor).toBeNull();
+    expect(third.previousCursor).toBe(first.nextCursor);
+    expect((await search(third.previousCursor!)).items).toEqual(second.items);
+    expect(second.previousCursor).toBe("");
+    expect(first.previousCursor).toBeNull();
   });
 
   it("returns an honest empty document list when no approved resource or receipt exists", async () => {
@@ -100,6 +125,10 @@ describe("member portal content scope", () => {
     await expect(searchDirectory(member, "", null, privateDeps)).rejects.toThrow("MEMBERSHIP_INACTIVE");
   });
 
+  it("keeps an ongoing event until its end time", async () => {
+    const event: EventRecord = {slug: "workshop", startsAt: "2000-01-01T00:00:00Z", endsAt: "2099-01-01T00:00:00Z", venue: "WTIA", image: "/images/event.jpg", namespace: "events.memberMixer"};
+    expect(await getMemberEvents(member, dependencies({events: {list: async () => [event]}}))).toEqual([event]);
+  });
   it("preserves typed event namespaces used for EN and zh-HK translations", async () => {
     const event: EventRecord = {
       slug: "member-mixer",

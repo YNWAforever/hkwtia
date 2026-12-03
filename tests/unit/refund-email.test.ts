@@ -14,6 +14,7 @@ const staff = {kind: "staff" as const, userId: "auth-1", profileId: "p-1"};
 const orderId = "b1a2c3d4-1111-4222-8333-944455566677";
 
 const eventSummary = {
+  visibility: "public", memberOnly: false,
   title: "Edge AI for Builders",
   startsAt: new Date("2026-10-01T10:00:00Z"),
   slug: "edge-ai-for-builders",

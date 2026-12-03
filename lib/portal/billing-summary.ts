@@ -7,6 +7,7 @@ import {stripeBillingAdapter, type StripeBillingAdapter} from "@/lib/billing/str
 
 export type BillingRecovery = "none" | "resume" | "new_checkout" | "support";
 export type BillingMembershipSummary = Readonly<Pick<Membership, "id" | "planCode" | "status" | "companyId"> & {
+  companyName?: string | null;
   canManageBilling: boolean;
   recovery: BillingRecovery;
   subscriptionRef: string | null;
@@ -22,7 +23,7 @@ export type BillingSummary = Readonly<{
   memberships: readonly BillingMembershipSummary[];
 }>;
 export type BillingSummaryDependencies = Readonly<{
-  memberships: Pick<typeof membershipsRepository, "listBilling">;
+  memberships: {listBilling(actor: Actor): Promise<(Membership & {companyName?: string | null})[]>};
   stripe: () => Pick<StripeBillingAdapter, "currentSubscription">;
 }>;
 const defaultDependencies: BillingSummaryDependencies = {memberships: membershipsRepository, stripe: stripeBillingAdapter};
@@ -50,7 +51,7 @@ export async function getBillingSummary(actor: Actor, dependencies: BillingSumma
     } else if (membership.status === "active" && !membership.stripeCustomerId) {
       recovery = "none";
     }
-    return {id: membership.id, planCode: membership.planCode, status: membership.status, companyId: membership.companyId, canManageBilling: true, recovery, subscriptionRef: membership.stripeSubscriptionId, canViewHistory, providerAvailable};
+    return {id: membership.id, planCode: membership.planCode, status: membership.status, companyId: membership.companyId, companyName: membership.companyName, canManageBilling: true, recovery, subscriptionRef: membership.stripeSubscriptionId, canViewHistory, providerAvailable};
   }));
   const primary = memberships[0];
   return {membershipId: primary?.id ?? null, status: primary?.status ?? "none", canManageBilling: Boolean(primary), recovery: primary?.recovery ?? "support", subscriptionRef: primary?.subscriptionRef ?? null, memberships};

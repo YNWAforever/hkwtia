@@ -28,6 +28,16 @@ describe("InternalNavigation", () => {
     }
   });
 
+  it("closes the desktop disclosure on Escape and restores summary focus", () => {
+    const {container} = render(<InternalNavigation groups={groups} labels={labels} currentPath="/portal" />);
+    const menu = container.querySelector("details")!;
+    menu.open = true;
+    const link = menu.querySelector("a")!;
+    link.focus();
+    fireEvent.keyDown(link, {key: "Escape"});
+    expect(menu.open).toBe(false);
+    expect(menu.querySelector("summary")).toHaveFocus();
+  });
   it("opens the mobile drawer, closes on Escape, and returns focus to the trigger", async () => {
     render(<InternalNavigation groups={groups} labels={labels} currentPath="/portal" />);
     const trigger = screen.getByRole("button", {name: labels.openMenu});

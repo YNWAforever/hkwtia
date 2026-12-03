@@ -2,8 +2,9 @@ import "server-only";
 import {membershipGrantValiditySql} from "@/lib/db/repos/membership-grant-sql";
 
 import {alias} from "drizzle-orm/pg-core";
-import {and, eq, gt, inArray, isNull, or, sql} from "drizzle-orm";
+import {and, eq, getTableColumns, inArray, isNull, or, sql} from "drizzle-orm";
 
+import {pendingSeatReservationFilter} from "@/lib/db/repos/seats";
 import {getDb} from "@/lib/db/repos/common";
 import {companies, companyMembers, memberships, profiles, seatInvitations, type CompanyMember, type SeatInvitation} from "@/lib/db/server-schema";
 import {forbidden, requireMember, type Actor, type CompanyRole} from "@/lib/membership/lifecycle";
@@ -20,7 +21,8 @@ export type DirectoryCandidate = Readonly<{
   profileDirectoryVisible: boolean;
   companyDirectoryVisible: boolean;
 }>;
-export type SeatOverview = Readonly<{companyId: string; seatLimit: number; members: CompanyMember[]; invitations: SeatInvitation[]; canManage: boolean; canGrantOwner: boolean}>;
+export type SeatMember = CompanyMember & {displayName: string; email: string | null};
+export type SeatOverview = Readonly<{companyId: string; seatLimit: number; members: SeatMember[]; invitations: SeatInvitation[]; canManage: boolean; canGrantOwner: boolean}>;
 
 export const portalContentRepository = {
   async getCompanyRole(actor: Actor, companyId: string): Promise<CompanyRole | null> {
@@ -53,10 +55,14 @@ export const portalContentRepository = {
     const access = await db.select({companyId: companies.id, seatLimit: memberships.seatLimit, role: companyMembers.role}).from(companies).innerJoin(memberships, eq(memberships.companyId, companies.id)).innerJoin(companyMembers, eq(companyMembers.companyId, companies.id)).where(and(eq(companies.id, companyId), eq(companyMembers.userId, actor.profileId), isNull(companyMembers.revokedAt), inArray(memberships.status, ["active", "past_due", "cancel_at_period_end"]), membershipGrantValiditySql())).limit(1);
     const current = access[0];
     if (!current) forbidden();
+    const canManage = current.role === "owner" || current.role === "admin";
     const [members, invitations] = await Promise.all([
-      db.select().from(companyMembers).where(and(eq(companyMembers.companyId, companyId), isNull(companyMembers.revokedAt))),
-      db.select().from(seatInvitations).where(and(eq(seatInvitations.companyId, companyId), isNull(seatInvitations.acceptedAt), isNull(seatInvitations.revokedAt), gt(seatInvitations.expiresAt, new Date()))),
+      db.select({...getTableColumns(companyMembers), displayName: profiles.displayName,
+        email: canManage ? profiles.email : sql<string | null>`NULL`}).from(companyMembers)
+        .innerJoin(profiles, eq(profiles.id, companyMembers.userId))
+        .where(and(eq(companyMembers.companyId, companyId), isNull(companyMembers.revokedAt))),
+      db.select().from(seatInvitations).where(pendingSeatReservationFilter(companyId)),
     ]);
-    return {companyId, seatLimit: current.seatLimit, members, invitations, canManage: current.role === "owner" || current.role === "admin", canGrantOwner: current.role === "owner"};
+    return {companyId, seatLimit: current.seatLimit, members, invitations, canManage, canGrantOwner: current.role === "owner"};
   },
 };

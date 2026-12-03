@@ -7,7 +7,7 @@ import {
 } from "@/lib/portal/continuation";
 
 describe("PORTAL_CONTINUATIONS", () => {
-  it("lists exactly the Portal's 10 real destinations", () => {
+  it("lists the static portal pages and configured member tools", () => {
     expect(PORTAL_CONTINUATIONS).toEqual([
       "/portal",
       "/portal/profile",
@@ -19,6 +19,7 @@ describe("PORTAL_CONTINUATIONS", () => {
       "/portal/events",
       "/portal/directory",
       "/portal/tools",
+      "/portal/tools/content-calendar",
     ]);
   });
 
@@ -40,6 +41,10 @@ describe("isPortalContinuation", () => {
 
   it("rejects the seat invitation acceptance route even though it is a real page", () => {
     expect(isPortalContinuation("/portal/company/seats/accept")).toBe(false);
+  });
+
+  it.each(["/portal/company?companyId=missing", "/portal/directory?q=one&q=two", "/portal/directory?q=%0a", "/portal/directory?cursor=abc/123", "/portal/tools/content-calendar?token=secret", "/portal/directory?q=x#fragment", `/portal/directory?q=${"a".repeat(257)}`])("rejects invalid route parameters in %s", path => {
+    expect(isPortalContinuation(path)).toBe(false);
   });
 
   it("rejects unrelated paths", () => {
@@ -71,13 +76,14 @@ describe("parsePortalContinuation", () => {
 describe("member event deep links", () => {
   const EVENT = "22222222-2222-4222-8222-222222222222";
 
-  it("accepts the two member event editor shapes so sign-in returns to them", () => {
+  it("returns to the chosen event editor or private checkout after sign-in", () => {
     expect(parsePortalContinuation("/portal/events/new")).toBe("/portal/events/new");
     expect(parsePortalContinuation(`/portal/events/${EVENT}/edit`)).toBe(`/portal/events/${EVENT}/edit`);
+    expect(parsePortalContinuation(`/portal/events/${EVENT}/tickets`)).toBe(`/portal/events/${EVENT}/tickets`);
     expect(isPortalContinuation(`/portal/events/${EVENT.toUpperCase()}/edit`)).toBe(true);
   });
 
-  it("rejects anything under /portal/events that is not new or a v4 uuid edit", () => {
+  it("rejects malformed event destinations", () => {
     expect(parsePortalContinuation("/portal/events/not-a-uuid/edit")).toBe("/portal");
     expect(isPortalContinuation(`/portal/events/${EVENT}`)).toBe(false);
     expect(isPortalContinuation(`/portal/events/${EVENT}/edit/`)).toBe(false);

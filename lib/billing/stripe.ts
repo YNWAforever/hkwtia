@@ -74,6 +74,7 @@ export interface StripeBillingAdapter {
   /** Prove a lost commit against the provider before recording a refund locally. */
   fullyRefundedPaymentIntent(paymentIntentId: string, expectedAmountHkdCents: number): Promise<boolean>;
   createBillingPortalSession(input: PortalSessionInput): Promise<{url: string}>;
+  listInvoicePage(customerId: string, cursor?: string): Promise<{items: InvoiceRecord[]; nextCursor: string | null}>;
   listInvoices(customerId: string): Promise<InvoiceRecord[]>;
 }
 
@@ -92,7 +93,7 @@ type StripeClient = {
   subscriptions: {retrieve(id: string): Promise<Pick<Stripe.Subscription, "id" | "customer" | "status" | "cancel_at_period_end" | "items">>};
   invoices: {list(
     params: Stripe.InvoiceListParams,
-  ): Promise<{data: Array<Pick<Stripe.Invoice, "id" | "created" | "amount_paid" | "currency" | "status" | "hosted_invoice_url">>}>};
+  ): Promise<{data: Array<Pick<Stripe.Invoice, "id" | "created" | "amount_paid" | "currency" | "status" | "hosted_invoice_url">>; has_more?: boolean}>};
   refunds: {
     create(params: {payment_intent: string; metadata?: {eventOrderId: string}}, options?: Stripe.RequestOptions): Promise<Pick<Stripe.Refund, "status">>;
     list(params: {payment_intent: string; limit: number}): Promise<{data: Array<Pick<Stripe.Refund, "status" | "currency" | "amount">>; has_more: boolean}>;
@@ -101,6 +102,15 @@ type StripeClient = {
 };
 
 export function createStripeBillingAdapter(client: StripeClient): StripeBillingAdapter {
+  async function listInvoicePage(customerId: string, cursor?: string) {
+    const result = await client.invoices.list({customer: customerId, status: "paid", limit: 100, ...(cursor ? {starting_after: cursor} : {})});
+    const items = result.data.map(invoice => ({id: invoice.id, created: invoice.created, amountPaid: invoice.amount_paid,
+      currency: invoice.currency, status: invoice.status, hostedInvoiceUrl: invoice.hosted_invoice_url ?? null}));
+    const nextCursor = result.has_more ? items.at(-1)?.id : null;
+    if (result.has_more && (!nextCursor || nextCursor === cursor)) throw new Error("STRIPE_INVOICE_CURSOR_INVALID");
+    return {items, nextCursor: nextCursor ?? null};
+  }
+
   return {
     async createCheckoutSession(input) {
       const session = await client.checkout.sessions.create({
@@ -242,16 +252,19 @@ export function createStripeBillingAdapter(client: StripeClient): StripeBillingA
       return {url: session.url};
     },
 
+    listInvoicePage,
     async listInvoices(customerId) {
-      const result = await client.invoices.list({customer: customerId, limit: 100});
-      return result.data.map((invoice) => ({
-        id: invoice.id,
-        created: invoice.created,
-        amountPaid: invoice.amount_paid,
-        currency: invoice.currency,
-        status: invoice.status,
-        hostedInvoiceUrl: invoice.hosted_invoice_url ?? null,
-      }));
+      const invoices: InvoiceRecord[] = [];
+      const seen = new Set<string>();
+      let cursor: string | undefined;
+      do {
+        const page = await listInvoicePage(customerId, cursor);
+        invoices.push(...page.items);
+        cursor = page.nextCursor ?? undefined;
+        if (cursor && seen.has(cursor)) throw new Error("STRIPE_INVOICE_CURSOR_INVALID");
+        if (cursor) seen.add(cursor);
+      } while (cursor);
+      return invoices;
     },
   };
 }

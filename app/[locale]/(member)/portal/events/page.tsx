@@ -1,3 +1,4 @@
+import {inactiveMembership, MembershipRequired} from "@/components/portal/membership-required";
 import {revalidatePath} from "next/cache";
 import {getTranslations, setRequestLocale} from "next-intl/server";
 import {PrivateLink as Link} from "@/components/internal-shell/private-link";
@@ -21,12 +22,13 @@ export default async function MemberEventsPage({params}: Props) {
   const locale = localeValue as AppLocale;
   setRequestLocale(locale);
   const actor = await requireActor();
-  const events = await getMemberEvents(actor, undefined, locale);
+  const t = await getTranslations({locale, namespace: "Portal"});
+  const events = await getMemberEvents(actor, undefined, locale).catch(inactiveMembership);
+  if (events === null) return <MembershipRequired locale={locale} title={t("events.title")} description={t("activeMembershipRequired")} statusLabel={t("membershipStatus")} />;
   // Null when the member manages no company (or the membership is inactive):
   // the publishing section is then simply absent rather than an error.
   const mine = await listMyCompanyEvents(actor).catch(() => null);
-  const t = await getTranslations({locale, namespace: "Portal"});
-  const formatter = new Intl.DateTimeFormat(locale, {dateStyle: "long", timeZone: "Asia/Hong_Kong"});
+  const formatter = new Intl.DateTimeFormat(locale, {dateStyle: "long", timeStyle: "short", timeZone: "Asia/Hong_Kong"});
   const rows = await Promise.all(events.map(async (event) => {
     if ("title" in event) return event;
     const eventT = await getTranslations({locale, namespace: event.namespace});
@@ -39,13 +41,22 @@ export default async function MemberEventsPage({params}: Props) {
   function registrationControl(event: (typeof rows)[number]) {
     if (!("registrationMode" in event)) return <p className="text-sm text-muted-foreground">{t("events.registrationUnavailable")}</p>;
     if (event.registrationMode === "rsvp") {
+      const status = event.ownRegistrationStatus;
+      if (status && status !== "cancelled") {
+        const message = {registered: "alreadyRegistered", attended: "attended", waitlist: "alreadyWaitlisted", no_show: "noShow"} as const;
+        const showMeeting = (status === "registered" || status === "attended") && (event.format === "online" || event.format === "hybrid");
+        return <div className="space-y-2"><p role="status">{t(`events.${message[status]}`)}</p>
+          {showMeeting && event.onlineUrl ? <a className="text-primary underline" href={event.onlineUrl} rel="noopener noreferrer" target="_blank">{t("events.joinOnline")}</a> : null}
+        </div>;
+      }
       return <EventRegistrationForm action={registerAction} eventId={event.id} links={{ineligible: localizedPath(locale, "/membership"), unauthenticated: localizedPath(locale, "/join")}} messages={messages} pendingLabel={t("events.registering")} registerLabel={t("events.register")}/>;
     }
     if (event.registrationMode === "external" && event.externalRegistrationUrl) {
       return <a className="text-sm font-medium text-primary underline underline-offset-4" href={event.externalRegistrationUrl} rel="noopener noreferrer" target="_blank">{t("events.externalRegister")}</a>;
     }
-    if (event.registrationMode === "ticketed" && event.visibility === "public") {
-      return <Link className="text-sm font-medium text-primary underline underline-offset-4" href={localizedPath(locale, `/events/${event.slug}`)}>{t("events.viewTickets")}</Link>;
+    if (event.registrationMode === "ticketed" && event.visibility !== "invite_only") {
+      const path = event.visibility === "members_only" || event.memberOnly ? `/portal/events/${event.id}/tickets` : `/events/${event.slug}`;
+      return <Link className="text-sm font-medium text-primary underline underline-offset-4" href={localizedPath(locale, path)}>{t("events.viewTickets")}</Link>;
     }
     return <p className="text-sm text-muted-foreground">{t("events.registrationUnavailable")}</p>;
   }

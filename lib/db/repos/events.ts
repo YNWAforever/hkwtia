@@ -6,7 +6,7 @@ import {z} from "zod";
 import {requireAdmin} from "@/lib/auth/authorize";
 import {decodeScopedCursor, encodeScopedCursor, parsePageQuery, type CursorPage} from "@/lib/admin/pagination";
 import {AUDIT_DEMO_EVENT_SLUGS, isAuditDemoEventSlug} from "@/config/demo-events";
-import {getDb} from "@/lib/db/repos/common";
+import {getDb, type Database} from "@/lib/db/repos/common";
 import type {AutomationDatabase, AutomationDatabaseLoader} from "@/lib/db/repos/journeys";
 import {membershipsRepository} from "@/lib/db/repos/memberships";
 import {membershipGrantValiditySql} from "@/lib/db/repos/membership-grant-sql";
@@ -142,7 +142,7 @@ function publicMemoryRow(row: PublicProjectionRow): PublicEventMemoryRow {
   };
 }
 export type PublicEventSource = readonly (Event | PublicEventMemoryRow)[] | Readonly<{list: () => Promise<readonly (Event | PublicEventMemoryRow)[]>}>;
-export type PublicEventReadOptions = Readonly<{status: PublicEventStatus; asOf: Date; locale?: string; limit?: number; offset?: number; filters?: EventFilters; source?: PublicEventSource}>;
+export type PublicEventReadOptions = Readonly<{status: PublicEventStatus; asOf: Date; locale?: string; limit?: number; offset?: number; orderBy?: "start"; filters?: EventFilters; source?: PublicEventSource}>;
 export type PublicEventSlugOptions = Readonly<{asOf: Date; source?: PublicEventSource}>;
 export type MemberEventEligibility = Readonly<{hasEligibleMembership: (actor: Extract<Actor, {kind: "member"}>) => Promise<boolean>}>;
 export type EventMutationDependencies = Readonly<{transaction: <T>(work: (transaction: Readonly<{
@@ -162,8 +162,11 @@ export type EventRegistrationDependencies = Readonly<{transaction: <T>(work: (tr
   insertAudit: (input: EventAudit) => Promise<void>;
 }>) => Promise<T>) => Promise<T>; now?: () => Date; enrollReminder?: (input: EventReminderEnrollmentInput) => Promise<void>}>;
 
+type EventWithRegistration = Event & {ownRegistrationStatus?: RegistrationStatus | null};
+
 export type LocalizedEvent = Readonly<{
   id: string; slug: string; title: string; description: string; startsAt: string; endsAt: string | null;
+  format: Event["format"]; onlineUrl: string | null; ownRegistrationStatus: RegistrationStatus | null;
   venue: string | null; capacity: number | null; memberOnly: boolean; published: boolean; registrationMode: Event["registrationMode"]; visibility: Event["visibility"]; externalRegistrationUrl: string | null;
 }>;
 
@@ -268,14 +271,14 @@ function matchesPublicFilters({event, organiser}: PublicEventMemoryRow, filters:
   return true;
 }
 
-function publicRowsByStatus(rows: readonly PublicEventMemoryRow[], status: PublicEventStatus, asOf: Date, filters: EventFilters = EMPTY_EVENT_FILTERS): PublicEventMemoryRow[] {
+function publicRowsByStatus(rows: readonly PublicEventMemoryRow[], status: PublicEventStatus, asOf: Date, filters: EventFilters = EMPTY_EVENT_FILTERS, orderBy?: "start"): PublicEventMemoryRow[] {
   return rows
     .filter(({event}) => isPubliclyVisible(event))
     .filter(({event}) => status === "open" ? eventBoundary(event) >= asOf : eventBoundary(event) < asOf)
     .filter((row) => matchesPublicFilters(row, filters))
     .toSorted((left, right) => {
       const boundaryOrder = eventBoundary(left.event).getTime() - eventBoundary(right.event).getTime();
-      const timeOrder = status === "open" ? boundaryOrder : -boundaryOrder;
+      const timeOrder = orderBy === "start" ? left.event.startsAt.getTime() - right.event.startsAt.getTime() : status === "open" ? boundaryOrder : -boundaryOrder;
       return timeOrder || left.event.slug.localeCompare(right.event.slug) || left.event.id.localeCompare(right.event.id);
     });
 }
@@ -288,12 +291,13 @@ export async function listPublicEvents(_actor: Actor, options: PublicEventReadOp
   const locale = options.locale ?? "en";
   const filters = options.filters ?? EMPTY_EVENT_FILTERS;
   if (options.source) {
-    const rows = publicRowsByStatus(await publicRowsFrom(options.source), options.status, asOf, filters);
+    const rows = publicRowsByStatus(await publicRowsFrom(options.source), options.status, asOf, filters, options.orderBy);
     return (limit === undefined ? rows : rows.slice(offset, offset + limit)).map((row) => projectPublicEvent(row, locale));
   }
   const boundary = sql<Date>`coalesce(${events.endsAt}, ${events.startsAt})`;
   const predicate = options.status === "open" ? gte(boundary, asOf) : lt(boundary, asOf);
-  const order = options.status === "open" ? [asc(boundary), asc(events.slug), asc(events.id)] : [desc(boundary), asc(events.slug), asc(events.id)];
+  const firstOrder = options.orderBy === "start" ? asc(events.startsAt) : options.status === "open" ? asc(boundary) : desc(boundary);
+  const order = [firstOrder, asc(events.slug), asc(events.id)];
   const database = await getDb();
   const query = database.select(publicProjectionSelection).from(events)
     .leftJoin(media, eq(events.heroMediaId, media.id))
@@ -372,20 +376,45 @@ export async function listFeaturedPublicEvents(
 const eligibleStatuses = ["active", "past_due", "cancel_at_period_end"] as const;
 const defaultMemberEligibility: MemberEventEligibility = {hasEligibleMembership: async (actor) => (await membershipsRepository.list(actor)).some((membership) => (eligibleStatuses as readonly string[]).includes(membership.status))};
 
-export async function listMemberEvents(actor: Actor, source?: EventRows, eligibility: MemberEventEligibility = defaultMemberEligibility): Promise<Event[]> {
-  requireMember(actor);
-  if (!await eligibility.hasEligibleMembership(actor)) throw new Error("MEMBERSHIP_INACTIVE");
-  return sorted((await rowsFrom(source)).filter(isMemberVisible));
+function memberEventWithRegistration(event: Event, ownRegistrationStatus: RegistrationStatus | null): EventWithRegistration {
+  const canJoin = ownRegistrationStatus === "registered" || ownRegistrationStatus === "attended";
+  return {...event, ownRegistrationStatus, onlineUrl: canJoin ? event.onlineUrl : null};
 }
 
-// Members see every published event that is not invite-only. The default
-// source lists the whole table; the in-memory branch applies the same rule
-// so tests exercise the filter the database query would.
+export async function listMemberEvents(actor: Actor, source?: EventRows, eligibility: MemberEventEligibility = defaultMemberEligibility): Promise<EventWithRegistration[]> {
+  requireMember(actor);
+  if (!await eligibility.hasEligibleMembership(actor)) throw new Error("MEMBERSHIP_INACTIVE");
+  if (source) return sorted((await rowsFrom(source)).filter(isMemberVisible)).map(event => memberEventWithRegistration(event, null));
+  const db = await getDb();
+  const rows = await db.select({event: events, ownRegistrationStatus: eventRegistrations.status}).from(events)
+    .leftJoin(eventRegistrations, and(eq(eventRegistrations.eventId, events.id), eq(eventRegistrations.profileId, actor.profileId)))
+    .where(and(eq(events.status, "published"), notInArray(events.visibility, ["invite_only"]), notInArray(events.slug, [...AUDIT_DEMO_EVENT_SLUGS])))
+    .orderBy(asc(events.startsAt), asc(events.slug));
+  return rows.map(({event, ownRegistrationStatus}) => memberEventWithRegistration(event, ownRegistrationStatus));
+}
+
+export async function getMemberTicketEvent(actor: Actor, id: string, locale: string) {
+  requireMember(actor);
+  if (!eventIdSchema.safeParse(id).success) return null;
+  if (!await defaultMemberEligibility.hasEligibleMembership(actor)) throw new Error("MEMBERSHIP_INACTIVE");
+  const db = await getDb();
+  const [event] = await db.select({id: events.id, titleEn: events.titleEn, titleZh: events.titleZh,
+    startsAt: events.startsAt, status: events.status, ticketPriceHkdCents: events.ticketPriceHkdCents}).from(events).where(and(
+    eq(events.id, id), or(and(eq(events.status, "published"), eq(events.published, true)), eq(events.status, "cancelled")), eq(events.registrationMode, "ticketed"),
+    notInArray(events.slug, [...AUDIT_DEMO_EVENT_SLUGS]),
+    or(eq(events.visibility, "members_only"), and(eq(events.visibility, "public"), eq(events.memberOnly, true))),
+  )).limit(1);
+  if (!event || event.ticketPriceHkdCents === null) return null;
+  return {id: event.id, title: locale === "zh-HK" && event.titleZh ? event.titleZh : event.titleEn,
+    startsAt: event.startsAt.toISOString(), cancelled: event.status === "cancelled", ticketPriceHkdCents: event.ticketPriceHkdCents};
+}
+
+// Keep the in-memory visibility rule aligned with the member list query.
 function isMemberVisible(event: Pick<Event, "status" | "visibility" | "slug">): boolean {
   return event.status === "published" && event.visibility !== "invite_only" && !isAuditDemoEventSlug(event.slug);
 }
 
-export function localizeEvent(event: Event, locale: string): LocalizedEvent {
+export function localizeEvent(event: EventWithRegistration, locale: string): LocalizedEvent {
   const useChinese = locale === "zh-HK";
   return {
     id: event.id,
@@ -396,6 +425,9 @@ export function localizeEvent(event: Event, locale: string): LocalizedEvent {
     endsAt: event.endsAt?.toISOString() ?? null,
     venue: event.venue,
     capacity: event.capacity,
+    format: event.format,
+    ownRegistrationStatus: event.ownRegistrationStatus ?? null,
+    onlineUrl: event.ownRegistrationStatus === "registered" || event.ownRegistrationStatus === "attended" ? event.onlineUrl : null,
     memberOnly: event.memberOnly,
     published: event.published,
     registrationMode: event.registrationMode,
@@ -494,6 +526,18 @@ export async function updateEvent(actor: Actor, id: unknown, input: unknown, dep
   });
 }
 
+async function readEventRegistration(db: Pick<Database, "select">, eventId: string, profileId: string) {
+  const [row] = await db.select({status: eventRegistrations.status}).from(eventRegistrations)
+    .where(and(eq(eventRegistrations.eventId, eventId), eq(eventRegistrations.profileId, profileId))).limit(1);
+  return row ?? null;
+}
+
+async function getOwnRegistrationStatus(actor: Actor, eventId: string): Promise<RegistrationStatus | null> {
+  requireMember(actor);
+  const registration = await readEventRegistration(await getDb(), eventId, actor.profileId);
+  return registration?.status ?? null;
+}
+
 async function defaultRegistrationDependencies(): Promise<EventRegistrationDependencies> {
   const db = await getDb();
   return {transaction: (work) => db.transaction(async (tx) => work({
@@ -501,7 +545,7 @@ async function defaultRegistrationDependencies(): Promise<EventRegistrationDepen
     hasEligibleMembership: async (profileId) => Boolean((await tx.select({id: memberships.id}).from(memberships)
       .leftJoin(companyMembers, and(eq(companyMembers.companyId, memberships.companyId), eq(companyMembers.userId, profileId), isNull(companyMembers.revokedAt)))
       .where(and(or(eq(memberships.ownerUserId, profileId), eq(companyMembers.userId, profileId)), inArray(memberships.status, eligibleStatuses), membershipGrantValiditySql())).limit(1))[0]),
-    getRegistration: async (eventId, profileId) => (await tx.select({status: eventRegistrations.status}).from(eventRegistrations).where(and(eq(eventRegistrations.eventId, eventId), eq(eventRegistrations.profileId, profileId))))[0] ?? null,
+    getRegistration: (eventId, profileId) => readEventRegistration(tx, eventId, profileId),
     countRegistered: async (eventId) => {
       // The event row is locked by registerForEvent. Guest RSVP takes the same
       // lock, so both populations contribute to one serialized capacity check.
@@ -1161,6 +1205,7 @@ export const eventsRepository = {
   getForAdmin: getAdminEventById,
   create: createEvent,
   update: updateEvent,
+  getOwnRegistrationStatus,
   register: registerForEvent,
   listAttendees: listEventAttendees,
   listAttendeePage: listEventAttendeePage,

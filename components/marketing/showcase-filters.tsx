@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import type {AppLocale} from "@/i18n/routing";
-import type {ShowcaseFilters as FilterValues} from "@/lib/showcase/contracts";
+import {showcaseFilterLimits, type ShowcaseFilters as FilterValues} from "@/lib/showcase/contracts";
 import {buildShowcaseQuery} from "@/lib/showcase/public";
 import {localizedPath} from "@/lib/urls";
 
@@ -19,7 +19,7 @@ export function ShowcaseFilters({locale, filters, labels}: Readonly<{locale: App
       <div className="directory-search">
         <label htmlFor="q">{labels.search}</label>
         <div>
-          <input defaultValue={filters.q ?? ""} id="q" name="q" />
+          <input defaultValue={filters.q ?? ""} id="q" maxLength={showcaseFilterLimits.q} name="q" />
           <button type="submit">{labels.submit}</button>
         </div>
       </div>
@@ -31,7 +31,7 @@ export function ShowcaseFilters({locale, filters, labels}: Readonly<{locale: App
         {fields.map(([name, label]) => (
           <span key={name}>
             <label className="sr-only" htmlFor={`showcase-${name}`}>{label}</label>
-            <input defaultValue={filters[name] ?? ""} id={`showcase-${name}`} name={name} placeholder={label} />
+            <input defaultValue={filters[name] ?? ""} id={`showcase-${name}`} maxLength={showcaseFilterLimits[name]} name={name} placeholder={label} />
           </span>
         ))}
         <Link className="text-link" href={clearHref}>{labels.clear}</Link>

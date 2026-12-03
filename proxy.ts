@@ -8,6 +8,7 @@ import {
 
 import {authEnv} from "@/lib/config/env";
 import {allowedAdminDestination} from "@/lib/auth/login-destination";
+import {isPortalContinuation, PORTAL_CONTINUATION_HEADER} from "@/lib/portal/continuation";
 import {localizedPath} from "@/lib/urls";
 import {routing} from "./i18n/routing";
 
@@ -129,8 +130,32 @@ export function anonymousAdminLoginRedirect(request: NextRequest): NextResponse 
   return NextResponse.redirect(login, 307);
 }
 
+/**
+ * The member-portal twin of `anonymousAdminLoginRedirect`. The portal layout redirects signed-out
+ * visitors too, but on a direct visit it cannot see the requested path (there is no `next-url`
+ * header), so it always returned the member to `/portal` after sign-in. Only paths already on the
+ * portal continuation allowlist are intercepted; the seat-invitation accept page is not on it.
+ */
+export function anonymousPortalLoginRedirect(request: NextRequest): NextResponse | null {
+  const pathname = request.nextUrl.pathname;
+  const locale = pathname === "/zh" || pathname.startsWith("/zh/") ? "zh-HK" : "en";
+  const internalPath = locale === "zh-HK" ? pathname.slice(3) || "/" : pathname;
+  request.headers.delete(PORTAL_CONTINUATION_HEADER);
+  if (!isPortalContinuation(internalPath)) return null;
+  const target = internalPath + request.nextUrl.search;
+  const destination = isPortalContinuation(target) ? target : internalPath;
+  if (request.cookies.has(NEON_AUTH_SESSION_COOKIE_NAME)) {
+    // next-intl forwards request headers to the layout. The cookie may have expired.
+    request.headers.set(PORTAL_CONTINUATION_HEADER, destination);
+    return null;
+  }
+  const login = new URL(localizedPath(locale, "/member-login"), request.url);
+  login.searchParams.set("next", destination);
+  return NextResponse.redirect(login, 307);
+}
+
 export default async function middleware(request: NextRequest): Promise<NextResponse> {
-  const response=(await neonAuthExchange(request)) ?? anonymousAdminLoginRedirect(request) ?? intlMiddleware(request);
+  const response=(await neonAuthExchange(request)) ?? anonymousAdminLoginRedirect(request) ?? anonymousPortalLoginRedirect(request) ?? intlMiddleware(request);
   if(/(?:^|\/)admin\/cms-preview(?:\/|$)/.test(request.nextUrl.pathname)) {
     response.headers.set("Cache-Control","private, no-store, max-age=0");
     response.headers.set("X-Robots-Tag","noindex, nofollow");

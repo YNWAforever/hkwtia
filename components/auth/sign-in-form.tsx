@@ -16,7 +16,7 @@ type Labels = Readonly<{
 type Props = Readonly<{
   intent: LoginIntent; locale: AppLocale; destination: string;
   action: (formData: FormData) => Promise<void>;
-  googleEnabled: boolean; sent?: boolean; retryAfterSeconds?: number; labels: Labels;
+  googleEnabled: boolean; sent?: boolean; retryUntil?: number; retryAfterSeconds?: number; labels: Labels;
 }>;
 
 export function maskEmail(email: string): string {
@@ -35,30 +35,42 @@ function EmailSubmit({label, pendingLabel, disabled}: {label: string; pendingLab
   </button>;
 }
 
-export function SignInForm({intent, locale, destination, action, googleEnabled, sent = false, retryAfterSeconds = 0, labels}: Props) {
+export function SignInForm({intent, locale, destination, action, googleEnabled, sent = false, retryUntil = 0, retryAfterSeconds = 0, labels}: Props) {
   const [email, setEmail] = useState("");
   const [masked, setMasked] = useState("");
   const [remaining, setRemaining] = useState(retryAfterSeconds);
   const maskKey = `hkwtia-login-mask-${intent}`;
   const waitKey = `hkwtia-login-resend-${intent}`;
   useEffect(() => {
+    const now = Date.now();
+    const validDeadline = (value: number) => Number.isSafeInteger(value) && value > 0 && value <= now + 3_600_000 ? value : 0;
+    let deadline = validDeadline(retryUntil);
+    let recipient = "";
     try {
-      if (retryAfterSeconds > 0) sessionStorage.setItem(waitKey, String(Date.now() + retryAfterSeconds * 1000));
-      const update = () => {
-        setMasked(sessionStorage.getItem(maskKey) ?? "");
-        setRemaining(Math.max(0, Math.ceil((Number(sessionStorage.getItem(waitKey)) - Date.now()) / 1000) || 0));
-      };
-      const initial = setTimeout(update, 0);
-      const timer = setInterval(update, 1000);
-      return () => {clearTimeout(initial); clearInterval(timer);};
-    } catch { return; }
-  }, [maskKey, waitKey, retryAfterSeconds]);
+      recipient = sessionStorage.getItem(maskKey) ?? "";
+      deadline = Math.max(deadline, validDeadline(Number(sessionStorage.getItem(waitKey))));
+    } catch { /* The URL carries the server deadline when storage is unavailable. */ }
+    if (!retryUntil && retryAfterSeconds > 0) {
+      deadline ||= now + Math.min(3600, retryAfterSeconds) * 1000;
+      // Upgrade old relative links in place so a reload cannot restart the timer.
+      const url = new URL(window.location.href);
+      url.searchParams.delete("wait");
+      url.searchParams.set("retryUntil", String(deadline));
+      window.history.replaceState(window.history.state, "", url);
+    }
+    if (deadline) {
+      try {sessionStorage.setItem(waitKey, String(deadline));} catch { /* Storage is optional. */ }
+    }
+    const update = () => setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    const initial = setTimeout(() => {setMasked(recipient); update();}, 0);
+    const timer = setInterval(update, 1000);
+    return () => {clearTimeout(initial); clearInterval(timer);};
+  }, [maskKey, waitKey, retryUntil, retryAfterSeconds]);
 
   function rememberRecipient() {
     try {
       const safeMask = maskEmail(email);
       sessionStorage.setItem(maskKey, safeMask);
-      sessionStorage.setItem(waitKey, String(Date.now() + 60_000));
     } catch { /* Private browser storage may be disabled; the server still limits sends. */ }
   }
 

@@ -2,7 +2,7 @@ import "server-only";
 import {membershipGrantValiditySql} from "@/lib/db/repos/membership-grant-sql";
 
 import {createHash, randomBytes} from "node:crypto";
-import {and, eq, gt, inArray, isNull, sql} from "drizzle-orm";
+import {and, eq, gt, inArray, isNull, sql, type SQL} from "drizzle-orm";
 
 import type {Actor} from "@/lib/membership/lifecycle";
 import {companies, companyMembers, memberships, profiles, seatInvitations, type CompanyMember, type SeatInvitation as DatabaseSeatInvitation} from "@/lib/db/server-schema";
@@ -31,6 +31,7 @@ export type SeatServiceDependencies = {
   getCompany(actor: Actor, companyId: string, transaction?: unknown): Promise<CompanyContext | null>;
   getCompanyById?(companyId: string, transaction?: unknown): Promise<CompanyContext | null>;
   listMembers(companyId: string, transaction?: unknown): Promise<CompanyMember[]>;
+  hasActiveMemberEmail(companyId: string, normalizedEmail: string, transaction?: unknown): Promise<boolean>;
   listPendingInvitations(companyId: string, transaction?: unknown): Promise<DatabaseSeatInvitation[]>;
   getProfileByUserId(actor: Actor, userId: string): Promise<SeatProfile | null>;
   getUserEmail?(actor: Actor): Promise<string | null>;
@@ -42,9 +43,28 @@ export type SeatServiceDependencies = {
   insertMember(input: Pick<CompanyMember, "companyId" | "userId" | "role">, transaction?: unknown): Promise<CompanyMember>;
   getMember?(memberId: string, transaction?: unknown): Promise<CompanyMember | null>;
   updateMember(memberId: string, input: Partial<Pick<CompanyMember, "role" | "revokedAt">>, transaction?: unknown): Promise<CompanyMember | null>;
-  updateInvitation?(invitationId: string, input: Partial<Pick<DatabaseSeatInvitation, "revokedAt">>, transaction?: unknown): Promise<DatabaseSeatInvitation | null>;
+  updateInvitation(invitationId: string, input: Partial<Pick<DatabaseSeatInvitation, "revokedAt">>, transaction?: unknown): Promise<DatabaseSeatInvitation | null>;
   withCompanyTransaction<T>(companyId: string, callback: (transaction: unknown) => Promise<T>): Promise<T>;
 };
+
+function occupiedSeatForEmail(companyId: string, normalizedEmail: SQL | string) {
+  return sql<boolean>`EXISTS (
+    SELECT 1 FROM ${companyMembers} cm JOIN ${profiles} p ON p.id = cm.user_id
+    WHERE cm.company_id = ${companyId} AND cm.revoked_at IS NULL AND (
+      lower(trim(p.email)) = ${normalizedEmail} OR EXISTS (
+        SELECT 1 FROM ${seatInvitations} accepted WHERE accepted.company_id = cm.company_id
+          AND accepted.accepted_by_user_id = cm.user_id AND accepted.accepted_at IS NOT NULL
+          AND lower(trim(accepted.invited_email)) = ${normalizedEmail}
+      )
+    )
+  )`;
+}
+
+/** Exclude historical sibling invitations when that colleague already occupies a seat. */
+export function pendingSeatReservationFilter(companyId: string) {
+  return and(eq(seatInvitations.companyId, companyId), isNull(seatInvitations.acceptedAt), isNull(seatInvitations.revokedAt),
+    gt(seatInvitations.expiresAt, new Date()), sql`NOT ${occupiedSeatForEmail(companyId, sql`lower(trim(${seatInvitations.invitedEmail}))`)}`);
+}
 
 function normalizeEmail(email: string): string {
   const normalized = email.trim().toLowerCase();
@@ -91,10 +111,11 @@ export function createSeatService(deps: SeatServiceDependencies) {
         const members = await deps.listMembers(companyId, transaction);
         const manager = managerFor(actor, members, companyId);
         if (role === "owner" && manager.role !== "owner") throw new SeatServiceError("ROLE_POLICY");
+        if (await deps.hasActiveMemberEmail(companyId, email, transaction)) throw new SeatServiceError("MEMBERSHIP_EXISTS");
         const pending = await deps.listPendingInvitations(companyId, transaction);
-        const existing = pending.find((invitation) => invitation.invitedEmail === email && invitation.role === role);
+        const existing = pending.find((invitation) => normalizeEmail(invitation.invitedEmail) === email);
         if (existing) return {...existing, token: ""};
-        if (activeMembers(members).length + pending.length >= company.seatLimit) throw new SeatServiceError("SEAT_LIMIT_REACHED");
+        if (activeMembers(members).length + new Set(pending.map(invitation => normalizeEmail(invitation.invitedEmail))).size >= company.seatLimit) throw new SeatServiceError("SEAT_LIMIT_REACHED");
         const row = await deps.insertInvitation({
           companyId,
           inviterUserId: actor.profileId,
@@ -106,7 +127,6 @@ export function createSeatService(deps: SeatServiceDependencies) {
           acceptedByUserId: null,
           revokedAt: null,
         }, transaction);
-        void manager;
         return {...row, token};
       });
     },
@@ -124,7 +144,7 @@ export function createSeatService(deps: SeatServiceDependencies) {
         if (invitation.expiresAt.getTime() <= Date.now()) throw new SeatServiceError("INVITATION_EXPIRED");
         const profile = await deps.getProfileByUserId(actor, actor.profileId);
         const actorEmail = normalizeEmail(profile?.email ?? (await deps.getUserEmail?.(actor) ?? ""));
-        if (actorEmail !== invitation.invitedEmail) throw new SeatServiceError("INVITATION_EMAIL_MISMATCH");
+        if (actorEmail !== normalizeEmail(invitation.invitedEmail)) throw new SeatServiceError("INVITATION_EMAIL_MISMATCH");
         await deps.ensureProfile?.(actor, actor.profileId, actorEmail.split("@")[0] || "WTIA member", transaction);
         const company = deps.getCompanyById
           ? await deps.getCompanyById(invitation.companyId, transaction)
@@ -133,9 +153,12 @@ export function createSeatService(deps: SeatServiceDependencies) {
         const members = await deps.listMembers(invitation.companyId, transaction);
         if (activeMembers(members).some((member) => member.userId === actor.profileId)) throw new SeatServiceError("MEMBERSHIP_EXISTS");
         if (activeMembers(members).length >= company.seatLimit) throw new SeatServiceError("SEAT_LIMIT_REACHED");
+        const siblings = (await deps.listPendingInvitations(invitation.companyId, transaction)).filter(row =>
+          row.id !== invitation.id && normalizeEmail(row.invitedEmail) === actorEmail);
         try {
           const member = await deps.insertMember({companyId: invitation.companyId, userId: actor.profileId, role: invitation.role}, transaction);
           await deps.markInvitationAccepted(invitation.id, actor.profileId, transaction);
+          for (const sibling of siblings) await deps.updateInvitation(sibling.id, {revokedAt: new Date()}, transaction);
           return member;
         } catch (error) {
           if (error instanceof Error && /unique|duplicate|company.?user/i.test(error.message)) throw new SeatServiceError("MEMBERSHIP_EXISTS");
@@ -144,10 +167,10 @@ export function createSeatService(deps: SeatServiceDependencies) {
       });
     },
 
-    async revokeSeat(actor: Actor, memberId: string): Promise<void> {
+    async revokeSeat(actor: Actor, memberId: string, expectedCompanyId?: string): Promise<void> {
       requireMember(actor);
       const member = await findMember(deps, memberId);
-      if (!member) throw new SeatServiceError("MEMBER_NOT_FOUND");
+      if (!member || (expectedCompanyId !== undefined && member.companyId !== expectedCompanyId)) throw new SeatServiceError("MEMBER_NOT_FOUND");
       return deps.withCompanyTransaction(member.companyId, async (transaction) => {
         const members = await deps.listMembers(member.companyId, transaction);
         const currentMember = (await findMember(deps, memberId, transaction)) ?? member;
@@ -159,11 +182,11 @@ export function createSeatService(deps: SeatServiceDependencies) {
       });
     },
 
-    async changeSeatRole(actor: Actor, memberId: string, role: SeatRole): Promise<void> {
+    async changeSeatRole(actor: Actor, memberId: string, role: SeatRole, expectedCompanyId?: string): Promise<void> {
       requireMember(actor);
       if (!(["owner", "admin", "member"] as string[]).includes(role)) throw new SeatServiceError("INVALID_ROLE");
       const member = await findMember(deps, memberId);
-      if (!member) throw new SeatServiceError("MEMBER_NOT_FOUND");
+      if (!member || (expectedCompanyId !== undefined && member.companyId !== expectedCompanyId)) throw new SeatServiceError("MEMBER_NOT_FOUND");
       return deps.withCompanyTransaction(member.companyId, async (transaction) => {
         const members = await deps.listMembers(member.companyId, transaction);
         const currentMember = (await findMember(deps, memberId, transaction)) ?? member;
@@ -175,17 +198,17 @@ export function createSeatService(deps: SeatServiceDependencies) {
       });
     },
 
-    async revokeInvitation(actor: Actor, invitationId: string): Promise<void> {
+    async revokeInvitation(actor: Actor, invitationId: string, expectedCompanyId?: string): Promise<void> {
       requireMember(actor);
       if (!deps.getInvitation || !deps.updateInvitation) throw new SeatServiceError("UNSUPPORTED");
       const invitation = await deps.getInvitation(invitationId);
-      if (!invitation || invitation.revokedAt !== null || invitation.acceptedAt !== null) throw new SeatServiceError("INVITATION_NOT_FOUND");
+      if (!invitation || (expectedCompanyId !== undefined && invitation.companyId !== expectedCompanyId) || invitation.revokedAt !== null || invitation.acceptedAt !== null) throw new SeatServiceError("INVITATION_NOT_FOUND");
       return deps.withCompanyTransaction(invitation.companyId, async (transaction) => {
         const current = await deps.getInvitation?.(invitationId, transaction);
         if (!current || current.revokedAt !== null || current.acceptedAt !== null) throw new SeatServiceError("INVITATION_NOT_FOUND");
         const members = await deps.listMembers(invitation.companyId, transaction);
         managerFor(actor, members, invitation.companyId);
-        await deps.updateInvitation?.(invitationId, {revokedAt: new Date()}, transaction);
+        await deps.updateInvitation(invitationId, {revokedAt: new Date()}, transaction);
       });
     },
   };
@@ -219,7 +242,12 @@ async function productionDependencies(): Promise<SeatServiceDependencies> {
     getCompany,
     getCompanyById,
     listMembers: async (companyId, transaction) => ((transaction ?? db) as typeof db).select().from(companyMembers).where(and(eq(companyMembers.companyId, companyId), isNull(companyMembers.revokedAt))),
-    listPendingInvitations: async (companyId, transaction) => ((transaction ?? db) as typeof db).select().from(seatInvitations).where(and(eq(seatInvitations.companyId, companyId), isNull(seatInvitations.acceptedAt), isNull(seatInvitations.revokedAt), gt(seatInvitations.expiresAt, new Date()))),
+    hasActiveMemberEmail: async (companyId, email, transaction) => {
+      const queryDb = (transaction ?? db) as typeof db;
+      const result = await queryDb.execute<{occupied: boolean}>(sql`SELECT ${occupiedSeatForEmail(companyId, email)} AS occupied`);
+      return result.rows[0]?.occupied === true;
+    },
+    listPendingInvitations: async (companyId, transaction) => ((transaction ?? db) as typeof db).select().from(seatInvitations).where(pendingSeatReservationFilter(companyId)),
     getProfileByUserId: async (actor, userId) => {
       if (actor.kind !== "member" || actor.profileId !== userId) forbidden();
       const rows = await db.select({id: profiles.id, displayName: profiles.displayName}).from(profiles).where(eq(profiles.id, userId)).limit(1);
@@ -285,16 +313,16 @@ export async function acceptSeatInvitation(actor: Actor, token: string): Promise
   return (await createSeatService(await productionDependencies()).acceptSeatInvitation(actor, token));
 }
 
-export async function revokeSeat(actor: Actor, memberId: string): Promise<void> {
-  return createSeatService(await productionDependencies()).revokeSeat(actor, memberId);
+export async function revokeSeat(actor: Actor, memberId: string, expectedCompanyId?: string): Promise<void> {
+  return createSeatService(await productionDependencies()).revokeSeat(actor, memberId, expectedCompanyId);
 }
 
-export async function changeSeatRole(actor: Actor, memberId: string, role: SeatRole): Promise<void> {
-  return createSeatService(await productionDependencies()).changeSeatRole(actor, memberId, role);
+export async function changeSeatRole(actor: Actor, memberId: string, role: SeatRole, expectedCompanyId?: string): Promise<void> {
+  return createSeatService(await productionDependencies()).changeSeatRole(actor, memberId, role, expectedCompanyId);
 }
 
-export async function revokeInvitation(actor: Actor, invitationId: string): Promise<void> {
-  return createSeatService(await productionDependencies()).revokeInvitation(actor, invitationId);
+export async function revokeInvitation(actor: Actor, invitationId: string, expectedCompanyId?: string): Promise<void> {
+  return createSeatService(await productionDependencies()).revokeInvitation(actor, invitationId, expectedCompanyId);
 }
 
 export {normalizeEmail};

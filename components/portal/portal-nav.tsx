@@ -1,7 +1,8 @@
 "use client";
 
 import {PrivateLink as Link} from "@/components/internal-shell/private-link";
-import {usePathname} from "next/navigation";
+import {usePathname, useSearchParams} from "next/navigation";
+import {companyPageHref, companyPages} from "@/lib/portal/company-selection";
 import {useTranslations} from "next-intl";
 
 import {portalNavigationGroups} from "@/config/internal-navigation";
@@ -28,17 +29,21 @@ const linkLabelKeys = {
 
 export function PortalNav({locale}: Readonly<{locale: AppLocale}>) {
   const pathname = usePathname();
+  const companyId = useSearchParams().get("companyId");
   const t = useTranslations("Portal");
   const tCommon = useTranslations("Common");
 
   const groups: readonly InternalNavGroup[] = portalNavigationGroups.map((group) => ({
     id: group.id,
     label: t("navigation"),
-    links: group.links.map((link) => ({
-      id: link.id,
-      href: localizedPath(locale, link.href),
-      label: t(linkLabelKeys[link.id]),
-    })),
+    links: group.links.map((link) => {
+      const companyPath = companyPages.find(path => path === link.href);
+      return {
+        id: link.id,
+        href: companyPath && companyId ? companyPageHref(locale, companyPath, companyId) : localizedPath(locale, link.href),
+        label: t(linkLabelKeys[link.id]),
+      };
+    }),
   }));
 
   return (

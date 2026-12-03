@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
       response.cookies.delete(TICKET_RECOVERY_COOKIE);
       return response;
     }
-    if (capability.eventId !== eventId.data) return notFound();
+    if (capability.eventId !== eventId.data && summary?.status !== "pending") return notFound();
     return summary ? NextResponse.json(summary, {headers: privateHeaders}) : notFound();
   } catch {
     return NextResponse.json({status: "unavailable"}, {status: 503, headers: privateHeaders});

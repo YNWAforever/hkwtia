@@ -100,7 +100,7 @@ export function isPortalMembershipStatus(status: Membership["status"]): status i
   return (portalMembershipStatuses as readonly string[]).includes(status);
 }
 
-function primaryMembership(memberships: readonly DashboardMembership[]): DashboardMembership {
+function compareMemberships(a: DashboardMembership, b: DashboardMembership): number {
   const rank: Record<DashboardMembership["status"], number> = {
     active: 5,
     past_due: 4,
@@ -108,7 +108,7 @@ function primaryMembership(memberships: readonly DashboardMembership[]): Dashboa
     pending_review: 2,
     pending_payment: 1,
   };
-  return [...memberships].sort((a, b) => rank[b.status] - rank[a.status])[0];
+  return rank[b.status] - rank[a.status] || a.id.localeCompare(b.id);
 }
 
 /** Read the member dashboard only after an actor and a recoverable membership are verified. */
@@ -123,7 +123,7 @@ export async function getDashboard(
   // profile or company-private queries to run.
   const memberships = (await deps.memberships.list(actor))
     .filter((membership): membership is PortalMembershipRecord & {status: PortalMembershipStatus} => isPortalMembershipStatus(membership.status))
-    .map((membership) => ({...membership, applicationId: membership.applicationId ?? null, cancelAtPeriodEnd: membership.cancelAtPeriodEnd ?? false, billingPeriodStart: membership.billingPeriodStart ?? null, billingPeriodEnd: membership.billingPeriodEnd ?? null} satisfies DashboardMembership));
+    .map((membership) => ({...membership, applicationId: membership.applicationId ?? null, cancelAtPeriodEnd: membership.cancelAtPeriodEnd ?? false, billingPeriodStart: membership.billingPeriodStart ?? null, billingPeriodEnd: membership.billingPeriodEnd ?? null} satisfies DashboardMembership)).sort(compareMemberships);
   if (memberships.length === 0) throw new Error("MEMBERSHIP_INACTIVE");
 
   const profile = await deps.profiles.getById(actor, actor.profileId);
@@ -176,7 +176,7 @@ export async function getDashboard(
     },
     memberships,
     companies,
-    primaryStatus: primaryMembership(memberships).status,
+    primaryStatus: memberships[0].status,
     onboarding: {
       completedSteps: Number(profileComplete) + Number(companyComplete),
       totalSteps: 2,

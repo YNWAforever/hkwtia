@@ -2,7 +2,7 @@ import {renderToStaticMarkup} from "react-dom/server";
 import type {ReactNode} from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
-const events = vi.hoisted(() => ({getPublicBySlug: vi.fn()}));
+const events = vi.hoisted(() => ({getPublicBySlug: vi.fn(), getOwnRegistrationStatus: vi.fn(async () => null as string | null)}));
 const auth = vi.hoisted(() => ({getActor: vi.fn(async () => null as unknown)}));
 const profiles = vi.hoisted(() => ({getById: vi.fn(async () => null as unknown)}));
 
@@ -13,12 +13,13 @@ vi.mock("@/lib/auth/actor", () => ({getActor: auth.getActor, requireActor: vi.fn
 vi.mock("@/lib/events/guest-registration-action", () => ({submitGuestRsvpAction: vi.fn()}));
 vi.mock("@/components/marketing/guest-rsvp-form", () => ({GuestRsvpForm: ({eventId}: {eventId: string}) => <div data-event-id={eventId} data-guest-rsvp-form="true" />}));
 vi.mock("@/components/marketing/ticket-checkout-form", () => ({
-  TicketCheckoutForm: ({eventId, pricePerSeat, defaultBuyerName, defaultBuyerEmail}: {eventId: string; pricePerSeat: string; defaultBuyerName?: string; defaultBuyerEmail?: string}) => (
+  TicketCheckoutForm: ({eventId, pricePerSeat, defaultBuyerName, defaultBuyerEmail, salesClosed}: {salesClosed?: boolean; eventId: string; pricePerSeat: string; defaultBuyerName?: string; defaultBuyerEmail?: string}) => (
     <div
       data-default-buyer-email={defaultBuyerEmail}
       data-default-buyer-name={defaultBuyerName}
       data-event-id={eventId}
       data-price-per-seat={pricePerSeat}
+      data-sales-closed={salesClosed}
       data-ticket-checkout-form="true"
     />
   ),
@@ -95,6 +96,16 @@ describe("event detail page donor markup", () => {
     expect(rendered).not.toContain("pastEventLabel");
   });
 
+  it.each([["ticketed", "ticket-checkout"], ["rsvp", "guest-rsvp"]])("keeps the %s form in page flow and links to it from the fixed bar", async (mode, form) => {
+    events.getPublicBySlug.mockResolvedValue(event("2030-01-02T09:00:00.000Z", {registrationMode: mode, ticketPriceHkdCents: 10000}));
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(await EventPage(props)), "text/html");
+    const registration = doc.querySelector(`[data-${form}-form]`)!;
+    expect(registration.closest(".event-action-bar")).toBeNull();
+    const target = doc.querySelector(".event-action-bar a")?.getAttribute("href");
+    expect(target).toMatch(/^#/);
+    expect(doc.getElementById(target!.slice(1))?.contains(registration)).toBe(true);
+  });
+
   it("keeps the member registration form for a signed-in visitor", async () => {
     auth.getActor.mockResolvedValue({kind: "member", userId: "u", profileId: "p"});
     events.getPublicBySlug.mockResolvedValue(event("2030-01-02T09:00:00.000Z"));
@@ -103,6 +114,38 @@ describe("event detail page donor markup", () => {
 
     expect(rendered).toContain('data-registration-form="true"');
     expect(rendered).not.toContain('data-guest-rsvp-form="true"');
+  });
+
+  it.each([["registered", "alreadyRegistered"], ["waitlist", "alreadyWaitlisted"], ["attended", "attended"], ["no_show", "noShow"]])("shows a member's saved %s status on arrival", async (status, label) => {
+    const member = {kind: "member", userId: "u", profileId: "p"};
+    auth.getActor.mockResolvedValue(member);
+    const record = event("2030-01-02T09:00:00.000Z");
+    events.getPublicBySlug.mockResolvedValue(record);
+    events.getOwnRegistrationStatus.mockResolvedValueOnce(status);
+    const rendered = renderToStaticMarkup(await EventPage(props));
+    expect(rendered).toContain(`registration.${label}`);
+    expect(rendered).not.toContain("data-registration-form");
+    expect(events.getOwnRegistrationStatus).toHaveBeenCalledExactlyOnceWith(member, record.id);
+  });
+
+  it("shows recorded attendance alongside the past-event notice", async () => {
+    auth.getActor.mockResolvedValue({kind: "member", userId: "u", profileId: "p"});
+    events.getPublicBySlug.mockResolvedValue(event("2020-01-02T09:00:00.000Z", {startsAt: "2020-01-01T09:00:00.000Z"}));
+    events.getOwnRegistrationStatus.mockResolvedValueOnce("attended");
+    const rendered = renderToStaticMarkup(await EventPage(props));
+    expect(rendered).toContain("detail.pastEventNotice");
+    expect(rendered).toContain("registration.attended");
+    expect(rendered).not.toContain("data-registration-form");
+  });
+
+  it("offers a fresh RSVP after cancellation and reports a failed status read", async () => {
+    auth.getActor.mockResolvedValue({kind: "member", userId: "u", profileId: "p"});
+    events.getPublicBySlug.mockResolvedValue(event("2030-01-02T09:00:00.000Z"));
+    events.getOwnRegistrationStatus.mockResolvedValueOnce("cancelled").mockRejectedValueOnce(new Error("read failed"));
+    expect(renderToStaticMarkup(await EventPage(props))).toContain("data-registration-form");
+    const failed = renderToStaticMarkup(await EventPage(props));
+    expect(failed).toContain("guest.unavailable");
+    expect(failed).not.toContain("data-registration-form");
   });
 
   it("falls back to the guest form when the session read fails rather than 500ing the public page", async () => {
@@ -152,6 +195,16 @@ describe("event detail page donor markup", () => {
     expect(member).toContain('data-default-buyer-email="ada@example.hk"');
     expect(member).not.toContain('data-registration-form="true"');
     expect(profiles.getById).toHaveBeenCalledWith({kind: "member", userId: "u", profileId: "p"}, "p");
+  });
+
+  it("closes ticket sales at the start of an ongoing event", async () => {
+    const start = new Date(Date.now() - 1000).toISOString();
+    const end = new Date(Date.now() + 3600000).toISOString();
+    events.getPublicBySlug.mockResolvedValue(event(end, {startsAt: start, registrationMode: "ticketed", ticketPriceHkdCents: 25_000}));
+    const rendered = renderToStaticMarkup(await EventPage(props));
+    expect(rendered).toContain('data-sales-closed="true"');
+    expect(rendered).not.toContain('href="#event-registration"');
+    expect(rendered).toContain('data-ticket-checkout-form="true"');
   });
 
   it("shows the past-event action bar instead of any registration form once the boundary has passed", async () => {

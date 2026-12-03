@@ -26,6 +26,18 @@ function organiser(name: string, slug: string | null, publicProfileStatus: Publi
 }
 
 describe("repository-backed Event visibility", () => {
+  it("paginates the calendar by start time across long and short events", async () => {
+    const long = event("course", {startsAt: asOf, endsAt: new Date("2030-02-01")});
+    const short = event("briefing", {startsAt: new Date("2030-01-02"), endsAt: null});
+    const query = {orderBy: "start" as const, status: "open" as const, asOf, limit: 1, source: [short, long]};
+    expect((await listPublicEvents(anonymous, query))[0].slug).toBe("course");
+    expect((await listPublicEvents(anonymous, {...query, offset: 1}))[0].slug).toBe("briefing");
+  });
+  it("withholds an unregistered member's private meeting URL at the repository boundary", async () => {
+    const webinar = event("webinar", {memberOnly: true, format: "online", onlineUrl: "https://example.hk/meeting"});
+    const [item] = await listMemberEvents(member, [webinar], {hasEligibleMembership: async () => true});
+    expect(item.onlineUrl).toBeNull();
+  });
   it("preserves registration mode and destination in the member portal event projection", () => {
     const projected = localizeEvent(event("offsite", {
       registrationMode: "external",

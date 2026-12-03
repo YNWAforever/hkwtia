@@ -19,12 +19,16 @@ function appRouteForPage(appRoot: string, file: string): string {
 }
 
 /**
- * Every page route under `app/[locale]`, as the App Router sees it: route groups stripped,
+ * Every content page under `app/[locale]`, with route groups stripped and
  * dynamic segments kept in bracket form (`/events/[slug]`, `/about/history`,
  * `/portal/company/seats`). This is the real destination surface, so redirect and parity tests
  * check against it rather than a hand-maintained list that drifts as pages are added.
  */
 export function listAppRoutes(root = process.cwd()): string[] {
   const appRoot = resolve(root, "app", "[locale]");
-  return filesNamed(appRoot, "page.tsx").map((file) => appRouteForPage(appRoot, file));
+  // The localized fallback always returns HTTP 404, so it cannot serve a redirect destination.
+  const localizedNotFound = join(appRoot, "(public)", "[...rest]", "page.tsx");
+  return filesNamed(appRoot, "page.tsx")
+    .filter((file) => file !== localizedNotFound)
+    .map((file) => appRouteForPage(appRoot, file));
 }

@@ -9,6 +9,7 @@ import {renderEmail} from "@/lib/email/render";
 import type {EmailVariables} from "@/lib/email/catalog";
 import {createConfiguredEmailTransport} from "@/lib/email/transport";
 import type {TicketProcessor, TicketWebhookCommand} from "@/lib/billing/webhook-service";
+import {ticketEventPath} from "@/lib/tickets/eligibility";
 import {localizedPath} from "@/lib/urls";
 import {signPassToken} from "@/lib/tickets/pass-token";
 import {deliverTicketEmailsForOrder, productionTicketEmailDependencies} from "@/lib/billing/ticket-email-runner";
@@ -55,7 +56,7 @@ function formatEventDate(value: Date, locale: "en" | "zh-HK"): string {
   }).format(value);
 }
 
-type EventSummary = Readonly<{title: string; startsAt: Date; slug: string; venue: string | null}>;
+type EventSummary = NonNullable<Awaited<ReturnType<EventOrdersRepository["eventSummary"]>>>;
 
 type TicketEmailTemplate = "event_ticket_confirmation" | "event_ticket_refunded" | "event_ticket_refund_failed" | "event_ticket_pass";
 
@@ -76,7 +77,7 @@ async function sendTicketEmail(
 ): Promise<void> {
   const eventTitle = event?.title ?? "";
   const ctaUrl = overrides.ctaUrl ?? (event
-    ? `${dependencies.appUrl}${localizedPath(order.buyerLocale, `/events/${event.slug}`)}`
+    ? `${dependencies.appUrl}${ticketEventPath(order.buyerLocale, order.eventId, event)}`
     : dependencies.appUrl);
   try {
     // Every placeholder the copy uses must be supplied here: the renderer throws

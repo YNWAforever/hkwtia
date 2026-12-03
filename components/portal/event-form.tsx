@@ -1,7 +1,8 @@
 "use client";
 
-import {useActionState, useRef, useState} from "react";
+import {useActionState, useCallback, useRef, useState} from "react";
 
+import {useActionFormReset} from "@/components/ui/use-action-form-reset";
 import {HeroUpload, type HeroUploadLabels} from "@/components/portal/hero-upload";
 import type {MemberEventFormState} from "@/lib/events/member-actions";
 import type {MemberEventView} from "@/lib/events/member-contract";
@@ -40,7 +41,12 @@ export function EventForm({values, labels, action, canSubmit, canSaveDraft = tru
   const [state, dispatch, pending] = useActionState(action, initial);
   const [heroMediaId, setHeroMediaId] = useState(values?.heroMediaId ?? "");
   const intentInput = useRef<HTMLInputElement>(null);
+  const {formRef: preventReset} = useActionFormReset();
   const formRef = useRef<HTMLFormElement>(null);
+  const attachForm = useCallback((form: HTMLFormElement | null) => {
+    formRef.current = form;
+    return preventReset(form);
+  }, [preventReset]);
   const markDirty = () => {if (formRef.current) formRef.current.dataset.dirty = "true";};
   const setIntent = (intent: "draft" | "submit") => {
     if (intentInput.current) intentInput.current.value = intent;
@@ -54,7 +60,7 @@ export function EventForm({values, labels, action, canSubmit, canSaveDraft = tru
     </label>
   );
   return (
-    <form action={dispatch} className="glass-card grid gap-5 p-5 sm:grid-cols-2 sm:p-8" data-member-event-form noValidate onChange={markDirty} onInput={markDirty} ref={formRef}>
+    <form action={dispatch} className="glass-card grid gap-5 p-5 sm:grid-cols-2 sm:p-8" data-member-event-form noValidate onChange={markDirty} onInput={markDirty} ref={attachForm}>
       <input name="intent" ref={intentInput} type="hidden" value="submit" readOnly />
       {notice && state.status !== "error" ? <p className="text-sm text-muted-foreground sm:col-span-2" role="status">{notice}</p> : null}
       {values ? <input name="eventId" type="hidden" value={values.id} /> : null}

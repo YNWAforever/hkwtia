@@ -25,6 +25,8 @@ const FORMATS: readonly PublicEventFormat[] = ["in_person", "online", "hybrid"];
 // cards is the default, so it needs no carrier.
 export function EventFilterPanel({locale, status, filters, labels, view}: Readonly<{locale: AppLocale; status: PublicEventStatus; filters: EventFilters; labels: EventFilterPanelLabels; view?: "cards" | "calendar"}>) {
   const action = localizedPath(locale, "/events");
+  const clearParams = new URLSearchParams({status});
+  if (view === "calendar") clearParams.set("view", view);
   const field = "min-h-11 w-full rounded-md border border-input bg-background px-3";
   return (
     <form action={action} className="event-filter-panel" method="get">
@@ -54,7 +56,7 @@ export function EventFilterPanel({locale, status, filters, labels, view}: Readon
       </fieldset>
       <div className="directory-actions">
         <button className="button" type="submit">{labels.apply}</button>
-        <a className="text-link" href={`${action}?status=${status}`}>{labels.clear}</a>
+        <a className="text-link" href={`${action}?${clearParams}`}>{labels.clear}</a>
       </div>
     </form>
   );

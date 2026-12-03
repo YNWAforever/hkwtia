@@ -1,7 +1,7 @@
 import "server-only";
 
 import type {EventRecord} from "@/content/schemas";
-import {listReceipts, type Receipt} from "@/lib/billing/receipt-service";
+import {listReceiptPage, listReceipts, type Receipt} from "@/lib/billing/receipt-service";
 import {portalContentRepository, type DirectoryCandidate} from "@/lib/db/repos/portal-content";
 import {eventsRepository, localizeEvent, type LocalizedEvent} from "@/lib/db/repos/events";
 import type {Event} from "@/lib/db/server-schema";
@@ -34,6 +34,8 @@ export type DirectoryRecord = Readonly<{
 export type DirectoryPage = Readonly<{
   items: readonly DirectoryRecord[];
   nextCursor: string | null;
+  /** An empty cursor links back to the first page. Null means there is no earlier page. */
+  previousCursor: string | null;
 }>;
 
 export type DocumentItem = Readonly<{
@@ -112,20 +114,14 @@ function decodeCursor(cursor: string | null | undefined): CursorPayload | null {
   }
 }
 
-function compareDirectoryRecords(left: DirectoryRecord, right: DirectoryRecord): number {
+type DirectorySortKey = Pick<DirectoryRecord, "displayName" | "userId" | "companyId">;
+
+function compareDirectoryRecords(left: DirectorySortKey, right: DirectorySortKey): number {
   const nameOrder = left.displayName.toLocaleLowerCase().localeCompare(right.displayName.toLocaleLowerCase(), "en");
   if (nameOrder !== 0) return nameOrder;
   const userOrder = left.userId.localeCompare(right.userId, "en");
   if (userOrder !== 0) return userOrder;
   return (left.companyId ?? "").localeCompare(right.companyId ?? "", "en");
-}
-
-function isAfterCursor(record: DirectoryRecord, cursor: CursorPayload): boolean {
-  const name = record.displayName.toLocaleLowerCase();
-  if (name !== cursor.displayName) return name.localeCompare(cursor.displayName, "en") > 0;
-  const userOrder = record.userId.localeCompare(cursor.userId, "en");
-  if (userOrder !== 0) return userOrder > 0;
-  return (record.companyId ?? "").localeCompare(cursor.companyId, "en") > 0;
 }
 
 function matchesDirectoryQuery(record: DirectoryRecord, query: Readonly<{text: string; industry: string; sizeBand: string}>): boolean {
@@ -205,10 +201,13 @@ export async function searchDirectory(
   const parsedQuery = normalizeSearch(query);
   const decodedCursor = decodeCursor(cursor);
   const records = visibleDirectoryRecords(await deps.directory.list(member), parsedQuery);
-  const afterCursor = decodedCursor ? records.filter((record) => isAfterCursor(record, decodedCursor)) : records;
+  const afterCursor = decodedCursor ? records.filter((record) => compareDirectoryRecords(record, decodedCursor) > 0) : records;
   const page = afterCursor.slice(0, parsedQuery.limit);
+  const start = records.length - afterCursor.length;
+  const previousAnchor = records[start - parsedQuery.limit - 1];
   return {
     items: page,
+    previousCursor: start === 0 ? null : previousAnchor ? encodeCursor(previousAnchor) : "",
     nextCursor: afterCursor.length > parsedQuery.limit && page.length > 0 ? encodeCursor(page[page.length - 1]) : null,
   };
 }
@@ -223,7 +222,10 @@ export async function getMemberEvents(
   const member = await requirePortalEntitlement(actor, deps);
   const records = await deps.events.list(member);
   return records
-    .filter((event) => new Date(event.startsAt).getTime() >= Date.now())
+    .filter((event) => {
+      const boundary = "registrationMode" in event && event.registrationMode === "ticketed" ? event.startsAt : event.endsAt ?? event.startsAt;
+      return new Date(boundary).getTime() >= Date.now();
+    })
     .map((event) => "titleEn" in event ? localizeEvent(event, locale) : event)
     .sort((left, right) => new Date(left.startsAt).getTime() - new Date(right.startsAt).getTime() || left.slug.localeCompare(right.slug));
 }
@@ -264,6 +266,25 @@ export async function getDocuments(
     status: null,
   }));
   return [...resources, ...receiptGroups.flat().map(documentFromReceipt)];
+}
+
+/** Each continuation belongs to a membership whose billing access is rechecked on every request. */
+export async function getDocumentPage(actor: Actor, selection?: {membershipId: string; cursor: string}) {
+  requireMember(actor);
+  const memberships = (await membershipsRepository.list(actor)).filter(membershipIsDirectoryEligible);
+  if (!memberships.length) throw new Error("MEMBERSHIP_INACTIVE");
+  const visible = memberships.filter(m => m.stripeCustomerId && (!selection || m.id === selection.membershipId));
+  const groups = await Promise.all(visible.map(async membership => {
+    try {
+      const page = await listReceiptPage(actor, membership.id, selection?.cursor);
+      return {items: page.items.map(documentFromReceipt), nextCursor: page.nextCursor, membershipId: membership.id, plan: membership.planCode};
+    } catch (error) {
+      if (error instanceof Error && error.message === "FORBIDDEN") return null;
+      throw error;
+    }
+  }));
+  return {items: groups.flatMap(group => group?.items ?? []), next: groups.flatMap(group => group?.nextCursor
+    ? [{membershipId: group.membershipId, cursor: group.nextCursor, plan: group.plan}] : [])};
 }
 
 export {defaultPortalContentDependencies};

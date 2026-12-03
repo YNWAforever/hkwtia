@@ -17,6 +17,12 @@ const messages = {
 };
 
 describe("public Event registration recovery", () => {
+  it.each(["registered", "waitlist", "already_registered", "already_waitlisted"] as const)("replaces the submit button with the confirmed %s result", async code => {
+    render(<EventRegistrationForm action={async () => ({code, message: "Saved RSVP"})} eventId="10000000-0000-4000-8000-000000000001" messages={messages} pendingLabel="Saving" registerLabel="Register" />);
+    fireEvent.submit(screen.getByRole("button", {name: "Register"}).closest("form")!);
+    expect(await screen.findByRole("status")).toHaveTextContent("Saved RSVP");
+    expect(screen.queryByRole("button", {name: "Register"})).not.toBeInTheDocument();
+  });
   it.each([
     ["unauthenticated", "Sign in to register.", "/join"],
     ["ineligible", "Membership required.", "/membership"],

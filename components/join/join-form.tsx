@@ -1,6 +1,7 @@
 "use client";
 
 import {useActionState, type ReactNode} from "react";
+import {useActionFormReset} from "@/components/ui/use-action-form-reset";
 
 export type JoinFormState = Readonly<{message?: string; fieldErrors?: Readonly<Record<string, string>>}>;
 export const initialJoinFormState: JoinFormState = {};
@@ -13,10 +14,15 @@ export function JoinForm({action, children, fieldNames, submitLabel, pendingLabe
   pendingLabel: string;
   submitDisabled?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(action, initialJoinFormState);
+  const {formRef, allowResetRef} = useActionFormReset();
+  const [state, formAction, pending] = useActionState(async (previous: JoinFormState, data: FormData) => {
+    const result = await action(previous, data);
+    allowResetRef.current = !result.message && !result.fieldErrors;
+    return result;
+  }, initialJoinFormState);
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form action={formAction} ref={formRef} className="space-y-5" noValidate>
       {children}
       {fieldNames.map((name) => state.fieldErrors?.[name] ? (
         <p className="text-sm text-destructive" id={`${name}-error`} key={name} role="alert">{state.fieldErrors[name]}</p>

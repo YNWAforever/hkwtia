@@ -19,6 +19,15 @@ describe("BillingActions", () => {
 
   });
 
+  it("identifies the company in the visible card and billing button", () => {
+    const rows = ["Alpha", "Beta"].map(companyName => ({...membership(companyName, "active"), companyId: companyName, companyName}));
+    render(<BillingActions memberships={rows} supportHref="/contact" labels={{manage: "Manage billing", history: "History", support: "Support", supportMessage: "Contact support", providerUnavailable: "Unavailable", recover: "Recover", empty: "Empty", plan: code => code, status: value => value}} actions={{Alpha: vi.fn(), Beta: vi.fn()}} />);
+    for (const company of rows) {
+      expect(screen.getByRole("heading", {name: company.companyName})).toBeVisible();
+      expect(screen.getByRole("button", {name: `Manage billing ${company.companyName}`})).toBeEnabled();
+    }
+  });
+
   it("renders the honest empty state when no membership can take a billing action", () => {
     render(<BillingActions memberships={[membership("review", "pending_review")]} supportHref="/contact" labels={{history: "Billing history", support: "Contact support", supportMessage: "No entitlement restored", providerUnavailable: "Provider unavailable", manage: "Manage billing", recover: "Continue payment", empty: "No billing actions", plan: (code) => code, status: (value) => value}} actions={{}} />);
     expect(screen.getByText("pending_review")).toBeInTheDocument();

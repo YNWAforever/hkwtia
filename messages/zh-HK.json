@@ -1473,7 +1473,8 @@
     "unavailableDescription": "請稍後再試。",
     "premium": "精選",
     "goneGlobal": "走向全球",
-    "memberSince": "WTIA 會員始於",
+    "filtersShortened": "過長的搜尋字詞已縮短至篩選欄位的字數上限。",
+    "memberSince": "展示頁建立日期",
     "view": "查看展示頁",
     "filters": {
       "search": "搜尋展示頁",
@@ -1840,6 +1841,8 @@
     "registration": {
       "submit": "登記",
       "pending": "登記中……",
+      "attended": "已記錄你出席此活動。",
+      "noShow": "你在此活動的出席紀錄為缺席。",
       "registered": "已確認活動登記。",
       "waitlist": "你已加入候補名單。",
       "alreadyRegistered": "你已登記此活動。",
@@ -1873,7 +1876,15 @@
     "recoverySummary": "預留座位及金額",
     "recoveryResume": "繼續現有付款",
     "recoveryChecking": "正在檢查付款…",
-    "recoveryUnavailable": "暫時無法核對你之前的付款程序。請重新整理頁面後再試。",
+    "recoveryUnavailable": "暫時無法核對你之前的付款狀態。",
+    "recoveryRetry": "再次查詢付款狀態",
+    "recoveryPaid": "已收到付款，你的門票已確認。",
+    "recoveryOtherEvent": "你有另一項活動的門票尚待付款。",
+    "recoveryRefunded": "你的門票款項已退回。",
+    "recoveryRefundPending": "你的門票退款正在處理中。",
+    "recoveryRefundFailed": "未能完成退款，請聯絡香港無線科技商會尋求協助。",
+    "recoveryFailed": "門票付款失敗。",
+    "recoveryExpired": "此付款程序已逾時。請再次查詢，確認是否可以重新付款。",
     "errors": {
       "INVALID": "請檢查購買者及出席者資料，然後再試。",
       "SOLD_OUT": "剩餘座位不足以完成此訂單。",
@@ -2304,6 +2315,7 @@
       }
     },
     "profileTitle": "我的個人資料",
+    "profileFeedback": {"numberRequired": "請輸入 WhatsApp 號碼以接收最新消息。", "invalidNumber": "請輸入有效的 WhatsApp 號碼（包括國家或地區代碼）。", "invalid": "請檢查此欄位。", "saved": "你的個人資料已儲存。"},
     "profileDescription": "更新你的個人資料及目錄顯示選項。",
     "whatsapp": {
       "optIn": "透過 WhatsApp 向我發送 WTIA 活動更新及提醒",
@@ -2313,6 +2325,8 @@
     "companyTitle": "公司資料",
     "companyDescription": "公司擁有人及管理員可以更新公司資料。",
     "companyEmpty": "你目前的會員資格沒有公司資料。",
+    "companyUnavailable": "你的帳戶無法存取這間公司的資料。",
+    "activeMembershipRequired": "此專區只供會籍生效的會員使用。請查看會籍狀態，了解下一步。",
     "save": "儲存變更",
     "fields": {
       "displayName": "顯示名稱",
@@ -2328,11 +2342,19 @@
     },
     "readOnly": "只有公司擁有人及管理員可以編輯這些資料。",
     "showcaseListing": {
+      "feedbackTitle": "需要修改的內容",
       "nav": "展示頁資料",
       "eyebrow": "AI 展示",
       "title": "發布你的公司故事",
       "description": "向 WTIA 網絡分享清晰、方便買家了解的產品資料。",
       "formTitle": "展示頁資料",
+      "saved": "草稿已儲存。",
+      "submitted": "展示頁已提交審核。",
+      "invalid": "請檢查已標示的欄位。",
+      "unavailable": "未能儲存展示頁，請再試一次。",
+      "required": "提交審核前請填寫此欄。",
+      "invalidField": "請檢查輸入資料的格式及長度。",
+      "taken": "此網址已由另一展示頁使用。",
       "saveDraft": "儲存草稿",
       "submit": "提交審核",
       "status": {
@@ -2381,6 +2403,9 @@
       "venue": "地點",
       "register": "登記",
       "registering": "登記中……",
+      "attended": "已記錄你的出席。",
+      "noShow": "你已被記錄為缺席。",
+      "joinOnline": "網上參與",
       "viewTickets": "查看門票",
       "externalRegister": "前往主辦機構網站報名",
       "registrationUnavailable": "此活動暫時無法在會員專區報名。",
@@ -2518,8 +2543,10 @@
     },
     "documents": {
       "title": "文件及收據",
-      "description": "查閱 WTIA 已批准資源及你的付款收據。",
-      "empty": "目前沒有可用文件。",
+      "description": "查閱及下載會籍付款收據。",
+      "empty": "暫時沒有付款收據。",
+      "latest": "最新收據",
+      "older": "{plan} 的較早收據",
       "receipt": "收據",
       "open": "開啟收據",
       "resource": "資源"
@@ -2567,6 +2594,7 @@
       "owner": "擁有人",
       "admin": "管理員",
       "member": "成員",
+      "pendingMembership": "公司會籍生效後即可使用席位。",
       "noPending": "沒有待接受邀請。",
       "errors": {
         "generic": "未能更新公司席位，請再試一次。",

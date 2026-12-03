@@ -3,6 +3,7 @@
 import {PrivateLink as Link} from "@/components/internal-shell/private-link";
 import {useActionState, useState} from "react";
 
+import {useActionFormReset} from "@/components/ui/use-action-form-reset";
 import {HeroUpload, type HeroUploadLabels} from "@/components/portal/hero-upload";
 import {INDUSTRY_TAGS, industryTagLabel} from "@/config/industry-tags";
 import type {AppLocale} from "@/i18n/routing";
@@ -56,11 +57,12 @@ export function CompanyProfileForm({values, labels, action, locale, readOnly, pu
   readOnly: boolean; publicHref: string | null;
 }>) {
   const [state, dispatch, pending] = useActionState(action, initial);
+  const {formRef} = useActionFormReset();
   const [logoMediaId, setLogoMediaId] = useState(values.logoMediaId);
   const [slug, setSlug] = useState(values.slug);
   const canPublish = !readOnly && slug.trim().length > 0 && (values.status === "hidden" || values.status === "rejected");
   return (
-    <form action={dispatch} className="glass-card grid gap-5 p-5 sm:grid-cols-2 sm:p-8" noValidate>
+    <form action={dispatch} ref={formRef} className="glass-card grid gap-5 p-5 sm:grid-cols-2 sm:p-8" noValidate>
       <div className="space-y-2 sm:col-span-2">
         <p className="text-sm" role="status">
           <span className="font-medium">{labels.statusLabel}:</span> {labels.status[values.status]}

@@ -1,3 +1,6 @@
+import {inactiveMembership, MembershipRequired} from "@/components/portal/membership-required";
+import {CompanyNavigation} from "@/components/portal/company-navigation";
+import {companyPageHref, selectCompany} from "@/lib/portal/company-selection";
 import {getTranslations, setRequestLocale} from "next-intl/server";
 import {redirect} from "next/navigation";
 
@@ -11,39 +14,41 @@ import {localizedPath} from "@/lib/urls";
 
 export const dynamic = "force-dynamic";
 
-type Props = Readonly<{params: Promise<{locale: string}>}>;
+type Props = Readonly<{params: Promise<{locale: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>}>;
 
-export default async function CompanyPage({params}: Props) {
+export default async function CompanyPage({params, searchParams}: Props) {
   const {locale: localeValue} = await params;
   const locale = localeValue as AppLocale;
   setRequestLocale(locale);
+  const query = await searchParams;
   // The layout redirects anonymous visitors too, but Next renders layout and
   // page in parallel, so a page-level requireActor() would throw UNAUTHORIZED
   // into the runtime log on every anonymous hit (audit F21). `/portal/company`
   // is already in the continuation allowlist, so sign-in returns here.
   const actor = await getActor();
-  if (!actor) redirect(`${localizedPath(locale, "/member-login")}?next=${encodeURIComponent("/portal/company")}`);
-  const dashboard = await getDashboard(actor);
+  if (!actor) {
+    const destination = typeof query.companyId === "string" ? companyPageHref("en", "/portal/company", query.companyId) : "/portal/company";
+    redirect(`${localizedPath(locale, "/member-login")}?next=${encodeURIComponent(destination)}`);
+  }
+  const dashboard = await getDashboard(actor).catch(inactiveMembership);
   const t = await getTranslations({locale, namespace: "Portal"});
+  if (!dashboard) return <MembershipRequired locale={locale} title={t("companyTitle")} description={t("activeMembershipRequired")} statusLabel={t("membershipStatus")} />;
   const tProfile = await getTranslations({locale, namespace: "Portal.companyProfile"});
-  const company = dashboard.companies[0];
+  const company = selectCompany(dashboard.companies, query.companyId);
 
+  const navigation = <CompanyNavigation companies={dashboard.companies} selected={company?.id} path="/portal/company" locale={locale} labels={{company: t("company"), overview: t("companyTitle"), listing: t("showcaseListing.nav"), seats: t("seats.title")}} />;
   if (!company) {
     return (
       <section className="glass-card space-y-3 p-6 sm:p-10">
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-primary">{t("company")}</p>
         <h1 className="font-serif text-4xl font-semibold">{t("companyTitle")}</h1>
-        <p className="text-muted-foreground">{t("companyEmpty")}</p>
+        <p className="text-muted-foreground">{t(query.companyId === undefined ? "companyEmpty" : "companyUnavailable")}</p>
+        {navigation}
       </section>
     );
   }
 
   const canManage = company.canManage;
-  // The profile form has no companyId field: `saveCompanyProfile` resolves the
-  // first company the member *manages*. Show that same row's copy, or this
-  // page would render one company's page while the Save button wrote another's.
-  // With nothing managed it falls back to a read-only view of the first.
-  const profileCompany = dashboard.companies.find((entry) => entry.canManage) ?? company;
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <header className="space-y-3">
@@ -51,7 +56,8 @@ export default async function CompanyPage({params}: Props) {
         <h1 className="font-serif text-4xl font-semibold tracking-tight">{t("companyTitle")}</h1>
         <p className="text-muted-foreground">{t("companyDescription")}</p>
       </header>
-      <form action={canManage ? updateCompanyAction : undefined} className="glass-card grid gap-5 p-5 sm:grid-cols-2 sm:p-8">
+      {navigation}
+      <form key={company.id} action={canManage ? updateCompanyAction : undefined} className="glass-card grid gap-5 p-5 sm:grid-cols-2 sm:p-8">
         <input name="companyId" type="hidden" value={company.id} />
         <label className="space-y-2 text-sm font-medium sm:col-span-2">
           <span>{t("fields.legalName")}</span>
@@ -83,7 +89,8 @@ export default async function CompanyPage({params}: Props) {
         <h2 className="font-serif text-3xl font-semibold tracking-tight">{tProfile("title")}</h2>
         <p className="text-muted-foreground">{tProfile("description")}</p>
         <CompanyProfileForm
-          action={saveCompanyProfileAction.bind(null, locale)}
+          key={company.id}
+          action={saveCompanyProfileAction.bind(null, locale, company.id)}
           labels={{
             fields: {
               slug: tProfile("fields.slug"), taglineEn: tProfile("fields.taglineEn"), taglineZhHk: tProfile("fields.taglineZhHk"),
@@ -102,8 +109,8 @@ export default async function CompanyPage({params}: Props) {
             reviewNotice: tProfile("reviewNotice"),
             // Interpolated here: the reason is data, and the client component
             // never carries a message formatter of its own.
-            rejected: profileCompany.publicProfileStatus === "rejected" && profileCompany.profileRejectionReason
-              ? tProfile("rejectedWith", {reason: profileCompany.profileRejectionReason})
+            rejected: company.publicProfileStatus === "rejected" && company.profileRejectionReason
+              ? tProfile("rejectedWith", {reason: company.profileRejectionReason})
               : null,
             save: tProfile("save"), publish: tProfile("publish"), saved: tProfile("saved"), submitted: tProfile("submitted"),
             readOnly: t("readOnly"), viewPublic: tProfile("viewPublic"),
@@ -116,12 +123,12 @@ export default async function CompanyPage({params}: Props) {
             },
           }}
           locale={locale}
-          publicHref={profileCompany.publicProfileStatus === "published" && profileCompany.slug ? localizedPath(locale, `/members/${profileCompany.slug}`) : null}
-          readOnly={!profileCompany.canManage}
+          publicHref={company.publicProfileStatus === "published" && company.slug ? localizedPath(locale, `/members/${company.slug}`) : null}
+          readOnly={!company.canManage}
           values={{
-            slug: profileCompany.slug ?? "", taglineEn: profileCompany.taglineEn ?? "", taglineZhHk: profileCompany.taglineZhHk ?? "",
-            descriptionZhHk: profileCompany.descriptionZhHk ?? "", website: profileCompany.website ?? "", logoMediaId: profileCompany.logoMediaId ?? "",
-            tags: profileCompany.tags, status: profileCompany.publicProfileStatus, rejectionReason: profileCompany.profileRejectionReason,
+            slug: company.slug ?? "", taglineEn: company.taglineEn ?? "", taglineZhHk: company.taglineZhHk ?? "",
+            descriptionZhHk: company.descriptionZhHk ?? "", website: company.website ?? "", logoMediaId: company.logoMediaId ?? "",
+            tags: company.tags, status: company.publicProfileStatus, rejectionReason: company.profileRejectionReason,
           }}
         />
       </section>

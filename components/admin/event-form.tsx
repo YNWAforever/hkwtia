@@ -63,6 +63,14 @@ export function EventForm({action, labels, values = {}, mediaRows = [], assistan
     return result;
   }, initialState);
   const value = (name: string, fallback: string | number | null | undefined) => state.values?.[name] ?? fallback ?? "";
+  const [details, setDetails] = useState<Record<string, string>>({});
+  const detailInput = (name: string, saved: string | number | null | undefined) => ({
+    value: details[name] ?? value(name, saved),
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+      const text = event.currentTarget.value;
+      setDetails(previous => ({...previous, [name]: text}));
+    },
+  });
   const [mode, setMode] = useState(values.registrationMode ?? "rsvp");
   const [format, setFormat] = useState(values.format ?? "in_person");
   const error = (name: string) => state.fieldErrors?.[name]
@@ -84,12 +92,12 @@ export function EventForm({action, labels, values = {}, mediaRows = [], assistan
     <label>{labels.startsAt}<input {...fieldProps("startsAt")} className={inputClass} defaultValue={value("startsAt", formatHongKongDateTimeLocal(values.startsAt))} name="startsAt" required type="datetime-local"/>{error("startsAt")}</label>
     <label>{labels.endsAt}<input {...fieldProps("endsAt")} className={inputClass} defaultValue={value("endsAt", formatHongKongDateTimeLocal(values.endsAt))} name="endsAt" type="datetime-local"/>{error("endsAt")}</label>
     <label>{labels.format}<select className={inputClass} name="format" onChange={(event) => setFormat(event.target.value)} value={format}>{(["in_person", "online", "hybrid"] as const).map((key) => <option key={key} value={key}>{labels.formats[key]}</option>)}</select>{error("format")}</label>
-    {format !== "online" ? <label>{labels.venue}<input {...fieldProps("venue")} className={inputClass} defaultValue={value("venue", values.venue)} name="venue"/>{error("venue")}</label> : null}
-    {format !== "in_person" ? <label>{labels.onlineUrl}<input {...fieldProps("onlineUrl")} className={inputClass} defaultValue={value("onlineUrl", values.onlineUrl)} name="onlineUrl" required type="url"/>{error("onlineUrl")}</label> : null}
+    {format !== "online" ? <label>{labels.venue}<input {...fieldProps("venue")} className={inputClass} {...detailInput("venue", values.venue)} name="venue"/>{error("venue")}</label> : null}
+    {format !== "in_person" ? <label>{labels.onlineUrl}<input {...fieldProps("onlineUrl")} className={inputClass} {...detailInput("onlineUrl", values.onlineUrl)} name="onlineUrl" required type="url"/>{error("onlineUrl")}</label> : null}
     <label>{labels.capacity}<input {...fieldProps("capacity")} className={inputClass} defaultValue={value("capacity", values.capacity)} min="1" name="capacity" type="number"/>{error("capacity")}</label>
     <label>{labels.registrationMode}<select className={inputClass} name="registrationMode" onChange={(event) => setMode(event.target.value)} value={mode}>{(["rsvp", "external", "ticketed"] as const).map((key) => <option key={key} value={key}>{labels.registrationModes[key]}</option>)}</select>{error("registrationMode")}</label>
-    {mode === "external" ? <label>{labels.externalRegistrationUrl}<input {...fieldProps("externalRegistrationUrl")} className={inputClass} defaultValue={value("externalRegistrationUrl", values.externalRegistrationUrl)} name="externalRegistrationUrl" required type="url"/>{error("externalRegistrationUrl")}</label> : null}
-    {mode === "ticketed" ? <label>{labels.ticketPriceHkdCents}<input {...fieldProps("ticketPriceHkdCents")} className={inputClass} defaultValue={value("ticketPriceHkdCents", values.ticketPriceHkdCents == null ? "" : String(values.ticketPriceHkdCents / 100))} min="1" name="ticketPriceHkdCents" step="1" type="number"/>{error("ticketPriceHkdCents")}</label> : null}
+    {mode === "external" ? <label>{labels.externalRegistrationUrl}<input {...fieldProps("externalRegistrationUrl")} className={inputClass} {...detailInput("externalRegistrationUrl", values.externalRegistrationUrl)} name="externalRegistrationUrl" required type="url"/>{error("externalRegistrationUrl")}</label> : null}
+    {mode === "ticketed" ? <label>{labels.ticketPriceHkdCents}<input {...fieldProps("ticketPriceHkdCents")} className={inputClass} {...detailInput("ticketPriceHkdCents", values.ticketPriceHkdCents == null ? "" : String(values.ticketPriceHkdCents / 100))} min="1" name="ticketPriceHkdCents" step="1" type="number"/>{error("ticketPriceHkdCents")}</label> : null}
     <label>{labels.tags}<input {...fieldProps("tags")} className={inputClass} defaultValue={value("tags", values.tags?.join(", "))} name="tags" type="text"/>{error("tags")}</label>
     <label>{labels.visibility}<select {...fieldProps("visibility")} className={inputClass} defaultValue={visibility} name="visibility">{(["public", "members_only", "invite_only"] as const).map((key) => <option key={key} value={key}>{labels.visibilities[key]}</option>)}</select>{error("visibility")}</label>
     <div><MediaPicker rows={mediaRows} value={String(value("heroMediaId", values.heroMediaId))} name="heroMediaId" labels={{choose:labels.heroMediaId,none:labels.noHeroMedia,search:labels.mediaSearch ?? labels.heroMediaId,results:labels.mediaResult ?? labels.heroMediaId,selected:labels.mediaSelected ?? labels.heroMediaId}} invalid={Boolean(state.fieldErrors?.heroMediaId)} errorId={state.fieldErrors?.heroMediaId ? "heroMediaId-error" : undefined}/>{error("heroMediaId")}</div>

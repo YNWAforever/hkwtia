@@ -1,4 +1,4 @@
-import {listingInputSchema, type ListingInput} from "@/lib/showcase/contracts";
+import {listingDraftSchema, listingInputSchema, type ListingInput} from "@/lib/showcase/contracts";
 
 function textField(formData: FormData, name: string): string {
   return String(formData.get(name) ?? "").trim();
@@ -16,8 +16,14 @@ function listField(formData: FormData, name: string): string[] {
     .filter(Boolean);
 }
 
-export function listingInputFromFormData(formData: FormData): ListingInput {
-  return listingInputSchema.parse({
+export type ListingFormState = Readonly<{
+  status: "idle" | "saved" | "submitted" | "invalid" | "unavailable";
+  fields?: Record<string, "required" | "invalid" | "taken">;
+}>;
+
+export function listingInputFromFormData(formData: FormData, mode: "draft" | "review" = "review"): ListingInput {
+  const schema = mode === "draft" ? listingDraftSchema : listingInputSchema;
+  return schema.parse({
     slug: textField(formData, "slug"),
     nameEn: textField(formData, "nameEn"),
     nameZhHk: textField(formData, "nameZhHk"),

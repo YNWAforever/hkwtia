@@ -562,3 +562,6 @@ html:has(.site-root > main > .defer-following-sections) { scroll-behavior: auto;
 /* Actual populated news cards: donor accent text measured 3.73:1 on white. */
 .archive-grid > article > .status-label,
 .archive-grid > article > p > span { color: #4a6570; }
+
+.event-registration { scroll-margin-top: 7rem; margin-top: 2.5rem; padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--wt-line); border-radius: 12px; background: var(--wt-paper-bright); }
+.event-registration :is(input, select, textarea, button) { scroll-margin-block: 7rem; }

@@ -8,7 +8,7 @@ import {getActor} from "@/lib/auth/actor";
 import {ANONYMOUS_ACTOR} from "@/lib/membership/lifecycle";
 import {createSharedRateLimiter} from "@/lib/security/shared-rate-limit";
 import {clientIpFromHeaders} from "@/lib/security/request-origin";
-import {createTicketCheckout} from "@/lib/tickets/checkout-core";
+import {createTicketCheckout, retryUnattachedCheckout} from "@/lib/tickets/checkout-core";
 import {eventCheckoutRecoveriesRepository} from "@/lib/db/repos/event-checkout-recoveries";
 import {eventOrdersRepository} from "@/lib/db/repos/event-orders";
 import {stripeBillingAdapter} from "@/lib/billing/stripe";
@@ -54,8 +54,11 @@ export async function submitTicketCheckoutAction(_previous: TicketCheckoutState,
   const actor = await getActor().catch(() => null);
   const resolvedActor = actor ?? ANONYMOUS_ACTOR;
   const jar = await cookies();
-  const prior = parseTicketRecoveryCookie(jar.get(TICKET_RECOVERY_COOKIE)?.value);
-  if (jar.get(TICKET_RECOVERY_COOKIE) && !prior) return {status: "error", code: "UNAVAILABLE"};
+  const cookie = jar.get(TICKET_RECOVERY_COOKIE);
+  const prior = parseTicketRecoveryCookie(cookie?.value);
+  if (cookie && !prior) return {status: "error", code: "UNAVAILABLE"};
+  let reusable = prior;
+  let attemptKey = parsed.data.idempotencyKey;
   if (prior) {
     let summary: TicketRecoverySummary | null;
     try {
@@ -63,29 +66,28 @@ export async function submitTicketCheckoutAction(_previous: TicketCheckoutState,
         {store: eventCheckoutRecoveriesRepository, now: () => new Date()});
     } catch { return {status: "error", code: "UNAVAILABLE"}; }
     if (summary) {
-      if (summary.status === "pending") return summary.eventId === parsed.data.eventId
-        ? {status: "pending", summary} : {status: "error", code: "UNAVAILABLE"};
-      return {status: "error", code: summary.status === "paid" ? "ALREADY_COMPLETED" : "RETRY_EXPIRED"};
-    }
-    // A row can exist but be invisible because its member owner differs. That
-    // must block this browser from minting a new payable order with the same key.
-    try {
-      if (await eventCheckoutRecoveriesRepository.read(recoveryDigest(prior.token), new Date())) {
-        return {status: "error", code: "UNAVAILABLE"};
-      }
-    } catch { return {status: "error", code: "UNAVAILABLE"}; }
-    // A provisional cookie can be retried only with its original attempt key.
-    // After reload the new mount has a new key, so an uncertain old attempt
-    // cannot silently create a second payable session.
-    if (prior.eventId !== parsed.data.eventId || prior.idempotencyKey !== parsed.data.idempotencyKey) {
-      return {status: "error", code: "UNAVAILABLE"};
+      if (summary.status === "pending") return {status: "pending", summary};
+      if (summary.status !== "paid" && summary.status !== "refunded") return {status: "error", code: "RETRY_EXPIRED"};
+      if (summary.eventId === parsed.data.eventId) return {status: "error", code: "ALREADY_COMPLETED"};
+      // Replace the capability only after the new attempt succeeds.
+      reusable = null;
+    } else {
+      try {
+        if (await eventCheckoutRecoveriesRepository.read(recoveryDigest(prior.token), new Date())) {
+          return {status: "error", code: "UNAVAILABLE"};
+        }
+        const changed = prior.eventId !== parsed.data.eventId || prior.idempotencyKey !== attemptKey;
+        if (changed && await eventCheckoutRecoveriesRepository.hasOrderForAttempt(prior.idempotencyKey)) {
+          return {status: "error", code: "UNAVAILABLE"};
+        }
+        // A reload mints a new client key. Retain the original unique order key
+        // even after an empty lookup, so two simultaneous retries cannot both pay.
+        attemptKey = prior.idempotencyKey;
+        if (prior.eventId !== parsed.data.eventId) reusable = null;
+      } catch { return {status: "error", code: "UNAVAILABLE"}; }
     }
   }
-  const capability = prior ?? {eventId: parsed.data.eventId, idempotencyKey: parsed.data.idempotencyKey, token: newRecoveryToken()};
-  if (!prior) jar.set(TICKET_RECOVERY_COOKIE, ticketRecoveryCookieValue(capability), ticketRecoveryCookieOptions());
-  let result;
-  try {
-    result = await createTicketCheckout({
+  const result = await createTicketCheckout({
     actor: resolvedActor,
     eventId: parsed.data.eventId,
     buyer: {
@@ -94,18 +96,22 @@ export async function submitTicketCheckoutAction(_previous: TicketCheckoutState,
       email: parsed.data.buyerEmail,
     },
     seats: parsed.data.seats,
-    idempotencyKey: parsed.data.idempotencyKey,
+    idempotencyKey: attemptKey,
     locale: parsed.data.locale as AppLocale,
-    });
-  } catch { return {status: "error", code: "UNAVAILABLE"}; }
-  if (result.status !== "redirect" && result.code !== "UNAVAILABLE") {
-    if (!prior) jar.delete(TICKET_RECOVERY_COOKIE);
-    return {status: "error", code: result.code};
-  }
+  }).catch(() => null);
+  if (result?.status === "error" && result.code !== "UNAVAILABLE") return {status: "error", code: result.code};
+
+  // A refused attempt leaves the previous cookie and its original expiry intact.
+  // Even an uncertain provider result needs a recovery token before we respond.
+  const capability = reusable ?? {eventId: parsed.data.eventId, idempotencyKey: attemptKey, token: newRecoveryToken()};
+  if (!reusable) jar.set(TICKET_RECOVERY_COOKIE, ticketRecoveryCookieValue(capability), ticketRecoveryCookieOptions());
+  // The provisional cookie can preserve the key for retries. Its token only gains
+  // access after the order repository verifies the buyer, attendees and amount.
+  if (!result || (result.status === "error" && !result.orderAccepted)) return {status: "error", code: "UNAVAILABLE"};
   try {
     const issued = await eventCheckoutRecoveriesRepository.issueForAttempt({
       digest: recoveryDigest(capability.token), eventId: parsed.data.eventId,
-      idempotencyKey: parsed.data.idempotencyKey,
+      idempotencyKey: attemptKey,
       buyerProfileId: actor?.kind === "member" ? actor.profileId : null, now: new Date(),
     });
     if (!issued) return {status: "error", code: "UNAVAILABLE"};
@@ -125,6 +131,7 @@ export async function resumeTicketCheckoutAction(_previous: TicketCheckoutState,
     const result = await resumeTicketRecovery({token: capability.token, eventId: eventId.data,
       actor: actor ?? ANONYMOUS_ACTOR}, {
       store: eventCheckoutRecoveriesRepository, stripe: stripeBillingAdapter(), orders: eventOrdersRepository,
+      retryUnattached: retryUnattachedCheckout,
       now: () => new Date(),
     });
     if (result.status === "error" && result.code === "RETRY_EXPIRED") jar.delete(TICKET_RECOVERY_COOKIE);

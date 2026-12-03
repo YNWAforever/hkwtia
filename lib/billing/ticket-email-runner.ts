@@ -11,6 +11,7 @@ import type {EmailVariables} from "@/lib/email/catalog";
 import {renderEmail, type RenderEmailInput, type RenderedEmail} from "@/lib/email/render";
 import {createConfiguredEmailTransport, DeliveryFailure, type EmailTransport} from "@/lib/email/transport";
 import {signPassToken} from "@/lib/tickets/pass-token";
+import {ticketEventPath} from "@/lib/tickets/eligibility";
 import {localizedPath} from "@/lib/urls";
 
 type Outbox = typeof ticketEmailOutboxRepository;
@@ -60,7 +61,7 @@ async function payloadFor(
   const eventTitle = event?.title ?? "";
   const eventDate = event ? formatEventDate(event.startsAt, order.buyerLocale) : "";
   const eventUrl = event
-    ? dependencies.appUrl + localizedPath(order.buyerLocale, "/events/" + event.slug)
+    ? dependencies.appUrl + ticketEventPath(order.buyerLocale, order.eventId, event)
     : dependencies.appUrl;
 
   let to = order.buyerEmail;

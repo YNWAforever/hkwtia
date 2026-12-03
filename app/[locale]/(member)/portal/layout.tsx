@@ -13,7 +13,7 @@ import {requireActor} from "@/lib/auth/actor";
 import {isAdminActor} from "@/lib/auth/authorize";
 import {localizeConcierge} from "@/lib/ai/concierge-labels";
 import {publicEnv} from "@/lib/config/env";
-import {parsePortalContinuation} from "@/lib/portal/continuation";
+import {parsePortalContinuation, PORTAL_CONTINUATION_HEADER} from "@/lib/portal/continuation";
 import {localizedPath} from "@/lib/urls";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ export default async function PortalLayout({children, params}: Props) {
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHORIZED") {
       const requestHeaders = await headers();
-      const continuation = parsePortalContinuation(requestHeaders.get("next-url") ?? requestHeaders.get("x-invoke-path"));
+      const continuation = parsePortalContinuation(requestHeaders.get(PORTAL_CONTINUATION_HEADER));
       redirect(memberLoginPath(locale, continuation));
     }
     throw error;
