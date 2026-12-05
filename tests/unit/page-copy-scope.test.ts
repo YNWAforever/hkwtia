@@ -165,7 +165,8 @@ describe("page copy scope", () => {
       // Owner pass added English wtiaRole for five members, name-only Donald and
       // Jimmy, and emptyBiography. 49 + 5 + 2 + 1 = 57.
       // Larry's profile link adds linkedInLabel and roster.larry-lam.linkedIn. 57 + 2 = 59.
-      Committees: 59,
+      // QC 2026-12-05 removed the visible "Biography to follow" placeholder. 59 - 1 = 58.
+      Committees: 58,
       // PR5 added 14 editable labels for the Contact concierge journeys. WP-4 Task 19 added 29
       // more: breadcrumbCurrent, viewLabel, routes.about/routes.news (2 fields each, 4), and the
       // new PreparedEmailForm's emailTopics (topicLabel/composeAction, plus label/subject/body
@@ -229,7 +230,8 @@ describe("page copy scope", () => {
       // WP-7 Task 5: the /partners page copy. Round 18 (logo tiles) removed record.badge,
       // relationship, website, status, since and window and added tileSince/tileWindow:
       // 38 - 6 + 2 = 34. Production had no overrides on any Partners.record key.
-      Partners: 34,
+      // QC 2026-12-05: unavailable.title/copy for a failed read. 34 + 2 = 36.
+      Partners: 36,
       // WP-5 added one editable field: the footer tagline, moved out of the
       // deliberately-excluded structural Footer namespace into this new,
       // narrowly-scoped one so it alone (not the rest of Footer) is staff-editable.
@@ -248,8 +250,9 @@ describe("page copy scope", () => {
     // Five WTIA roles, two placeholder names, and emptyBiography. 662 + 8 = 670.
     // Larry's profile link adds two Committees leaves. 670 + 2 = 672.
     // winnersOffSiteArchived added one programs.record leaf. 672 + 1 = 673.
-    // The CPAI claim correction removed three programmes leaves. 673 - 3 = 670.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(670);
+    // QC 2026-12-05: emptyBiography removed (no visible placeholder), Partners.unavailable (2) added. 673 - 1 + 2 = 674.
+    // The CPAI claim correction removed three programmes leaves. 674 - 3 = 671.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(671);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

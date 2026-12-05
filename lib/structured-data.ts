@@ -1,6 +1,6 @@
-import type {Article, BreadcrumbList, Event, EventAttendanceModeEnumeration, EventSeries, EventStatusType, FAQPage, Organization, Person, WebSite, WithContext} from 'schema-dts';
+import type {BreadcrumbList, ContactPage, Event, EventAttendanceModeEnumeration, EventSeries, EventStatusType, FAQPage, NewsArticle, Organization, Person, WebSite, WithContext} from 'schema-dts';
 
-import {siteConfig} from '@/config/site';
+import {siteConfig, siteSocialProfiles} from '@/config/site';
 import type {EventRecord} from '@/content/schemas';
 import type {AppLocale} from '@/i18n/routing';
 import type {PublicEventFormat} from '@/lib/events/public';
@@ -11,6 +11,26 @@ export type FaqItem = Readonly<{
   answer: string;
 }>;
 
+// One WTIA entity for the whole site. Every other builder points at it by `@id` instead of
+// re-serialising an anonymous Organization, so a crawler (or an answer engine assembling a
+// knowledge panel) sees one association that publishes articles, runs series and has members --
+// not N unrelated organisations that happen to share a name.
+// Functions, not constants: absoluteUrl reads NEXT_PUBLIC_SITE_URL, and evaluating it at module
+// load took `next build` down ("Failed to collect page data", ERR_INVALID_URL) when the variable
+// was present but empty. Every other absoluteUrl call here already runs per request.
+export function organizationId(): string {
+  return `${absoluteUrl('/')}#organization`;
+}
+export function websiteId(): string {
+  return `${absoluteUrl('/')}#website`;
+}
+function organizationRef() {
+  return {'@id': organizationId()} as const;
+}
+
+// The registered name, as llms.txt (Willy Approve t341s1501) already publishes it.
+export const ORGANIZATION_LEGAL_NAME = 'HONG KONG WIRELESS TECHNOLOGY INDUSTRY ASSOCIATION LIMITED';
+
 // E-68: reads siteConfig.contact -- the English machine-readable record -- never
 // Footer.addressLines, which is the per-locale printed authority for what a reader sees.
 export function buildOrganizationData(): WithContext<Organization> {
@@ -18,13 +38,23 @@ export function buildOrganizationData(): WithContext<Organization> {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': organizationId(),
     name: siteConfig.name,
+    legalName: ORGANIZATION_LEGAL_NAME,
     // Willy Approve t341s1501: drop WiseTech, correct HKWTA → HKWTIA, this order only.
     alternateName: ['WTIA', '香港無線科技商會', 'HKWTIA'],
     description: siteConfig.defaultDescription,
     url: absoluteUrl('/'),
     logo: absoluteUrl(siteConfig.defaultImage),
     email: contact.email,
+    // The same four profiles the footer links on every page; nothing new is asserted here.
+    sameAs: siteSocialProfiles.map(({href}) => href),
+    contactPoint: [{
+      '@type': 'ContactPoint',
+      contactType: 'general enquiries',
+      email: contact.email,
+      availableLanguage: ['en', 'zh-Hant'],
+    }],
     ...(contact.phone ? {telephone: contact.phone} : {}),
     // Address stays out of JSON-LD while Q11 is unconfirmed. An empty list must not
     // emit a postal address built from nothing.
@@ -49,11 +79,8 @@ export function buildChairmanData(): WithContext<Person> {
     alternateName: '賴志偉',
     jobTitle: 'Chairman',
     description: 'Willy Lai (賴志偉) has served as WTIA Chairman since 7 October 2026. His term is 2026–2028.',
-    worksFor: {
-      '@type': 'Organization',
-      name: siteConfig.name,
-      url: absoluteUrl('/'),
-    },
+    // The one WTIA entity, by @id, rather than a second anonymous Organization.
+    worksFor: organizationRef(),
   };
 }
 
@@ -61,9 +88,24 @@ export function buildWebSiteData(): WithContext<WebSite> {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': websiteId(),
     name: siteConfig.name,
+    alternateName: siteConfig.publicBrand,
     url: absoluteUrl('/'),
     inLanguage: ['en-HK', 'zh-Hant-HK'],
+    publisher: organizationRef(),
+  };
+}
+
+// The contact page is about the association; its only published channel is the confirmed
+// email, which the Organization's contactPoint already carries.
+export function buildContactPageData(record: Readonly<{name: string; url: string}>): WithContext<ContactPage> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: record.name,
+    url: record.url,
+    about: organizationRef(),
   };
 }
 
@@ -99,6 +141,8 @@ export type EventDataRecord = Pick<EventRecord, 'slug' | 'startsAt' | 'endsAt'> 
    * a claim we do not need to make.
    */
   eventStatus?: EventStatusType;
+  /** The record's own summary, when it has one. Never synthesised. */
+  description?: string | null;
 }>;
 
 const ATTENDANCE_MODE: Readonly<Record<PublicEventFormat, EventAttendanceModeEnumeration>> = {
@@ -116,7 +160,9 @@ export function buildEventData(record: EventDataRecord, title: string, locale?: 
     ...(record.endsAt ? {endDate: record.endsAt} : {}),
     ...(record.eventStatus ? {eventStatus: record.eventStatus} : {}),
     ...(record.format ? {eventAttendanceMode: ATTENDANCE_MODE[record.format]} : {}),
-    image: absoluteUrl(record.image ?? siteConfig.defaultImage),
+    ...(record.description ? {description: record.description} : {}),
+    // No photo, no image claim: the WTIA wordmark is not a picture of the event.
+    ...(record.image ? {image: absoluteUrl(record.image)} : {}),
     url: absoluteUrl(locale ? localizedPath(locale, `/events/${record.slug}`) : `/events/${record.slug}`),
     ...(record.venue ? {location: {
       '@type': 'Place' as const,
@@ -128,6 +174,7 @@ export function buildEventData(record: EventDataRecord, title: string, locale?: 
       ...(record.organiser.url ? {url: record.organiser.url} : {}),
     } : {
       '@type': 'Organization',
+      ...organizationRef(),
       name: siteConfig.name,
       url: absoluteUrl('/'),
     },
@@ -161,6 +208,7 @@ export function buildMemberOrganizationData(
     ...(member.description ? {description: member.description} : {}),
     memberOf: {
       '@type': 'Organization',
+      ...organizationRef(),
       name: siteConfig.name,
       url: absoluteUrl('/'),
     },
@@ -174,19 +222,20 @@ export type ArticleRecord = Readonly<{
   publishedAt: Date;
   updatedAt: Date | null;
   author: string | null;
+  /** The page's generated share card; posts have no stored image column. */
+  image?: string;
   /** Set when the article body is not in the page locale, so the page is not labelled as a translation. */
   inLanguage?: string;
 }>;
 
 // Programme D (Phase D public surface): a news post states what it is and when it moved.
-// `image` is deliberately absent: `posts` has no image column, and a placeholder url here
-// would tell a crawler something exists when it does not. The og:image route still gives
-// these pages a share card -- that is a rendered fallback, not a claim about stored media.
-export function buildArticleData(record: ArticleRecord, locale: AppLocale): WithContext<Article> {
+// `posts` has no image column. The caller may pass the page's own generated share card (the
+// same og:image the page already serves); nothing else stands in for a missing photo.
+export function buildArticleData(record: ArticleRecord, locale: AppLocale): WithContext<NewsArticle> {
   const url = absoluteUrl(localizedPath(locale, `/news/${record.slug}`));
   return {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'NewsArticle',
     headline: record.title,
     description: record.description,
     datePublished: record.publishedAt.toISOString(),
@@ -194,9 +243,11 @@ export function buildArticleData(record: ArticleRecord, locale: AppLocale): With
     dateModified: (record.updatedAt ?? record.publishedAt).toISOString(),
     mainEntityOfPage: url,
     url,
-    inLanguage: record.inLanguage ?? (locale === 'en' ? 'en-HK' : 'zh-HK'),
+    // BCP 47 content language, matching WebSite.inLanguage; hreflang keeps the routing tag zh-HK.
+    inLanguage: record.inLanguage ?? (locale === 'en' ? 'en-HK' : 'zh-Hant-HK'),
+    ...(record.image ? {image: absoluteUrl(record.image)} : {}),
     ...(record.author ? {author: {'@type': 'Person' as const, name: record.author}} : {}),
-    publisher: buildOrganizationData(),
+    publisher: organizationRef(),
   };
 }
 
@@ -219,7 +270,7 @@ export function buildEventSeriesData(
     name: record.name,
     description: record.description,
     url: absoluteUrl(localizedPath(locale, `/programs/${record.key}`)),
-    organizer: buildOrganizationData(),
+    organizer: organizationRef(),
   };
 }
 

@@ -177,8 +177,13 @@ const TIER_BENEFITS = {
   },
 } as const;
 
-// Re-locked after merging main (2f70215c) into the portal checkout and usability branch.
-const NON_ALLOWLIST_FINGERPRINT = "fd17df4a6c427c22075b1fad05fd48b25f9c825b81d8efa3391014a9392fe5a6";
+// Re-locked after merging #235 and #236, then by the 2026-12-05 public QC, which changed only these non-Membership values and
+// pins each one in tests/unit/public-copy-qc.test.ts or its page test: History.intro
+// (now #236's approved twenty-five-year wording),
+// AiTransparency.sections[0] (no WhatsApp promise while no number is configured),
+// the Larry Lam LinkedIn url (tracking
+// query dropped), Committees.emptyBiography (removed) and Partners.unavailable (added).
+const NON_ALLOWLIST_FINGERPRINT = "082e0392c5cf6cb2814c1b96e85e6ae5bfed58ee644f0317d0910f089722cd92";
 
 type MessageTree = Record<string, unknown>;
 

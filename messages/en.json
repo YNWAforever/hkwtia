@@ -835,7 +835,6 @@
       "title": "Membership Committee",
       "description": "Strengthens member value, participation and community connections."
     },
-    "emptyBiography": "Biography to follow",
     "linkedInLabel": "LinkedIn",
     "roster": {
       "willy-lai": {
@@ -880,7 +879,7 @@
       },
       "larry-lam": {
         "name": "Larry Lam",
-        "linkedIn": "https://www.linkedin.com/in/larry-lam-2175a216/?isSelfProfile=false",
+        "linkedIn": "https://www.linkedin.com/in/larry-lam-2175a216/",
         "bio": "Larry Lam is the co-founder of KaChick and Gump, building travel photography and AI photo management platforms across Asia.\n\nKaChick connects travellers with local photographers through a network of approximately 5,000 photographers.\n\nGump is a leading AI photo management platform that has supported more than 1,000 events, including JUMPSTARTER, the HKUST Congregation, the Hong Kong ICT Awards, the Asia Economic Forum and Tech Week Singapore.\n\nGump is listed in Hong Kong’s Smart Government Innovation Lab AI Solution Catalogue.\n\nAcross both businesses, Larry combines commercial strategy with a belief that photography can inspire discovery, preserve memories and bring people closer together.\n\nBefore founding KaChick and Gump, Larry worked at Morgan Stanley, PwC and Deutsche Bank. He is a Certified Public Accountant and holds a Juris Doctor. He believes technology should strengthen human connection—not replace it."
       },
       "antony-ma": {
@@ -1481,6 +1480,10 @@
     }
   },
   "Partners": {
+    "unavailable": {
+      "title": "Partner records are temporarily unavailable.",
+      "copy": "Please try again shortly."
+    },
     "metaTitle": "Partners｜Hong Kong Wireless Technology Industry Association (WTIA)",
     "metaDescription": "WTIA partner records: supporting organisations, regional, media, programme and sponsor partners.",
     "hero": {
@@ -2289,7 +2292,7 @@
       {
         "heading": "The Concierge is live",
         "body": [
-          "The WTIA Concierge is a bilingual assistant available on this website and over WhatsApp. It answers questions about membership, events, programmes and support in English and Traditional Chinese."
+          "The WTIA Concierge is a bilingual assistant available on this website. It answers questions about membership, events, programmes and support in English and Traditional Chinese."
         ],
         "items": []
       },

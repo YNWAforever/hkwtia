@@ -15,6 +15,7 @@ import {findBySlug, milestonesOnly} from "@/lib/history/milestones";
 import {brandedTitle} from "@/lib/metadata";
 import {siteConfig} from "@/config/site";
 import {readableMilestoneBody} from "@/lib/history/readable-body";
+import {metaDescription} from "@/lib/seo/meta-description";
 import {ogImagePath} from "@/lib/og/resolve-renderer";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-HK.json";
@@ -52,11 +53,12 @@ vi.mock("next-intl/server", () => ({
   // Accepts both call forms next-intl allows: a bare namespace string (locale implied by
   // setRequestLocale) and {locale, namespace} (used for a namespace read ahead of
   // setRequestLocale, e.g. the shared Common breadcrumb label -- see about/page.tsx).
-  getTranslations: vi.fn(async (input: string | {locale?: string; namespace: string}) => {
+  // An unscoped {locale} read (the breadcrumb trail's fully qualified keys) starts at the root.
+  getTranslations: vi.fn(async (input: string | {locale?: string; namespace?: string}) => {
     const namespace = typeof input === "string" ? input : input.namespace;
     const locale = typeof input === "string" ? translationState.locale : ((input.locale ?? translationState.locale) as Locale);
     return (key: string) => {
-      let value: unknown = translationState.messages[locale]?.[namespace];
+      let value: unknown = namespace === undefined ? translationState.messages[locale] : translationState.messages[locale]?.[namespace];
       for (const part of key.split(".")) value = (value as Record<string, unknown> | undefined)?.[part];
       if (typeof value !== "string") {
         throw new Error(`Missing test message: ${locale}.${namespace}.${key}`);
@@ -205,7 +207,7 @@ describe("history detail pages", () => {
         title: brandedTitle(locale, title),
         // Built from the readable paragraphs: the raw body carried "\n\n" breaks and, in eight
         // migrated records, `[pdf-embedder …]` shortcodes into the meta description.
-        description: readableMilestoneBody(body).join(" ").slice(0, 160),
+        description: metaDescription(readableMilestoneBody(body).join(" ")),
         // Phase D: every detail page now points its metadata at its own share card.
         image: ogImagePath({kind: "milestone", title, eyebrow, imageUrl: null, locale}),
       };
@@ -227,7 +229,7 @@ describe("history detail pages", () => {
       locale: "en",
       pathname: `/about/history/${unfeaturedSlug}`,
       title: brandedTitle("en", milestone.titleEn),
-      description: milestone.bodyEn.slice(0, 160),
+      description: metaDescription(readableMilestoneBody(milestone.bodyEn).join(" ")),
       image: ogImagePath({kind: "milestone", title: milestone.titleEn, eyebrow: en.History.eyebrow, imageUrl: null, locale: "en"}),
     };
 

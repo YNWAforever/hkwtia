@@ -36,10 +36,11 @@ const filledPhotos = {
 
 // sha256(JSON.stringify(messages.Committees)) at 46817a0f. The whole namespace,
 // not only the roster, so a page title or empty-biography label cannot drift
-// inside this portrait fill.
+// inside this portrait fill. Re-pinned when the public QC (#243) removed the
+// "Biography to follow" placeholder and the LinkedIn tracking query.
 const baseCommitteesSha256 = {
-  en: "4c751c345e884495c7236c4dba8865024877cfe9bf8a97a89ebcfccf351299e2",
-  "zh-HK": "aa0f0ee7a94a439c6ecab2707a7d4df3b43296d94862805df4123d07482c1324",
+  en: "4d2b368feb90dbf5351dc32559b0f59372f4e8d39c0bd4da8322918bb436ca57",
+  "zh-HK": "7b628c6da2fab24750c20d107e3efc8c5138933f5973d79290c0af8a934a7c74",
 } as const;
 
 // Display derivatives of the checksummed official-page files. Alex is resized

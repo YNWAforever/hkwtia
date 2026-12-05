@@ -54,3 +54,14 @@ export const siteConfig = {
   defaultImage: '/images/wtia-logo.png',
   contact: siteContact
 } as const;
+
+/**
+ * The association's own social profiles. The footer links them on every page and the
+ * Organization JSON-LD lists them as `sameAs`, so both read this one record.
+ */
+export const siteSocialProfiles = [
+  {id: 'facebook', href: 'https://www.facebook.com/wtiawdc'},
+  {id: 'linkedin', href: 'https://www.linkedin.com/company/hkwtia'},
+  {id: 'youtube', href: 'https://www.youtube.com/channel/UCEzOTl6KhFFeQQ8O09Y-ndA'},
+  {id: 'instagram', href: 'https://www.instagram.com/hkwtia/'},
+] as const satisfies readonly {id: 'facebook' | 'linkedin' | 'youtube' | 'instagram'; href: string}[];

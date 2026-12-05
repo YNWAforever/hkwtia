@@ -1395,7 +1395,7 @@ ul.programme-groupings > li > span:last-child:not(:first-child) {
 .exco-roster-card h3 { margin: 0; color: var(--xp-ink-deep); font-family: var(--font-serif); font-size: clamp(26px, 2vw, 32px); font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
 .exco-roster-role { margin: 8px 0 0; color: var(--wt-ink); font-size: 13px; font-weight: 800; line-height: 1.4; }
 .exco-roster-title { margin: 10px 0 0; color: var(--wt-ink); font-size: 14px; font-weight: 700; line-height: 1.45; }
-.exco-roster-pending { margin: 14px 0 0; color: var(--xp-text-muted); font-size: 14px; line-height: 1.6; }
+
 .exco-roster-link { display: inline-flex; width: fit-content; margin-top: 16px; color: var(--wt-ink); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .exco-roster-org { margin: 4px 0 0; color: var(--xp-text-muted); font-size: 13px; line-height: 1.45; }
 .exco-roster-bio { margin-top: 14px; }

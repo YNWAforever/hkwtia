@@ -13,7 +13,7 @@ describe("buildArticleData", () => {
       author: "WTIA Secretariat",
     }, "en");
 
-    expect(data["@type"]).toBe("Article");
+    expect(data["@type"]).toBe("NewsArticle");
     expect(data.headline).toBe("WTIA signs GBA memorandum");
     expect(data.datePublished).toBe("2026-03-04T02:00:00.000Z");
     expect(data.dateModified).toBe("2026-03-06T09:30:00.000Z");

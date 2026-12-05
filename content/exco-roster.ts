@@ -8,7 +8,7 @@
 // Message copy keeps each member's wording. The only wording changes are three
 // owner-approved typo fixes (Principal, "for Research", Hoplite Technology Limited)
 // plus whitespace: a line break that splits a sentence is joined. Larry Lam's
-// card links to https://www.linkedin.com/in/larry-lam-2175a216/?isSelfProfile=false
+// card links to https://www.linkedin.com/in/larry-lam-2175a216/ (tracking query string dropped, QC 2026-12-05)
 // as its own field, not inside the biography.
 //
 // Order: Willy Lai first, then surname A–Z, and given name A–Z when the surname

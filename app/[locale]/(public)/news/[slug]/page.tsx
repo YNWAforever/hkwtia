@@ -17,7 +17,8 @@ import {archiveNotice, titleLangForLocale, type ArchiveArticle} from "@/lib/news
 import {localizedPath} from "@/lib/urls";
 import {brandedTitle, buildPageMetadata} from "@/lib/metadata";
 import {ogImagePath} from "@/lib/og/resolve-renderer";
-import {buildArticleData} from "@/lib/structured-data";
+import {detailBreadcrumbItems} from "@/lib/seo/route-breadcrumbs";
+import {buildArticleData, buildBreadcrumbData} from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,24 @@ async function publishedNews(locale: AppLocale, slug: string): Promise<{cms: Pub
   notFound();
 }
 
+/**
+ * Which locales serve this post. English is every post's base language (the repository
+ * requires no extra English fields), so a Chinese page always has an English twin; an
+ * English page has a Chinese twin only when the zh-HK title and body were written. A failed
+ * twin lookup advertises no twin rather than a link that may 404.
+ */
+async function availableLocalesFor(locale: AppLocale, slug: string): Promise<readonly AppLocale[]> {
+  if (locale === "zh-HK") return ["en", "zh-HK"];
+  const twin = await getPublishedNewsBySlug("zh-HK", slug).catch(() => null);
+  return twin ? ["en", "zh-HK"] : ["en"];
+}
+
+function shareCard(locale: AppLocale, title: string, eyebrow: string): string {
+  // Build logs share this route and are editorial too, so both post kinds get the
+  // editorial card (neither carries an image column).
+  return ogImagePath({kind: "news", title, eyebrow, imageUrl: null, locale});
+}
+
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {locale, slug} = await params;
   const appLocale = locale as AppLocale;
@@ -79,13 +98,16 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
     locale: appLocale,
     pathname: `/news/${post.slug}`,
     title: brandedTitle(appLocale, title),
-    description: `${post.author} · ${new Intl.DateTimeFormat(locale, {
+    // The post's own opening prose, the same excerpt the NewsArticle JSON-LD carries. The
+    // byline-and-date line it replaces told a search result nothing about the story.
+    description: articleExcerpt("cms" in loaded ? loaded.cms.body : loaded.archive.plainText) || `${post.author} · ${new Intl.DateTimeFormat(locale, {
       dateStyle: "long",
       timeZone: "Asia/Hong_Kong",
     }).format(publishedAt)}`,
-    // Build logs share this route and are editorial too, so both post kinds get the
-    // editorial card (neither carries an image column).
-    image: ogImagePath({kind: "news", title, eyebrow: t("eyebrow"), imageUrl: null, locale: appLocale}),
+    image: shareCard(appLocale, title, t("eyebrow")),
+    // Archive posts come from one catalog served under both locales; CMS posts advertise a
+    // Chinese twin only when one was written.
+    availableLocales: "cms" in loaded ? await availableLocalesFor(appLocale, post.slug) : ["en", "zh-HK"],
   });
 }
 
@@ -94,6 +116,10 @@ export default async function NewsPostPage({params}: Props) {
   const appLocale = locale as AppLocale;
   const loaded = await publishedNews(appLocale, slug);
   setRequestLocale(locale);
+  const [t, tRoot] = await Promise.all([
+    getTranslations({locale, namespace: "News"}),
+    getTranslations({locale}),
+  ]);
   if ("cms" in loaded) {
     const post = loaded.cms;
     return (
@@ -104,19 +130,23 @@ export default async function NewsPostPage({params}: Props) {
           title: post.title,
           description: articleExcerpt(post.body),
           publishedAt: post.publishedAt,
+          // The repository does not select posts.updated_at; a post that was never edited is
+          // unmodified rather than undated, which buildArticleData already handles.
           updatedAt: null,
           author: post.author,
+          image: shareCard(appLocale, post.title, t("eyebrow")),
         }, appLocale)} />
+        <StructuredData data={buildBreadcrumbData(detailBreadcrumbItems(appLocale, "/news", {title: post.title, pathname: `/news/${post.slug}`}, tRoot))} />
       </>
     );
   }
   const article = loaded.archive;
-  const tNotice = await getTranslations({locale, namespace: "News"});
   const publishedAt = new Date(article.publishedAt);
   const notice = archiveNotice(appLocale, article.sourceLanguages);
   const noticeKey = notice === "fallback-zh" ? "archiveFallbackZh" : notice === "fallback-en" ? "archiveFallbackEn" : "archiveOriginal";
+  // BCP 47 content language of the archived body, matching buildArticleData's own tags.
   const inLanguage = article.sourceLanguages.length === 1
-    ? (article.sourceLanguages[0] === "zh-Hant" ? "zh-HK" : "en-HK")
+    ? (article.sourceLanguages[0] === "zh-Hant" ? "zh-Hant-HK" : "en-HK")
     : undefined;
   return (
     <>
@@ -128,19 +158,19 @@ export default async function NewsPostPage({params}: Props) {
       />
       <section className="section">
         <div className="shell news-archive">
-          <p className="news-archive-notice" role="note">{tNotice(noticeKey)}</p>
+          <p className="news-archive-notice" role="note">{t(noticeKey)}</p>
           {article.collection === "review-candidate" ? <p>{article.categories.join(", ")}</p> : null}
-          <p><a href={localizedPath(appLocale, "/news")}>{tNotice("backToList")}</a></p>
+          <p><a href={localizedPath(appLocale, "/news")}>{t("backToList")}</a></p>
           <NewsArchiveBody
             blocks={article.blocks}
             labels={{
-              externalHint: tNotice("externalHint"),
-              missingFile: tNotice("missingFile"),
-              missingPhoto: tNotice("missingPhoto"),
-              openPhoto: tNotice("openPhoto"),
-              photoAlt: tNotice("photoAlt"),
-              consentOpen: tNotice("consentOpen"),
-              unprovenPhoto: tNotice("unprovenPhoto"),
+              externalHint: t("externalHint"),
+              missingFile: t("missingFile"),
+              missingPhoto: t("missingPhoto"),
+              openPhoto: t("openPhoto"),
+              photoAlt: t("photoAlt"),
+              consentOpen: t("consentOpen"),
+              unprovenPhoto: t("unprovenPhoto"),
             }}
           />
         </div>
@@ -153,7 +183,9 @@ export default async function NewsPostPage({params}: Props) {
         updatedAt: article.modifiedAt ? new Date(article.modifiedAt) : null,
         author: article.author,
         inLanguage,
+        image: shareCard(appLocale, article.title, t("eyebrow")),
       }, appLocale)} />
+      <StructuredData data={buildBreadcrumbData(detailBreadcrumbItems(appLocale, "/news", {title: article.title, pathname: `/news/${article.slug}`}, tRoot))} />
     </>
   );
 }

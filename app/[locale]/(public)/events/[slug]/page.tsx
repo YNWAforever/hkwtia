@@ -27,7 +27,8 @@ import {ticketCheckoutLabels} from "@/lib/tickets/checkout-labels";
 import {formatTicketPrice} from "@/lib/tickets/format";
 import {brandedTitle, buildPageMetadata} from "@/lib/metadata";
 import {ogImagePath} from "@/lib/og/resolve-renderer";
-import {buildEventData} from "@/lib/structured-data";
+import {detailBreadcrumbItems} from "@/lib/seo/route-breadcrumbs";
+import {buildBreadcrumbData, buildEventData} from "@/lib/structured-data";
 import {absoluteUrl, localizedPath} from "@/lib/urls";
 
 export const dynamic = "force-dynamic";
@@ -78,10 +79,11 @@ export default async function EventPage({params}: Props) {
   const asOf = new Date();
   // A failed session read degrades to the anonymous path: the public page must render
   // whether or not auth is reachable, and the guest form is the anonymous path anyway.
-  const [event, t, tTicket, actor] = await Promise.all([
+  const [event, t, tTicket, tRoot, actor] = await Promise.all([
     eventsRepository.getPublicBySlug(slug, locale, {asOf}),
     getTranslations({locale, namespace: "Events"}),
     getTranslations({locale, namespace: "Ticket"}),
+    getTranslations({locale}),
     getActor().catch(() => null),
   ]);
   if (!event) notFound();
@@ -142,6 +144,7 @@ export default async function EventPage({params}: Props) {
   return (
     <>
       <StructuredData data={buildEventData({...displayEvent, image: displayEvent.hero?.url, organiser: organiserData, eventStatus: displayEvent.cancelled ? "https://schema.org/EventCancelled" : undefined}, displayEvent.title, appLocale)} />
+      <StructuredData data={buildBreadcrumbData(detailBreadcrumbItems(appLocale, "/events", {title: displayEvent.title, pathname: `/events/${displayEvent.slug}`}, tRoot))} />
       <section className="event-detail-page">
         {/* EventDetail is rendered completely unchanged inside this wrapper: its own <h1> is
             the page's only title, styled by the donor's `.event-detail-hero h1` descendant rule

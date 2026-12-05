@@ -156,3 +156,16 @@ describe("legacy redirects", () => {
     }
   });
 });
+
+describe("programmes index", () => {
+  it("sends the bare /programs segment to the /programmes index in both locales, permanently", async () => {
+    // Every programme page lives at /programs/<name>, so visitors and crawlers trim the url back
+    // to /programs; it 404ed. The index is /programmes.
+    const redirects = await getRedirects();
+    expect(redirects).toEqual(expect.arrayContaining([
+      expect.objectContaining({source: "/programs", destination: "/programmes", permanent: true}),
+      expect.objectContaining({source: "/zh/programs", destination: "/zh/programmes", permanent: true}),
+    ]));
+  });
+});
+

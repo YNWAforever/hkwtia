@@ -21,7 +21,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { membershipPlansRepository } from "@/lib/db/repos/membership-plans";
 import { buildPageMetadata } from "@/lib/metadata";
 import { routeBreadcrumbItems } from "@/lib/seo/route-breadcrumbs";
-import { buildBreadcrumbData } from "@/lib/structured-data";
+import { buildBreadcrumbData, buildFaqData } from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string }> };
@@ -243,6 +243,9 @@ export default async function MembershipPage({ params }: Props) {
                   routeBreadcrumbItems(locale, "/membership", tRoot),
                 )}
               />
+              {/* The same nine questions and answers the page prints above, verbatim -- FAQPage
+                  markup that differs from visible text is a structured-data policy violation. */}
+              <StructuredData data={buildFaqData(questions)} />
             </>
           )}
         </AwaitReadModel>

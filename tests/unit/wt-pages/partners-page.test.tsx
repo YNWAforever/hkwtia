@@ -124,11 +124,15 @@ describe("PartnersPage", () => {
     expect(document.querySelectorAll(".partner-record-card")).toHaveLength(0);
   });
 
-  it("degrades to the empty state when the read fails", async () => {
+  it("says the list is unavailable, not empty, when the read fails", async () => {
+    // A failed read is not "0 published partner records": that would state as fact
+    // something the page could not check.
     listPublished.mockRejectedValue(new Error("TRANSIENT_DATABASE_READ"));
     const {default: PartnersPage} = await import("@/app/[locale]/(public)/partners/page");
     render(await PartnersPage({params: Promise.resolve({locale: "en"})}));
-    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(bundles.en.Partners.unavailable.title);
+    expect(document.body.textContent).not.toContain(bundles.en.Partners.empty.title);
+    expect(document.body.textContent).not.toMatch(/0 published partner records/i);
   });
 
   it.each([["en","Meet our partners"],["zh-HK","認識合作夥伴"]] as const)("uses public-facing %s partner introduction without internal audit language",async(locale,title)=>{

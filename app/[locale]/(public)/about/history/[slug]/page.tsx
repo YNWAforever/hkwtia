@@ -16,6 +16,10 @@ import {findBySlug, historyCompassFacts, milestonesOnly} from "@/lib/history/mil
 import {brandedTitle, buildPageMetadata} from "@/lib/metadata";
 import {ogImagePath} from "@/lib/og/resolve-renderer";
 import {readableMilestoneBody} from "@/lib/history/readable-body";
+import {StructuredData} from "@/components/seo/structured-data";
+import {metaDescription} from "@/lib/seo/meta-description";
+import {detailBreadcrumbItems} from "@/lib/seo/route-breadcrumbs";
+import {buildBreadcrumbData} from "@/lib/structured-data";
 
 type Props = {params: Promise<{locale: string; slug: string}>};
 
@@ -42,7 +46,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
     locale: locale as AppLocale,
     pathname: `/about/history/${slug}`,
     title: brandedTitle(locale as AppLocale, title),
-    description: readableMilestoneBody(locale === "zh-HK" ? milestone.bodyZh : milestone.bodyEn).join(" ").slice(0, 160),
+    description: metaDescription(readableMilestoneBody(locale === "zh-HK" ? milestone.bodyZh : milestone.bodyEn).join(" ")),
     // Milestone records carry images, but the card is editorial: the archive photographs are
     // not a consistent 1200x630 hero, so the unadorned editorial treatment is the honest one.
     image: ogImagePath({kind: "milestone", title, eyebrow: t("eyebrow"), imageUrl: null, locale: locale as AppLocale}),
@@ -57,6 +61,7 @@ export default async function HistoryDetailPage({params}: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("History");
   const common = await getTranslations({locale, namespace: "Common"});
+  const tRoot = await getTranslations({locale});
   // Decision 1: identical hero/compass treatment to the list page, so the same real facts.
   // historyCompassFacts filters to milestonesOnly internally -- no need to pre-filter here.
   const facts = historyCompassFacts(milestones);
@@ -113,6 +118,7 @@ export default async function HistoryDetailPage({params}: Props) {
         </Section>
       ) : null}
       <RichRelatedRoutes items={related} />
+      <StructuredData data={buildBreadcrumbData(detailBreadcrumbItems(locale as AppLocale, "/about/history", {title, pathname: `/about/history/${milestone.slug}`}, tRoot))} />
     </>
   );
 }
