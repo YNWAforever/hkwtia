@@ -5,12 +5,12 @@ import {
   organizationId,
   websiteId,
   buildArticleData,
+  buildChairmanData,
   buildContactPageData,
   buildEventData,
   buildEventSeriesData,
   buildMemberOrganizationData,
   buildOrganizationData,
-  buildPersonData,
   buildWebSiteData,
 } from "@/lib/structured-data";
 import {absoluteUrl} from "@/lib/urls";
@@ -30,8 +30,8 @@ describe("WTIA entity graph", () => {
     expect(json["@id"]).toBe(organizationId());
     // Legal names: lib/seo/llms-txt.ts (Willy Approve t341s1501).
     expect(json.legalName).toBe("HONG KONG WIRELESS TECHNOLOGY INDUSTRY ASSOCIATION LIMITED");
-    // Established 2001: content/milestones.ts and About.foundedBody.
-    expect(json.foundingDate).toBe("2001");
+    // The founding year is on hold (seo-geo-core-answers HOLD_LEAKS), so it stays out.
+    expect(json).not.toHaveProperty("foundingDate");
     // The four profiles the footer already links.
     expect(json.sameAs).toEqual([
       "https://www.facebook.com/wtiawdc",
@@ -81,7 +81,7 @@ describe("WTIA entity graph", () => {
   });
 
   it("describes the chairman and the contact page from repo facts only", () => {
-    const person = asJson(buildPersonData({name: "Willy Lai", jobTitle: "Chairman", url: absoluteUrl("/about/chairman")}));
+    const person = asJson(buildChairmanData());
     expect(person).toMatchObject({"@type": "Person", name: "Willy Lai", jobTitle: "Chairman", worksFor: {"@id": organizationId()}});
 
     const contact = asJson(buildContactPageData({name: "Contact", url: absoluteUrl("/contact")}));

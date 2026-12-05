@@ -50,9 +50,11 @@ describe('M0 indexability', () => {
     const list = Array.isArray(rules) ? rules : [rules];
     const agents = list.flatMap((rule) => rule.userAgent ?? []);
     expect(agents).toEqual(expect.arrayContaining([
-      'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User',
+      'ChatGPT-User', 'Claude-User',
       'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot',
     ]));
+    // #240's approved pack keeps these three in the `*` group rather than named.
+    expect(agents.filter((a) => ['Googlebot', 'OAI-SearchBot', 'Claude-SearchBot'].includes(a))).toEqual([]);
     expect(new Set(agents).size).toBe(agents.length);
   });
 

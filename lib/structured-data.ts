@@ -30,8 +30,6 @@ function organizationRef() {
 
 // The registered name, as llms.txt (Willy Approve t341s1501) already publishes it.
 export const ORGANIZATION_LEGAL_NAME = 'HONG KONG WIRELESS TECHNOLOGY INDUSTRY ASSOCIATION LIMITED';
-// content/milestones.ts `2001-establishment-of-wtia` and About.foundedBody.
-export const ORGANIZATION_FOUNDING_YEAR = '2001';
 
 // E-68: reads siteConfig.contact -- the English machine-readable record -- never
 // Footer.addressLines, which is the per-locale printed authority for what a reader sees.
@@ -48,7 +46,6 @@ export function buildOrganizationData(): WithContext<Organization> {
     description: siteConfig.defaultDescription,
     url: absoluteUrl('/'),
     logo: absoluteUrl(siteConfig.defaultImage),
-    foundingDate: ORGANIZATION_FOUNDING_YEAR,
     email: contact.email,
     // The same four profiles the footer links on every page; nothing new is asserted here.
     sameAs: siteSocialProfiles.map(({href}) => href),
@@ -70,6 +67,23 @@ export function buildOrganizationData(): WithContext<Organization> {
   };
 }
 
+// t578s2629: the visible chairman sentence. schema-dts types Occupation, not a
+// Role with startDate, so the approved date stays in the same sentence the
+// page shows. No end day — the term is 2026–2028, not a calendar end — and
+// no founding date.
+export function buildChairmanData(): WithContext<Person> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Willy Lai',
+    alternateName: '賴志偉',
+    jobTitle: 'Chairman',
+    description: 'Willy Lai (賴志偉) has served as WTIA Chairman since 7 October 2026. His term is 2026–2028.',
+    // The one WTIA entity, by @id, rather than a second anonymous Organization.
+    worksFor: organizationRef(),
+  };
+}
+
 export function buildWebSiteData(): WithContext<WebSite> {
   return {
     '@context': 'https://schema.org',
@@ -80,20 +94,6 @@ export function buildWebSiteData(): WithContext<WebSite> {
     url: absoluteUrl('/'),
     inLanguage: ['en-HK', 'zh-Hant-HK'],
     publisher: organizationRef(),
-  };
-}
-
-export type PersonRecord = Readonly<{name: string; jobTitle: string; url: string}>;
-
-// The chairman page names its subject; worksFor points at the one association entity.
-export function buildPersonData(record: PersonRecord): WithContext<Person> {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: record.name,
-    jobTitle: record.jobTitle,
-    url: record.url,
-    worksFor: organizationRef(),
   };
 }
 

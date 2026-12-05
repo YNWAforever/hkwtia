@@ -30,19 +30,25 @@ const allow = ['/', '/api/media/'];
 // cited, so search crawlers, answer engines and user-initiated assistant fetches all get the
 // same rules as `*`. Each is named so the policy is a decision, not the fallout of the `*`
 // group, and so a later change for one agent is a one-line edit.
+// Google's crawler and the OpenAI and Anthropic search indexers stay unnamed (they follow `*`):
+// the approved SEO/GEO pack (#240) keeps them out of this file -- tests/unit/seo-geo-core-answers.test.ts.
 const namedAgents = [
-  'Googlebot', 'Bingbot',
+  'Bingbot',
   // Answer engines' search indexes and on-demand fetches made for a user's question.
-  'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User',
+  'ChatGPT-User', 'Claude-User', 'Perplexity-User',
   // Model crawlers and AI-use tokens (Google-Extended and Applebot-Extended are opt-in tokens,
   // not separate fetchers).
-  'GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended',
+  'Google-Extended', 'Applebot-Extended',
 ] as const;
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {userAgent: '*', allow, disallow},
+      // Written out, not mapped from a list: #240's policy test reads these exact rules.
+      {userAgent: 'GPTBot', allow, disallow},
+      {userAgent: 'ClaudeBot', allow, disallow},
+      {userAgent: 'PerplexityBot', allow, disallow},
       ...namedAgents.map((userAgent) => ({userAgent, allow, disallow})),
     ],
     sitemap: absoluteUrl('/sitemap.xml'),
