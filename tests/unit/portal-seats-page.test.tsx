@@ -30,7 +30,7 @@ vi.mock("@/lib/db/repos/seats", () => ({
     constructor(code: string) { super(code); this.name = "SeatServiceError"; this.code = code; }
   },
 }));
-vi.mock("@/lib/portal/queries", () => ({getDashboard: vi.fn(async () => ({companies: [{id: "c1"}]}))}));
+vi.mock("@/lib/portal/queries", () => ({getDashboard: vi.fn(async () => ({companies: [{id: "c1"}], memberships: [{companyId: "c1", status: "active"}]}))}));
 vi.mock("@/lib/portal/seats", () => ({getSeatOverview: vi.fn(), getRecentSeatInviteBatches: async () => []}));
 const batchMocks = vi.hoisted(() => ({read: vi.fn(), action: vi.fn()}));
 vi.mock("@/lib/portal/seat-bulk-core", () => ({getSeatInviteBatch: batchMocks.read}));

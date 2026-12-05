@@ -34,10 +34,26 @@ describe("production Stripe billing adapter mappings", () => {
     expect(create).toHaveBeenCalledWith({customer: "cus_owned", return_url: "https://members.example.test/portal/billing"});
   });
 
+  it("follows Stripe's cursor to fetch older customer receipts", async () => {
+    const invoice = {id: "in_new", created: 10, amount_paid: 1000, currency: "hkd", status: "paid"};
+    const list = vi.fn().mockResolvedValueOnce({data: [invoice], has_more: true}).mockResolvedValueOnce({data: [{...invoice, id: "in_old"}], has_more: false});
+    const adapter = createStripeBillingAdapter(client(vi.fn(), list));
+    expect((await adapter.listInvoices("cus_owned")).map(row => row.id)).toEqual(["in_new", "in_old"]);
+    expect(list).toHaveBeenLastCalledWith({customer: "cus_owned", status: "paid", limit: 100, starting_after: "in_new"});
+  });
+  it("returns an invoice cursor for Documents to request the next page", async () => {
+    const invoice = {id: "in_new", created: 10, amount_paid: 1000, currency: "hkd", status: "paid"};
+    const list = vi.fn().mockResolvedValueOnce({data: [invoice], has_more: true}).mockResolvedValueOnce({data: [{...invoice, id: "in_old"}], has_more: false});
+    const adapter = createStripeBillingAdapter(client(vi.fn(), list));
+    const page = await adapter.listInvoicePage("cus_owned");
+    expect(page.nextCursor).toBe("in_new");
+    expect((await adapter.listInvoicePage("cus_owned", page.nextCursor!)).nextCursor).toBeNull();
+    expect(list).toHaveBeenLastCalledWith({customer: "cus_owned", status: "paid", limit: 100, starting_after: "in_new"});
+  });
   it("scopes invoice listing to the customer with a bounded limit", async () => {
     const list = vi.fn().mockResolvedValue({data: []});
     const adapter = createStripeBillingAdapter(client(vi.fn(), list));
     await expect(adapter.listInvoices("cus_owned")).resolves.toEqual([]);
-    expect(list).toHaveBeenCalledWith({customer: "cus_owned", limit: 100});
+    expect(list).toHaveBeenCalledWith({customer: "cus_owned", status: "paid", limit: 100});
   });
 });

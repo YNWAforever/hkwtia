@@ -308,6 +308,22 @@ describe("join Server Actions", () => {
    * who messaged WTIA on this number becomes the same person as this applicant
    * at the moment the applicant writes the number down.
    */
+  it("checks the application before updating the profile or linking its contact", async () => {
+    const join = await import("@/lib/membership/join-service");
+    const profiles = (await import("@/lib/db/repos/profiles")).profilesRepository;
+    const write = vi.spyOn(profiles, "update");
+    const lookup = vi.spyOn(join, "startJoin").mockRejectedValueOnce(new Error("APPLICATION_NOT_FOUND"));
+    try {
+      const form = new FormData();
+      form.set("displayName", "New name");
+      form.set("whatsappOptIn", "on");
+      form.set("whatsappNumber", "+85291234567");
+      expect(await saveProfile("en", "startup", "stale", {}, form)).toEqual({message: "localized:errors.save"});
+      expect(write).not.toHaveBeenCalled();
+      expect(repoState.linkedContactInput).toBeNull();
+    } finally {lookup.mockRestore(); write.mockRestore();}
+  });
+
   it("links the matching contact to the profile the join step just saved", async () => {
     const form = new FormData();
     form.set("displayName", "Member A");

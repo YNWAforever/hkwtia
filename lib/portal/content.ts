@@ -2,7 +2,7 @@ import "server-only";
 
 import {createMemberResourceReader} from "@/lib/portal/member-resources";
 import type {EventRecord} from "@/content/schemas";
-import {listReceipts, type Receipt} from "@/lib/billing/receipt-service";
+import {listReceiptPage, listReceipts, type Receipt} from "@/lib/billing/receipt-service";
 import {listDirectoryPage, listMemberEventPage, type DirectoryQuery, type DirectoryPage, type MemberEventPage, type PageInput} from "@/lib/db/repos/portal-paging";
 export type {DirectoryQuery, DirectoryRecord, DirectoryPage} from "@/lib/db/repos/portal-paging";
 import {localizeEvent, type LocalizedEvent} from "@/lib/db/repos/events";
@@ -149,6 +149,43 @@ export async function getDocuments(
     status: null,
   }));
   return [...resources, ...receiptGroups.flat().map(documentFromReceipt)];
+}
+
+export type DocumentContinuation = Readonly<{membershipId: string; cursor: string; plan: MembershipRecord["planCode"]}>;
+export type DocumentPage = Readonly<{items: DocumentItem[]; next: DocumentContinuation[]}>;
+
+/**
+ * Receipts page per membership: Stripe returns a bounded first page, so each membership with more
+ * invoices gets its own "older" continuation. A selected continuation shows only that membership's
+ * next receipts, and its billing access is rechecked on every request by listReceiptPage.
+ */
+export async function getDocumentPage(
+  actor: Actor,
+  selection?: Readonly<{membershipId: string; cursor: string}>,
+  inputDependencies?: Partial<PortalContentDependencies>,
+): Promise<DocumentPage> {
+  const deps = dependencies(inputDependencies);
+  const member = await requirePortalEntitlement(actor, deps);
+  const membershipsForActor = (await deps.memberships.list(member)).filter(membershipIsDirectoryEligible);
+  const visible = membershipsForActor.filter((membership) => membership.stripeCustomerId && (!selection || membership.id === selection.membershipId));
+  const [approved, groups] = await Promise.all([
+    selection ? Promise.resolve([]) : deps.documents.listApproved(member),
+    Promise.all(visible.map(async (membership) => {
+      try {
+        const page = await listReceiptPage(member, membership.id, selection?.cursor);
+        return {items: page.items.map(documentFromReceipt), nextCursor: page.nextCursor, membershipId: membership.id, plan: membership.planCode};
+      } catch (error) {
+        // Company members can view approved resources but cannot read owner-only billing receipts.
+        if (error instanceof Error && error.message === "FORBIDDEN") return null;
+        throw error;
+      }
+    })),
+  ]);
+  const resources = approved.map((document) => ({...document, kind: "resource" as const, amount: null, currency: null, status: null}));
+  return {
+    items: [...resources, ...groups.flatMap((group) => group?.items ?? [])],
+    next: groups.flatMap((group) => group?.nextCursor ? [{membershipId: group.membershipId, cursor: group.nextCursor, plan: group.plan}] : []),
+  };
 }
 
 export {defaultPortalContentDependencies};

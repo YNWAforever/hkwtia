@@ -22,7 +22,7 @@ import {
 } from "@/lib/db/server-schema";
 import {requireMember, type Actor, type AdminActor, type CompanyRole} from "@/lib/membership/lifecycle";
 import {
-  listingInputSchema,
+  listingDraftSchema, listingInputSchema,
   type ListingInput,
   parseShowcaseFilters,
   transitionListingStatus,
@@ -368,10 +368,13 @@ export function createShowcaseRepository(
     },
     async upsertDraft(actor, companyId, input, status = "draft") {
       const manager = await ensureCompanyManager(actor, companyId, dependencies.getCompanyRole);
-      const parsed = listingInputSchema.parse(input);
+      const parsed = (status === "draft" ? listingDraftSchema : listingInputSchema).parse(input);
       const current = await store.getByCompany(companyId);
       if (current && !transitionListingStatus(current.status, status)) throw new Error("INVALID_SHOWCASE_TRANSITION");
-      return store.upsert(companyId, parsed, status, manager.profileId);
+      // The unique slug column needs a value even before a company chooses its public URL.
+      // A colon reserves this internal value exclusively for drafts.
+      const stored = parsed.slug ? parsed : {...parsed, slug: `draft:${companyId}`};
+      return store.upsert(companyId, stored, status, manager.profileId);
     },
     async submitForReview(actor, companyId, input) {
       return this.upsertDraft(actor, companyId, input, "pending_review");

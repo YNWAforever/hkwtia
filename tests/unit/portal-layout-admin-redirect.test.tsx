@@ -28,6 +28,7 @@ vi.mock("@/lib/auth/actor", () => ({
   requireActor: vi.fn(async () => ({kind: "member", userId: "u1", profileId: "p1"})),
 }));
 
+import {headers} from "next/headers";
 import {requireActor} from "@/lib/auth/actor";
 vi.mock("@/lib/portal/navigation-access", () => ({getPortalNavigationAccess: async () => ({status: "ready"})}));
 import PortalLayout from "@/app/[locale]/(member)/portal/layout";
@@ -51,6 +52,13 @@ describe("portal layout admin redirect", () => {
       PortalLayout({children: null, params: Promise.resolve({locale})}),
     ).rejects.toThrow("NEXT_REDIRECT");
     expect(state.redirectUrl).toBe(expected);
+  });
+
+  it("keeps the requested destination when the local cookie outlives the session", async () => {
+    vi.mocked(requireActor).mockRejectedValueOnce(new Error("UNAUTHORIZED"));
+    vi.mocked(headers).mockResolvedValueOnce(new Headers({"x-wtia-portal-continuation": "/portal/billing", "next-url": "/portal/profile"}));
+    await expect(PortalLayout({children: null, params: Promise.resolve({locale: "zh-HK"})})).rejects.toThrow("NEXT_REDIRECT");
+    expect(state.redirectUrl).toBe("/zh/member-login?next=%2Fportal%2Fbilling");
   });
 
   it("falls through to building the member shell for a member actor", async () => {

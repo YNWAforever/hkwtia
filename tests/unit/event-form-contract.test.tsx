@@ -113,6 +113,16 @@ describe("admin event form contract", () => {
     expect(container.querySelector("input[name=expectedUpdatedAt]")).toBeNull();
   });
 
+  it("retains unsaved prices and venues across mode changes", () => {
+    render(<EventForm action={vi.fn()} labels={labels} />);
+    const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), {target: {value}});
+    change("Venue", "Central Hall"); change("Format", "online"); change("Format", "in_person");
+    expect(screen.getByLabelText("Venue")).toHaveValue("Central Hall");
+    change("Registration", "ticketed"); change("Ticket price", "350");
+    change("Registration", "rsvp"); change("Registration", "ticketed");
+    expect(screen.getByLabelText("Ticket price")).toHaveValue(350);
+  });
+
   it("shows only fields relevant to the selected modes and retains edit values", () => {
     render(<EventForm action={vi.fn(async () => ({}))} labels={labels} values={{
       registrationMode: "external", externalRegistrationUrl: fields.externalRegistrationUrl,

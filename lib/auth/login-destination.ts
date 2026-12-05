@@ -35,11 +35,11 @@ const QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
 
 const APPLICATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Portal or Join only; application ownership is checked after authentication. */
+/** Known member destinations. Join application ownership is checked after authentication. */
 export function allowedMemberDestination(raw: string | null | undefined): string | null {
   if (typeof raw !== "string" || raw.length === 0 || raw.length > 2048) return null;
   if (isPortalContinuation(raw)) return raw;
-  if (raw === "/join") return raw;
+  if (raw === "/join" || raw === "/launchpad") return raw;
   if (!raw.startsWith("/join?") || raw.includes("#") || raw.includes("\\") || /[\u0000-\u001f\u007f]/.test(raw)) return null;
   const query = new URLSearchParams(raw.slice("/join?".length));
   if ([...query].some(([key, value]) => !["plan", "application", "next"].includes(key) || value.length > (key.toLowerCase().includes("cursor") ? 1000 : 256) || query.getAll(key).length !== 1)) return null;
@@ -88,6 +88,14 @@ export function allowedAdminDestination(raw: string | null | undefined): string 
     if ((parsed.has("historyQ") || parsed.has("historyCursor")) && !section) return null;
   }
   return `${path}?${parsed.toString()}`;
+}
+
+export function loginFeedbackParams(destination: string, result: {ok: true} | {ok: false; error: string; retryAfterSeconds?: number}): URLSearchParams {
+  const target = new URLSearchParams({next: destination});
+  target.set(result.ok ? "sent" : "error", result.ok ? "1" : result.error);
+  const wait = result.ok ? 60 : result.retryAfterSeconds;
+  if (wait) target.set("retryUntil", String(Date.now() + Math.min(3600, wait) * 1000));
+  return target;
 }
 
 export function parseLoginDestination(raw: string | null | undefined, intent: LoginIntent): LoginDestination {

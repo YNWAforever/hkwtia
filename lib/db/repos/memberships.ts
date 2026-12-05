@@ -1,9 +1,9 @@
 import "server-only";
 
-import {and, desc, eq, isNull, or, sql} from "drizzle-orm";
+import {and, desc, eq, getTableColumns, isNull, or, sql} from "drizzle-orm";
 
 import type {Actor} from "@/lib/membership/lifecycle";
-import {companyMembers, membershipApplications, memberships as membershipsTable, type Membership} from "@/lib/db/server-schema";
+import {companies, companyMembers, membershipApplications, memberships as membershipsTable, type Membership} from "@/lib/db/server-schema";
 import {forbidden, getDb, requireSystem} from "@/lib/db/repos/common";
 import {membershipGrantValiditySql} from "@/lib/db/repos/membership-grant-sql";
 import {dunningLapseRepository} from "@/lib/db/repos/dunning-lapse";
@@ -131,10 +131,11 @@ export const membershipsRepository = {
   },
 
   /** Billing history has its own scope; entitlement expiry never expands it. */
-  async listBilling(actor: Actor): Promise<Membership[]> {
+  async listBilling(actor: Actor) {
     if (actor.kind !== "member") forbidden();
     const db = await getDb();
-    return db.select().from(membershipsTable).where(or(
+    return db.select({...getTableColumns(membershipsTable), companyName: companies.displayName}).from(membershipsTable)
+      .leftJoin(companies, eq(companies.id, membershipsTable.companyId)).where(or(
       eq(membershipsTable.ownerUserId, actor.profileId),
       and(sql`${membershipsTable.companyId} IS NOT NULL`, companyBillingManagerScope(actor)),
     )).orderBy(desc(membershipsTable.createdAt), desc(membershipsTable.id)).limit(50);

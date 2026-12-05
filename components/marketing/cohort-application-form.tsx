@@ -2,6 +2,7 @@
 
 import {useActionState} from "react";
 
+import {useActionFormReset} from "@/components/ui/use-action-form-reset";
 import type {AppLocale} from "@/i18n/routing";
 import type {CohortApplicationActionState} from "@/lib/launchpad/member-actions";
 import {localizedPath} from "@/lib/urls";
@@ -21,15 +22,20 @@ export function CohortApplicationForm({action, cohorts, labels, locale = "en"}: 
   locale?: AppLocale;
 }>) {
   const availableCohorts = cohorts.filter((cohort) => cohort.status === undefined || cohort.status === "open");
+  const {formRef, allowResetRef} = useActionFormReset();
   const [state, formAction, pending] = useActionState(
-    async (_previous: CohortApplicationActionState, formData: FormData) => action(formData), initialState,
+    async (_previous: CohortApplicationActionState, formData: FormData) => {
+      const result = await action(formData);
+      allowResetRef.current = result.status === "success";
+      return result;
+    }, initialState,
   );
   const message = state.status === "success" ? labels.success : state.status === "error" ? labels.error : state.status === "invalid" ? labels.invalid : "";
 
   if (availableCohorts.length === 0) return null;
   return <section aria-labelledby="cohort-application-title" className="glass-card space-y-5 p-6">
     <h2 className="font-serif text-2xl font-semibold" id="cohort-application-title">{labels.title}</h2>
-    <form action={formAction} className="grid gap-5 sm:grid-cols-2" noValidate>
+    <form ref={formRef} action={formAction} className="grid gap-5 sm:grid-cols-2" noValidate>
       <input name="locale" type="hidden" value={locale}/>
       <label className="space-y-2 text-sm font-medium" htmlFor="cohort-application-cohort"><span>{labels.cohort}</span><select aria-describedby="cohort-application-status" className="min-h-11 w-full rounded-md border border-input bg-background px-3" defaultValue="" id="cohort-application-cohort" name="cohortId" required><option disabled value="">{labels.cohort}</option>{availableCohorts.map((cohort) => <option key={cohort.id} value={cohort.id}>{cohort.name}</option>)}</select></label>
       <label className="space-y-2 text-sm font-medium" htmlFor="cohort-application-market"><span>{labels.market}</span><input aria-describedby="cohort-application-status" autoComplete="country-name" className="min-h-11 w-full rounded-md border border-input bg-background px-3" id="cohort-application-market" maxLength={120} name="market" required type="text"/></label>

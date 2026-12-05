@@ -4,6 +4,7 @@ import {companySelectionNotice} from "@/components/portal/company-selection-noti
 import {selectPortalCompany} from "@/lib/portal/company-context";
 import {portalAccessNotice} from "@/components/portal/access-notice";
 import {readPortalPage} from "@/lib/portal/access-state";
+import {transitionListingStatus} from "@/lib/showcase/contracts";
 import {getTranslations, setRequestLocale} from "next-intl/server";
 
 import {ShowcaseListingForm} from "@/components/portal/showcase-listing-form";
@@ -47,6 +48,10 @@ export default async function CompanyShowcaseListingPage({params, searchParams}:
   const field = (name: string) => tListing(`fields.${name}`);
   const labels = {
     title: tListing("formTitle"),
+    feedback: {
+      saved: tListing("saved"), submitted: tListing("submitted"), invalid: tListing("invalid"), unavailable: tListing("unavailable"),
+      required: tListing("required"), invalidField: tListing("invalidField"), taken: tListing("taken"),
+    },
     groups: {
       basics: tListing("groups.basics"), nameTagline: tListing("groups.nameTagline"), descriptions: tListing("groups.descriptions"),
       details: tListing("groups.details"), links: tListing("groups.links"),
@@ -89,7 +94,14 @@ export default async function CompanyShowcaseListingPage({params, searchParams}:
         <p className="portal-form-message"><StatusLabel>{tListing(`statusLabel.${listing?.status ?? "draft"}`)}</StatusLabel></p>
         <p className="portal-status-note">{tListing(`statusNote.${listing?.status ?? "draft"}`)}</p>
       </div>
-      <ShowcaseListingForm companyId={company.id} labels={labels} readOnly={!company.canManage} saveAction={company.canManage ? saveShowcaseDraftAction : undefined} submitAction={company.canManage ? submitShowcaseListingAction : undefined} value={value} />
+      {listing?.status === "rejected" && listing.rejectionReason ? (
+        <section className="portal-form-section">
+          <h2 className="portal-section-title">{tListing("feedbackTitle")}</h2>
+          <p className="whitespace-pre-wrap">{listing.rejectionReason}</p>
+        </section>
+      ) : null}
+      {/* A listing under review or published cannot drop back to a draft, so only submit is offered. */}
+      <ShowcaseListingForm companyId={company.id} labels={labels} readOnly={!company.canManage} saveAction={company.canManage && transitionListingStatus(listing?.status ?? "draft", "draft") ? saveShowcaseDraftAction : undefined} submitAction={company.canManage ? submitShowcaseListingAction : undefined} value={value} />
     </CompanyFormScope>
   );
 }

@@ -37,6 +37,15 @@ describe("public Showcase degradation", () => {
     vi.clearAllMocks();
   });
 
+  it("handles an overlong shared search and bounds the visible inputs", async () => {
+    showcase.listPublished.mockResolvedValue([]);
+    const html = renderToStaticMarkup(await ShowcasePage({params: Promise.resolve({locale: "en"}), searchParams: Promise.resolve({q: "a".repeat(121)})}));
+    expect(html).toContain("filtersShortened");
+    expect(showcase.listPublished).toHaveBeenCalledWith({q: "a".repeat(120)});
+    expect(html).toMatch(/maxLength="120"/i);
+    expect(html).toMatch(/maxLength="32"/i);
+  });
+
   it("renders an unavailable state when the listing read fails", async () => {
     showcase.listPublished.mockRejectedValue(new Error("TRANSIENT_DATABASE_READ"));
 

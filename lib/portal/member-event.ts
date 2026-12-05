@@ -17,5 +17,6 @@ export async function getPortalEvent(actor: Actor, eventId: string, locale: stri
   if (access.status !== "ready") throw new PortalAccessDenied({status: access.status});
   const event = await deps.readEvent(actor, eventId);
   if (!event || !event.published || event.status !== "published" || ticketPurchaseAudience(event) === "invite_only") return null;
-  return {...localizeEvent(event, locale), ticketPriceHkdCents: event.ticketPriceHkdCents};
+  // The meeting link belongs only to confirmed attendees, and this read does not check registration.
+  return {...localizeEvent({...event, onlineUrl: null}, locale), ticketPriceHkdCents: event.ticketPriceHkdCents};
 }

@@ -498,6 +498,13 @@
       "when": 1793908075729,
       "tag": "0071_media_and_press_route",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1793908075730,
+      "tag": "0072_complete_paid_applications",
+      "breakpoints": true
     }
   ]
 }

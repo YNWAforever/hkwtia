@@ -14,6 +14,7 @@ const actor = {kind: "member" as const, userId: "user-1", profileId: "profile-1"
 function deps(row: typeof ORDER | null = ORDER) {
   return {
     store: {read: vi.fn().mockResolvedValue(row), invalidate: vi.fn().mockResolvedValue(undefined)},
+    retryUnattached: vi.fn(),
     stripe: {ticketSessionStatus: vi.fn().mockResolvedValue("open")},
     orders: {expireBySession: vi.fn().mockResolvedValue(true), expireUnattachedOrder: vi.fn().mockResolvedValue(true)},
     now: () => NOW,
@@ -49,6 +50,13 @@ describe("ticket checkout recovery capability", () => {
     expect(await resumeTicketRecovery({token: TOKEN, eventId: "event-1", actor}, services)).toEqual({status: "redirect", url: ORDER.stripeCheckoutUrl});
     expect(services.stripe.ticketSessionStatus).toHaveBeenCalledWith("cs_test_1");
     expect(services.orders.expireBySession).not.toHaveBeenCalled();
+  });
+  it("retries an unattached order from the verified record after a temporary provider failure", async () => {
+    const services = {...deps(), retryUnattached: vi.fn().mockResolvedValue({status: "redirect", url: ORDER.stripeCheckoutUrl})};
+    services.store.read.mockResolvedValue({...ORDER, stripeCheckoutSessionId: null, stripeCheckoutUrl: null});
+    expect(await resumeTicketRecovery({token: TOKEN, eventId: "event-1", actor}, services)).toEqual({status: "redirect", url: ORDER.stripeCheckoutUrl});
+    expect(services.retryUnattached).toHaveBeenCalledWith(ORDER.orderId, actor);
+    expect(services.orders.expireUnattachedOrder).not.toHaveBeenCalled();
   });
   it("requires provider-confirmed expiry before releasing the old attempt", async () => {
     const services = deps();

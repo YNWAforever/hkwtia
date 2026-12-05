@@ -1,6 +1,6 @@
 "use client";
 
-import {useId, useState} from "react";
+import {useEffect, useId, useRef, useState} from "react";
 
 export type HeroUploadLabels = Readonly<{choose: string; alt: string; upload: string; uploading: string; done: string; failed: string}>;
 
@@ -23,23 +23,27 @@ export function HeroUpload({labels, onUploaded, enterUploads = false}: Readonly<
   const [file, setFile] = useState<File | null>(null);
   const [alt, setAlt] = useState("");
   const [state, setState] = useState<"idle" | "uploading" | "done" | "failed">("idle");
+  const selection = useRef(0);
+  useEffect(() => () => { selection.current++; }, []);
   const statusId = useId();
   const ready = file !== null && alt.trim().length > 0;
 
   async function upload() {
     if (!file || !ready) return;
+    const request = ++selection.current;
     setState("uploading");
     try {
       const description = alt.trim();
       const query = new URLSearchParams({filename: file.name, altEn: description, altZh: description, focalX: "50", focalY: "50"});
       const response = await fetch(`/api/portal/media/upload?${query.toString()}`, {method: "POST", body: file, headers: {"content-type": file.type}});
-      if (!response.ok) { setState("failed"); return; }
+      if (!response.ok) throw new Error("UPLOAD_FAILED");
       const body = (await response.json()) as {id?: unknown};
-      if (typeof body.id !== "string") { setState("failed"); return; }
+      if (request !== selection.current) return;
+      if (typeof body.id !== "string") throw new Error("INVALID_MEDIA_ID");
       onUploaded(body.id);
       setState("done");
     } catch {
-      setState("failed");
+      if (request === selection.current) setState("failed");
     }
   }
 
@@ -47,11 +51,11 @@ export function HeroUpload({labels, onUploaded, enterUploads = false}: Readonly<
     <div className="space-y-3 rounded-md border border-border p-4 text-sm sm:col-span-2">
       <label className="block font-medium">
         <span>{labels.choose}</span>
-        <input accept="image/png,image/jpeg,image/webp" className="mt-2 block" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setState("idle"); }} type="file" />
+        <input accept="image/png,image/jpeg,image/webp" className="mt-2 block" onChange={(event) => { selection.current++; setFile(event.target.files?.[0] ?? null); setState("idle"); }} type="file" />
       </label>
       <label className="block font-medium">
         <span>{labels.alt}</span>
-        <input className={inputClass} maxLength={300} onChange={(event) => { setAlt(event.target.value); setState("idle"); }} onKeyDown={enterUploads ? (event) => {
+        <input className={inputClass} maxLength={300} onChange={(event) => { selection.current++; setAlt(event.target.value); setState("idle"); }} onKeyDown={enterUploads ? (event) => {
           if (event.key !== "Enter") return;
           event.preventDefault();
           if (state !== "uploading") void upload();

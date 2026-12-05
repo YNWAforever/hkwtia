@@ -43,13 +43,15 @@ export function BillingActions({memberships, labels, supportHref, membershipHref
           <article className="portal-card portal-billing-card" key={membership.id}>
             <StatusLabel>{labels.status(membership.status)}</StatusLabel>
             <h2>{labels.plan(membership.planCode)}</h2>
+            {/* Two companies on the same plan are otherwise indistinguishable cards. */}
+            {membership.companyName ? <p>{membership.companyName}</p> : null}
             {period ? <p>{period.kind === "ends" ? labels.endsOn(period.date) : labels.renewsOn(period.date)}</p> : null}
             {detail?.seatLimit ? <p>{labels.seats(detail.seatLimit)}</p> : null}
             {membership.status === "past_due" ? <p className="portal-form-alert">{labels.pastDue}</p> : null}
             {needsSupport ? <p>{labels.supportMessage}</p> : null}
             {!membership.providerAvailable ? <p className="portal-billing-muted" role="status">{labels.providerUnavailable}</p> : null}
             <div className="portal-billing-actions">
-              {action ? <form action={action}><button className="button" type="submit">{membership.recovery === "new_checkout" ? labels.recover : needsSupport ? labels.history : labels.manage}</button></form> : null}
+              {action ? <form action={action}><button className="button" type="submit">{membership.recovery === "new_checkout" ? labels.recover : needsSupport ? labels.history : labels.manage}{membership.companyName ? <span className="sr-only"> {membership.companyName}</span> : null}</button></form> : null}
               {manages ? <p className="portal-billing-muted">{labels.manageHelp}</p> : null}
               {needsSupport ? <a className="text-link" href={supportHref}>{labels.support}</a> : null}
             </div>

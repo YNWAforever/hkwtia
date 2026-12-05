@@ -147,6 +147,25 @@ describe("application case editor snapshot", () => {
 });
 
 describe("application case recovery after a failed save", () => {
+  it("clears a saved note and retries later edits against the last saved version", async () => {
+    const saved = await action();
+    const save = vi.fn().mockResolvedValueOnce(saved).mockResolvedValueOnce({status: "error"}).mockResolvedValueOnce({...saved, version: "later"});
+    const editor = (record: ApplicationCase) => <ApplicationCaseForm record={record} owners={[]} labels={labels} action={save} refreshHref="/admin/members/queue/example"/>;
+    const view = render(editor(original));
+    const note = screen.getByLabelText("Note");
+    const button = screen.getByRole<HTMLButtonElement>("button", {name: "Save"});
+    fireEvent.change(note, {target: {value: "First review"}});
+    await act(async () => {button.form!.requestSubmit();});
+    expect(note).toHaveValue("");
+    view.rerender(editor({...original, version: saved.version}));
+    fireEvent.change(note, {target: {value: "Second review"}});
+    await act(async () => {button.form!.requestSubmit();});
+    expect(button).toBeEnabled();
+    expect(new FormData(button.form!).get("expectedVersion")).toBe(saved.version);
+    await act(async () => {button.form!.requestSubmit();});
+    expect(save.mock.calls[2][1].get("note")).toBe("Second review");
+  });
+
   it.each(["conflict", "error"] as const)(
     "retains the review fields and retry state after a %s result",
     async (status) => {
@@ -341,6 +360,7 @@ describe("application AI drafting remains separate from manual follow-up", () =>
       screen.getByRole("button", { name: "Draft with AI" }),
     ).toBeDisabled();
     expect(screen.getByText(draftLabels.disabled)).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Note"), {target: {value: "Manual review"}});
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
   it("an enabled request only creates a review link and retains unsaved manual notes", async () => {

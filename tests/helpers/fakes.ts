@@ -96,6 +96,12 @@ export class FakeStripeBillingAdapter implements StripeBillingAdapter {
     return {url: this.portalUrl};
   }
 
+  async listInvoicePage(_customerId: string, cursor?: string) {
+    const start = cursor ? this.invoices.findIndex(invoice => invoice.id === cursor) + 1 : 0;
+    const items = structuredClone(this.invoices.slice(start, start + 100));
+    return {items, nextCursor: start + items.length < this.invoices.length ? items.at(-1)!.id : null};
+  }
+
   async listInvoices(): Promise<InvoiceRecord[]> {
     return structuredClone(this.invoices);
   }

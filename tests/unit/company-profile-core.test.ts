@@ -66,6 +66,16 @@ describe("company profile core (programme B-7)", () => {
     expect(d.profiles.submitForReview).not.toHaveBeenCalled();
   });
 
+  it("saves and publishes the selected company and rejects an unmanageable selection", async () => {
+    const d = deps();
+    d.dashboard.mockResolvedValue({companies: [{id: COMPANY, canManage: true, displayName: "First"}, {id: OTHER, canManage: true, displayName: "Second"}], memberships: []});
+    await saveCompanyProfile(member, {companyId: OTHER, profile: input}, d as never);
+    await submitCompanyProfile(member, OTHER, d as never);
+    expect(d.profiles.updateProfile).toHaveBeenCalledWith(member, OTHER, input);
+    expect(d.profiles.submitForReview).toHaveBeenCalledWith(member, OTHER);
+    await expect(saveCompanyProfile(member, {companyId: "inaccessible", profile: input}, d as never)).rejects.toThrow("FORBIDDEN");
+  });
+
   it("submits the same company for review", async () => {
     const d = deps();
     await expect(submitCompanyProfile(member, COMPANY, d as never)).resolves.toMatchObject({public_profile_status: "pending_review"});

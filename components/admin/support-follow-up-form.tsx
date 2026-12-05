@@ -50,7 +50,10 @@ export function SupportFollowUpForm({
   channel,
   action,
 }: SupportFollowUpFormProps) {
-  const [state, submit, pending] = useActionState(action, { status: "idle" });
+  const [state, submit, pending] = useActionState(async (previous: SupportFollowUpState, formData: FormData) => {
+    const result = await action(previous, formData);
+    return result.status === "saved" ? result : {...result, version: previous.version, ownerProfileId: previous.ownerProfileId};
+  }, {status: "idle", version: value.version, ownerProfileId: value.ownerProfileId});
   const [loaded] = useState(value),
     [handling, setHandling] = useState(value.handling),
     [next, setNext] = useState(value.nextActionCode),

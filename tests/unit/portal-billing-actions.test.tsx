@@ -29,6 +29,15 @@ describe("BillingActions", () => {
     for (const card of document.querySelectorAll("article")) expect(card.querySelectorAll(".button")).toHaveLength(1);
   });
 
+  it("identifies the company in the visible card and billing button", () => {
+    const rows = ["Alpha", "Beta"].map(companyName => ({...membership(companyName, "active"), companyId: companyName, companyName}));
+    render(<BillingActions {...base} memberships={rows} actions={{Alpha: vi.fn(async () => {}), Beta: vi.fn(async () => {})}} details={{}} />);
+    for (const company of rows) {
+      expect(screen.getByText(company.companyName, {selector: "p"})).toBeVisible();
+      expect(screen.getByRole("button", {name: `Manage billing ${company.companyName}`})).toBeEnabled();
+    }
+  });
+
   it("shows plan heading, status, renewal, seats and what Manage billing opens", () => {
     const action = vi.fn(async () => {});
     render(<BillingActions {...base} memberships={[membership("active", "active")]} actions={{active: action}} details={{active: {period: {kind: "renews", date: new Date("2026-11-12T00:00:00Z")}, seatLimit: 3}}} />);

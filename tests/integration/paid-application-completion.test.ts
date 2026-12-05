@@ -1,5 +1,6 @@
 // @vitest-environment node
 import {randomUUID} from "node:crypto";
+import {readFileSync} from "node:fs";
 
 import {type SQL} from "drizzle-orm";
 import {drizzle} from "drizzle-orm/node-postgres";
@@ -174,6 +175,31 @@ describe.skipIf(!enabled)("paid application completion on isolated PostgreSQL", 
       expect(await application(foreign)).toMatchObject({status: "pending_payment", current_step: "checkout"});
     },
   );
+
+  it("repairs previously paid applications once, including a membership cancelled after payment", async () => {
+    const paid = await fixture(), cancelled = await fixture(), unpaid = await fixture(), review = await fixture("pending_review");
+    for (const value of [paid, cancelled, review]) await processEvent(command(value));
+    const sql = readFileSync(new URL("../../drizzle/0072_complete_paid_applications.sql", import.meta.url), "utf8");
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      // Shadow the target so the migration can only update this test's copies.
+      await client.query("CREATE TEMP TABLE membership_applications ON COMMIT DROP AS SELECT * FROM public.membership_applications WHERE id=ANY($1::uuid[])", [[paid, cancelled, unpaid, review].map(row => row.applicationId)]);
+      await client.query("UPDATE membership_applications SET status='pending_payment',current_step='checkout' WHERE id=ANY($1::uuid[])", [[paid.applicationId, cancelled.applicationId]]);
+      await client.query("UPDATE memberships SET status='cancelled' WHERE id=$1", [cancelled.membershipId]);
+      await client.query(sql);
+      const result = await client.query("SELECT id,status,current_step FROM membership_applications");
+      const saved = Object.fromEntries(result.rows.map(row => [row.id, [row.status, row.current_step]]));
+      expect(saved).toMatchObject({
+        [paid.applicationId]: ["completed", "complete"], [cancelled.applicationId]: ["completed", "complete"],
+        [unpaid.applicationId]: ["pending_payment", "checkout"], [review.applicationId]: ["pending_review", "checkout"],
+      });
+      expect((await client.query(sql)).rowCount).toBe(0);
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
+    }
+  });
 
   it("concurrent delivery and exact-event replay complete the application only once", async () => {
     const value = await fixture(), input = command(value);

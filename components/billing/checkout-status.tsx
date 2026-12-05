@@ -2,7 +2,7 @@
 
 import {useEffect, useState} from "react";
 
-import {MEMBERSHIP_CHECKOUT_MAX_POLLS, MEMBERSHIP_CHECKOUT_POLL_INTERVAL_MS} from "@/lib/billing/checkout-polling";
+import {MEMBERSHIP_CHECKOUT_POLL_INTERVAL_MS, MEMBERSHIP_CHECKOUT_POLL_TIMEOUT_MS} from "@/lib/billing/checkout-polling";
 
 export type CheckoutStatus = "processing" | "active" | "review" | "failed";
 
@@ -27,10 +27,18 @@ export function CheckoutStatus({status, labels, statusUrl, timeoutLabel, portal,
 
   useEffect(() => {
     if (!statusUrl || current !== "processing") return;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let polls = 0;
     const controller = new AbortController();
+    let timer = setTimeout(poll, MEMBERSHIP_CHECKOUT_POLL_INTERVAL_MS);
+    const deadline = setTimeout(() => {
+      stopPolling();
+      setTimedOut(true);
+    }, MEMBERSHIP_CHECKOUT_POLL_TIMEOUT_MS);
+
+    function stopPolling() {
+      controller.abort();
+      clearTimeout(timer);
+      clearTimeout(deadline);
+    }
 
     async function poll() {
       try {
@@ -39,24 +47,17 @@ export function CheckoutStatus({status, labels, statusUrl, timeoutLabel, portal,
           const body: unknown = await response.json();
           const next = typeof body === "object" && body !== null && "status" in body ? body.status : null;
           if (isCheckoutStatus(next) && next !== "processing") {
-            if (!cancelled) setCurrent(next);
+            if (!controller.signal.aborted) setCurrent(next);
             return;
           }
         }
       } catch {
         // A failed status read says nothing about whether the payment succeeded.
       }
-      if (cancelled) return;
-      polls += 1;
-      if (polls >= MEMBERSHIP_CHECKOUT_MAX_POLLS) {
-        setTimedOut(true);
-      } else {
-        timer = setTimeout(poll, MEMBERSHIP_CHECKOUT_POLL_INTERVAL_MS);
-      }
+      if (!controller.signal.aborted) timer = setTimeout(poll, MEMBERSHIP_CHECKOUT_POLL_INTERVAL_MS);
     }
 
-    timer = setTimeout(poll, MEMBERSHIP_CHECKOUT_POLL_INTERVAL_MS);
-    return () => {cancelled = true; if (timer) clearTimeout(timer); controller.abort();};
+    return stopPolling;
   }, [current, statusUrl]);
 
   const action = current === "active" ? portal : current === "review" ? review : null;

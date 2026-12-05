@@ -21,7 +21,7 @@ vi.mock("react", async (importOriginal) => {
 vi.mock("@/lib/tickets/checkout-actions", () => ({submitTicketCheckoutAction: vi.fn(), resumeTicketCheckoutAction: vi.fn()}));
 
 import {TicketCheckoutForm, type TicketCheckoutLabels} from "@/components/marketing/ticket-checkout-form";
-import {submitTicketCheckoutAction, type TicketCheckoutState} from "@/lib/tickets/checkout-actions";
+import {resumeTicketCheckoutAction, submitTicketCheckoutAction, type TicketCheckoutState} from "@/lib/tickets/checkout-actions";
 
 const labels: TicketCheckoutLabels = {
   heading: "Buy tickets",
@@ -42,6 +42,10 @@ const labels: TicketCheckoutLabels = {
   fieldErrors: {required: "Required", invalid: "Invalid", extra: "Extra attendee"},
   recoveryLoading: "Checking previous checkout",
   recoveryTitle: "Pending checkout",
+  recoveryPaid: "Payment received", recoveryOtherEvent: "Pending payment for another event",
+  recoveryExpired: "Checking expiry", recoveryFailed: "Payment failed", recoveryRefunded: "Payment refunded",
+  recoveryRefundPending: "Refund in progress", recoveryRefundFailed: "Refund needs assistance",
+  recoveryRetry: "Retry check",
   recoverySummary: "Reserved seats",
   recoveryResume: "Continue existing payment",
   recoveryChecking: "Checking payment",
@@ -73,7 +77,7 @@ describe("TicketCheckoutForm", () => {
   beforeEach(() => {
     reactState.results = [];
     reactState.useActionState.mockClear();
-    vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise<Response>(() => undefined));
+    vi.spyOn(globalThis, "fetch").mockReset().mockImplementation(() => new Promise<Response>(() => undefined));
   });
 
   it("renders one attendee name and email row per selected seat", () => {
@@ -117,8 +121,70 @@ describe("TicketCheckoutForm", () => {
     renderForm();
     expect(await screen.findByText(labels.recoveryTitle)).toBeInTheDocument();
     expect(screen.getByText(/HK\$750\.00/)).toBeInTheDocument();
+    expect(screen.getByRole("button", {name: labels.recoveryRetry})).toBeVisible();
     expect(screen.getByRole("button", {name: labels.recoveryResume})).toBeInTheDocument();
     expect(screen.queryByRole("button", {name: labels.submit})).toBeNull();
+  });
+
+  it.each(["refunded", "refund_pending", "refund_failed", "failed", "expired"] as const)("shows the actual %s recovery status", async status => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({eventId: "10000000-0000-4000-8000-000000000001", status, seatCount: 1, amountHkdCents: 25000, expiresAt: "2030-01-01T00:00:00Z"}));
+    const statusLabels = {refunded: "Payment refunded", refund_pending: "Refund in progress", refund_failed: "Refund needs assistance", failed: "Payment failed", expired: "Checking expiry"};
+    renderForm({labels: {...labels, recoveryRefunded: statusLabels.refunded, recoveryRefundPending: statusLabels.refund_pending, recoveryRefundFailed: statusLabels.refund_failed, recoveryFailed: statusLabels.failed, recoveryExpired: statusLabels.expired}});
+    expect(await screen.findByText(statusLabels[status])).toBeVisible();
+    expect(screen.queryByRole("button", {name: labels.submit})).toBeNull();
+  });
+
+  it("identifies the pending event and submits that event's ID to resume", async () => {
+    const originalId = "30000000-0000-4000-8000-000000000003";
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({eventId: originalId, eventTitle: "Member workshop", status: "pending", seatCount: 1, amountHkdCents: 25000, expiresAt: "2030-01-01T00:00:00Z"}));
+    const view = renderForm();
+    expect(await screen.findByText(/Pending payment for another event.*Member workshop/)).toBeVisible();
+    expect(view.container.querySelector('input[name="eventId"]')).toHaveValue(originalId);
+    expect(screen.queryByLabelText(labels.buyerName)).toBeNull();
+  });
+
+  it("refreshes a completed checkout and can check again while settlement is pending", async () => {
+    const order = {eventId: "10000000-0000-4000-8000-000000000001", seatCount: 1, amountHkdCents: 25000, expiresAt: "2030-01-01T00:00:00Z"};
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({...order, status: "pending"})).mockResolvedValueOnce(Response.json({...order, status: "pending"})).mockResolvedValueOnce(Response.json({...order, status: "paid"}));
+    vi.mocked(resumeTicketCheckoutAction).mockResolvedValueOnce({status: "error", code: "ALREADY_COMPLETED"});
+    renderForm({salesClosed: true});
+    await screen.findByText(labels.recoveryTitle);
+    const resume = reactState.useActionState.mock.calls[1]![0];
+    await act(async () => {await resume({status: "idle"}, new FormData());});
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("button", {name: labels.recoveryResume})).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: labels.recoveryRetry}));
+    expect(await screen.findByText(labels.recoveryPaid)).toBeVisible();
+    expect(screen.queryByRole("button", {name: labels.submit})).not.toBeInTheDocument();
+  });
+
+  it("lets a buyer check a cancelled event without sending them back to pay", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({eventId: "10000000-0000-4000-8000-000000000001", status: "pending", seatCount: 1, amountHkdCents: 25000, expiresAt: "2030-01-01T00:00:00Z"}));
+    renderForm({salesClosed: true, cancelled: true});
+    await screen.findByText(labels.recoveryTitle);
+    expect(screen.queryByRole("button", {name: labels.recoveryResume})).not.toBeInTheDocument();
+    expect(screen.getByRole("button", {name: labels.recoveryRetry})).toBeVisible();
+  });
+
+  it("confirms a paid order and does not offer another payment", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({eventId: "10000000-0000-4000-8000-000000000001", status: "paid", seatCount: 2, amountHkdCents: 50000, expiresAt: "2030-01-01T00:00:00Z"}));
+    renderForm({labels: {...labels, recoveryPaid: "Payment received"}});
+    expect(await screen.findByText("Payment received")).toBeVisible();
+    expect(screen.getByText(/HK\$500\.00/)).toBeVisible();
+    expect(screen.queryByRole("button", {name: labels.submit})).toBeNull();
+  });
+
+  it("lets the buyer retry a stalled lookup and ignores its late response", async () => {
+    vi.useFakeTimers();
+    try {
+      let release!: (response: Response) => void;
+      vi.mocked(fetch).mockImplementationOnce(() => new Promise(resolve => {release = resolve;})).mockResolvedValueOnce(new Response(null, {status: 404}));
+      renderForm({labels: {...labels, recoveryRetry: "Retry check"}});
+      await act(async () => {vi.advanceTimersByTime(30_000);});
+      await act(async () => {fireEvent.click(screen.getByRole("button", {name: "Retry check"}));});
+      await act(async () => {release(new Response(null, {status: 503}));});
+      expect(screen.getByRole("button", {name: labels.submit})).toBeEnabled();
+    } finally {vi.useRealTimers();}
   });
 
   it("prefills the buyer name and email for a signed-in member", () => {

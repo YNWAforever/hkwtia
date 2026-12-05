@@ -78,8 +78,16 @@ describe("SQL upcoming event page contract", () => {
     expect(query().params).toContain(eventRow.startsAt);
     expect(query().params).toContain(eventRow.id);
     expect(query().sql).toContain('ORDER BY "events"."starts_at", "events"."id"');
-    expect(query().sql).toContain('"events"."starts_at" >= now()');
+    // RSVP and external events stay listed until they end; ticketed events close at their start.
+    expect(query().sql).toContain('coalesce("events"."ends_at", "events"."starts_at") END) >= now()');
     expect(query().params.at(-1)).toBe(2);
+  });
+  it("selects the private meeting link only for the member's own confirmed registration", async () => {
+    await listMemberEventPage(actor);
+    const {sql, params} = query();
+    expect(sql).toMatch(/CASE WHEN EXISTS \(\s*SELECT 1 FROM "event_registrations"[\s\S]*"event_registrations"."profile_id" = \$\d+[\s\S]*IN \('registered', 'attended'\)\s*\) THEN "events"."online_url" ELSE NULL END AS "onlineUrl"/);
+    expect(sql).not.toMatch(/"events"."online_url" AS/);
+    expect(params).toContain(actor.profileId);
   });
   it("rejects nonmembers before database access and does not disguise database failure", async () => {
     await expect(listMemberEventPage({kind: "anonymous", userId: null})).rejects.toThrow("FORBIDDEN");

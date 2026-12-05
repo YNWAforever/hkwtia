@@ -43,6 +43,7 @@ const pendingOrder: OrderRecord = {
 };
 
 const eventSummary = {
+  visibility: "public", memberOnly: false,
   title: "Edge AI for Builders",
   startsAt: new Date("2026-10-01T10:00:00Z"),
   slug: "edge-ai-for-builders",
@@ -99,7 +100,7 @@ function buildTicketProcessor(options: {
   settle?: SettleResult;
   seats?: number;
   providerFullyRefunded?: boolean;
-  summary?: {title: string; startsAt: Date; slug: string; venue: string | null} | null;
+  summary?: typeof eventSummary | null;
   orderSeats?: readonly {seatId: string; position: number; attendeeName: string}[];
   deliverQueuedOrderNotices?: (orderId: string) => Promise<void>;
 } = {}) {

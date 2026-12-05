@@ -62,6 +62,7 @@ describe("M5 Showcase contracts", () => {
       premium: true,
       goneGlobal: false,
       views: 7,
+      createdAt: new Date("2025-03-07T12:00:00Z"),
       memberSince: "2020-01-01",
       nameEn: "Harbour Vision AI",
       nameZhHk: "港灣視野 AI",
@@ -90,6 +91,7 @@ describe("M5 Showcase contracts", () => {
       premium: true,
       views: 7,
     });
+    expect(publicListing.memberSince).toBe("2025-03-07");
     expect(publicListing).not.toHaveProperty("id");
     expect(publicListing).not.toHaveProperty("email");
     expect(publicListing).not.toHaveProperty("reviewedByProfileId");

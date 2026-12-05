@@ -85,6 +85,22 @@ it("retains a handoff note and exposes recoverable conflict after a stale save",
   expect(action.mock.calls[0][1].get("expectedVersion")).toBe("0");
   expect(action.mock.calls[0][1].get("expectedAssignedToProfileId")).toBe("");
 });
+it("retains the saved owner and version through an invalid edit", async () => {
+  const action = vi.fn<(_: SupportFollowUpState, data: FormData) => Promise<SupportFollowUpState>>()
+    .mockResolvedValueOnce({status: "saved", version: "v1", ownerProfileId: "staff"})
+    .mockResolvedValue({status: "error", code: "invalid"});
+  render(<SupportFollowUpForm conversationId="case" value={value} owners={[{id: "staff", name: "Staff"}]} labels={labels} channel="whatsapp" action={action} />);
+  const form = screen.getByRole("button", {name: labels.save}).closest("form")!;
+  fireEvent.submit(form);
+  await screen.findByText(labels.saved);
+  fireEvent.submit(form);
+  await screen.findByText(labels.invalid);
+  fireEvent.submit(form);
+  await waitFor(() => expect(action).toHaveBeenCalledTimes(3));
+  expect(action.mock.calls[2][1].get("expectedVersion")).toBe("v1");
+  expect(action.mock.calls[2][1].get("expectedAssignedToProfileId")).toBe("staff");
+});
+
 it("requires an audited reason when closing and gives every field a native accessible name", () => {
   render(
     <SupportFollowUpForm

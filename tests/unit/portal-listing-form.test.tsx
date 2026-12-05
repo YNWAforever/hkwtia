@@ -23,12 +23,13 @@ const labels: ShowcaseListingFormLabels = {
   readOnly: "Only owners can edit.",
   saveDraft: "Save draft",
   submit: "Submit for review",
+  feedback: {saved: "Saved", submitted: "Submitted", invalid: "Check the fields", unavailable: "Unavailable", required: "Required", invalidField: "Invalid", taken: "Taken"},
 };
 
 const value = {slug: "harbour", nameEn: "Harbour", logoReference: "/api/media/11111111-2222-4333-8444-555555555555", useCases: ["a", "b"]};
 
 function mount(readOnly = false) {
-  return render(<ShowcaseListingForm companyId="c1" labels={labels} readOnly={readOnly} saveAction={async () => undefined} submitAction={async () => undefined} value={value} />).container;
+  return render(<ShowcaseListingForm companyId="c1" labels={labels} readOnly={readOnly} saveAction={async () => ({status: "saved"})} submitAction={async () => ({status: "submitted"})} value={value} />).container;
 }
 
 /** Every name the member action reads from FormData, derived by running the parser against a recording stub. */
@@ -90,11 +91,12 @@ describe("showcase listing form (portal grammar)", () => {
     expect(container.ownerDocument.getElementById(helpId!)?.textContent).toBe("WTIA chooses the logo shown on the showcase.");
   });
 
+  // The clicked button's `intent` picks the action, so a single action state reports either outcome.
   it("keeps the Save draft and Submit for review buttons and one primary", () => {
     const container = mount();
     const buttons = [...container.querySelectorAll<HTMLButtonElement>(".portal-form-actions button")];
     expect(buttons.map((b) => b.textContent)).toEqual(["Save draft", "Submit for review"]);
-    expect(buttons.map((b) => b.getAttribute("name"))).toEqual([null, null]);
+    expect(buttons.map((b) => b.getAttribute("name"))).toEqual(["intent", "intent"]);
     expect(container.querySelectorAll("button.button")).toHaveLength(1);
   });
 

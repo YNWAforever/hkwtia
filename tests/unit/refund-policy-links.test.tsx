@@ -40,6 +40,9 @@ const labels: TicketCheckoutLabels = {
   eventDate: "Event date",
   fieldErrors: {required: "Required", invalid: "Invalid", extra: "Extra"},
   recoveryLoading: "Checking previous checkout", recoveryTitle: "Pending checkout", recoverySummary: "Reserved seats",
+  recoveryOtherEvent: "Pending payment for another event", recoveryExpired: "Checking expiry", recoveryFailed: "Payment failed",
+  recoveryRefunded: "Payment refunded", recoveryRefundPending: "Refund in progress", recoveryRefundFailed: "Refund needs assistance",
+  recoveryPaid: "Payment received", recoveryRetry: "Check again",
   recoveryResume: "Continue existing payment", recoveryChecking: "Checking payment", recoveryUnavailable: "Status unavailable",
   errors: {INVALID: "Check the form."},
 };

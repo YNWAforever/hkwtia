@@ -55,6 +55,10 @@ describe("isPortalContinuation", () => {
     expect(isPortalContinuation("/portal/company/seats/accept")).toBe(false);
   });
 
+  it.each(["/portal/company?companyId=missing", "/portal/directory?q=one&q=two", "/portal/directory?q=%0a", "/portal/directory?cursor=abc/123", "/portal/tools/content-calendar?token=secret", "/portal/directory?q=x#fragment", `/portal/directory?q=${"a".repeat(257)}`])("rejects invalid route parameters in %s", path => {
+    expect(isPortalContinuation(path)).toBe(false);
+  });
+
   it("rejects unrelated paths", () => {
     expect(isPortalContinuation("/admin")).toBe(false);
     expect(isPortalContinuation("/portal/company/seats/accept?token=abc")).toBe(
@@ -84,9 +88,10 @@ describe("parsePortalContinuation", () => {
 describe("member event deep links", () => {
   const EVENT = "22222222-2222-4222-8222-222222222222";
 
-  it("accepts the two member event editor shapes so sign-in returns to them", () => {
+  it("returns to the chosen event editor or private checkout after sign-in", () => {
     expect(parsePortalContinuation("/portal/events/new")).toBe("/portal/events/new");
     expect(parsePortalContinuation(`/portal/events/${EVENT}/edit`)).toBe(`/portal/events/${EVENT}/edit`);
+    expect(parsePortalContinuation(`/portal/events/${EVENT}`)).toBe(`/portal/events/${EVENT}`);
     expect(isPortalContinuation(`/portal/events/${EVENT.toUpperCase()}/edit`)).toBe(true);
   });
 
