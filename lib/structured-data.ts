@@ -224,6 +224,8 @@ export type ArticleRecord = Readonly<{
   author: string | null;
   /** The page's generated share card; posts have no stored image column. */
   image?: string;
+  /** Set when the article body is not in the page locale, so the page is not labelled as a translation. */
+  inLanguage?: string;
 }>;
 
 // Programme D (Phase D public surface): a news post states what it is and when it moved.
@@ -242,7 +244,7 @@ export function buildArticleData(record: ArticleRecord, locale: AppLocale): With
     mainEntityOfPage: url,
     url,
     // BCP 47 content language, matching WebSite.inLanguage; hreflang keeps the routing tag zh-HK.
-    inLanguage: locale === 'en' ? 'en-HK' : 'zh-Hant-HK',
+    inLanguage: record.inLanguage ?? (locale === 'en' ? 'en-HK' : 'zh-Hant-HK'),
     ...(record.image ? {image: absoluteUrl(record.image)} : {}),
     ...(record.author ? {author: {'@type': 'Person' as const, name: record.author}} : {}),
     publisher: organizationRef(),

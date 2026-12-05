@@ -184,7 +184,7 @@ const TIER_BENEFITS = {
 // AiTransparency.sections[0] (no WhatsApp promise while no number is configured),
 // the Larry Lam LinkedIn url (tracking
 // query dropped), Committees.emptyBiography (removed) and Partners.unavailable (added).
-const NON_ALLOWLIST_FINGERPRINT = "249dd66c810e1debade667eb2f60501e8a67decb9b4f8e60cd6b3e95a4020dd3";
+const NON_ALLOWLIST_FINGERPRINT = "ec6d8b947b57ffd8b990ca0e834b986d053c1bac93743a51ba362ba8de2cefd0";
 
 type MessageTree = Record<string, unknown>;
 
