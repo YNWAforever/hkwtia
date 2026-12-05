@@ -2,8 +2,8 @@ import type {Organization, WithContext} from "schema-dts";
 import {describe, expect, it} from "vitest";
 
 import {
-  ORGANIZATION_ID,
-  WEBSITE_ID,
+  organizationId,
+  websiteId,
   buildArticleData,
   buildContactPageData,
   buildEventData,
@@ -26,8 +26,8 @@ describe("WTIA entity graph", () => {
     const data = buildOrganizationData() as WithContext<Exclude<Organization, string>>;
     const json = asJson(data);
 
-    expect(ORGANIZATION_ID).toBe(`${absoluteUrl("/")}#organization`);
-    expect(json["@id"]).toBe(ORGANIZATION_ID);
+    expect(organizationId()).toBe(`${absoluteUrl("/")}#organization`);
+    expect(json["@id"]).toBe(organizationId());
     // Legal names: lib/seo/llms-txt.ts (Willy Approve t341s1501).
     expect(json.legalName).toBe("HONG KONG WIRELESS TECHNOLOGY INDUSTRY ASSOCIATION LIMITED");
     // Established 2001: content/milestones.ts and About.foundedBody.
@@ -49,22 +49,22 @@ describe("WTIA entity graph", () => {
 
   it("links the WebSite to its publisher", () => {
     const json = asJson(buildWebSiteData());
-    expect(json["@id"]).toBe(WEBSITE_ID);
-    expect(json.publisher).toEqual({"@id": ORGANIZATION_ID});
+    expect(json["@id"]).toBe(websiteId());
+    expect(json.publisher).toEqual({"@id": organizationId()});
   });
 
   it("references the association by @id from articles, series, events and members", () => {
     const article = asJson(buildArticleData({slug: "a", title: "t", description: "d", publishedAt: new Date("2026-01-01"), updatedAt: null, author: null}, "en"));
-    expect(article.publisher).toEqual({"@id": ORGANIZATION_ID});
+    expect(article.publisher).toEqual({"@id": organizationId()});
 
     const series = asJson(buildEventSeriesData({key: "cpai", name: "n", description: "d"}, "en"));
-    expect(series.organizer).toEqual({"@id": ORGANIZATION_ID});
+    expect(series.organizer).toEqual({"@id": organizationId()});
 
     const event = asJson(buildEventData({slug: "e", startsAt: "2099-01-01T00:00:00.000Z", endsAt: null, venue: null}, "E", "en"));
-    expect(event.organizer).toMatchObject({"@id": ORGANIZATION_ID});
+    expect(event.organizer).toMatchObject({"@id": organizationId()});
 
     const member = asJson(buildMemberOrganizationData({name: "Acme", slug: "acme", website: null, logoUrl: null, description: null}, "en"));
-    expect(member.memberOf).toMatchObject({"@id": ORGANIZATION_ID});
+    expect(member.memberOf).toMatchObject({"@id": organizationId()});
   });
 
   it("marks news posts as NewsArticle with the generated share card as image", () => {
@@ -82,9 +82,9 @@ describe("WTIA entity graph", () => {
 
   it("describes the chairman and the contact page from repo facts only", () => {
     const person = asJson(buildPersonData({name: "Willy Lai", jobTitle: "Chairman", url: absoluteUrl("/about/chairman")}));
-    expect(person).toMatchObject({"@type": "Person", name: "Willy Lai", jobTitle: "Chairman", worksFor: {"@id": ORGANIZATION_ID}});
+    expect(person).toMatchObject({"@type": "Person", name: "Willy Lai", jobTitle: "Chairman", worksFor: {"@id": organizationId()}});
 
     const contact = asJson(buildContactPageData({name: "Contact", url: absoluteUrl("/contact")}));
-    expect(contact).toMatchObject({"@type": "ContactPage", about: {"@id": ORGANIZATION_ID}});
+    expect(contact).toMatchObject({"@type": "ContactPage", about: {"@id": organizationId()}});
   });
 });

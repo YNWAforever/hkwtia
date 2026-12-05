@@ -15,9 +15,18 @@ export type FaqItem = Readonly<{
 // re-serialising an anonymous Organization, so a crawler (or an answer engine assembling a
 // knowledge panel) sees one association that publishes articles, runs series and has members --
 // not N unrelated organisations that happen to share a name.
-export const ORGANIZATION_ID = `${absoluteUrl('/')}#organization`;
-export const WEBSITE_ID = `${absoluteUrl('/')}#website`;
-const organizationRef = {'@id': ORGANIZATION_ID} as const;
+// Functions, not constants: absoluteUrl reads NEXT_PUBLIC_SITE_URL, and evaluating it at module
+// load took `next build` down ("Failed to collect page data", ERR_INVALID_URL) when the variable
+// was present but empty. Every other absoluteUrl call here already runs per request.
+export function organizationId(): string {
+  return `${absoluteUrl('/')}#organization`;
+}
+export function websiteId(): string {
+  return `${absoluteUrl('/')}#website`;
+}
+function organizationRef() {
+  return {'@id': organizationId()} as const;
+}
 
 // The registered name, as llms.txt (Willy Approve t341s1501) already publishes it.
 export const ORGANIZATION_LEGAL_NAME = 'HONG KONG WIRELESS TECHNOLOGY INDUSTRY ASSOCIATION LIMITED';
@@ -31,7 +40,7 @@ export function buildOrganizationData(): WithContext<Organization> {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    '@id': ORGANIZATION_ID,
+    '@id': organizationId(),
     name: siteConfig.name,
     legalName: ORGANIZATION_LEGAL_NAME,
     // Willy Approve t341s1501: drop WiseTech, correct HKWTA → HKWTIA, this order only.
@@ -65,12 +74,12 @@ export function buildWebSiteData(): WithContext<WebSite> {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': WEBSITE_ID,
+    '@id': websiteId(),
     name: siteConfig.name,
     alternateName: siteConfig.publicBrand,
     url: absoluteUrl('/'),
     inLanguage: ['en-HK', 'zh-Hant-HK'],
-    publisher: organizationRef,
+    publisher: organizationRef(),
   };
 }
 
@@ -84,7 +93,7 @@ export function buildPersonData(record: PersonRecord): WithContext<Person> {
     name: record.name,
     jobTitle: record.jobTitle,
     url: record.url,
-    worksFor: organizationRef,
+    worksFor: organizationRef(),
   };
 }
 
@@ -96,7 +105,7 @@ export function buildContactPageData(record: Readonly<{name: string; url: string
     '@type': 'ContactPage',
     name: record.name,
     url: record.url,
-    about: organizationRef,
+    about: organizationRef(),
   };
 }
 
@@ -165,7 +174,7 @@ export function buildEventData(record: EventDataRecord, title: string, locale?: 
       ...(record.organiser.url ? {url: record.organiser.url} : {}),
     } : {
       '@type': 'Organization',
-      ...organizationRef,
+      ...organizationRef(),
       name: siteConfig.name,
       url: absoluteUrl('/'),
     },
@@ -199,7 +208,7 @@ export function buildMemberOrganizationData(
     ...(member.description ? {description: member.description} : {}),
     memberOf: {
       '@type': 'Organization',
-      ...organizationRef,
+      ...organizationRef(),
       name: siteConfig.name,
       url: absoluteUrl('/'),
     },
@@ -236,7 +245,7 @@ export function buildArticleData(record: ArticleRecord, locale: AppLocale): With
     inLanguage: locale === 'en' ? 'en-HK' : 'zh-Hant-HK',
     ...(record.image ? {image: absoluteUrl(record.image)} : {}),
     ...(record.author ? {author: {'@type': 'Person' as const, name: record.author}} : {}),
-    publisher: organizationRef,
+    publisher: organizationRef(),
   };
 }
 
@@ -259,7 +268,7 @@ export function buildEventSeriesData(
     name: record.name,
     description: record.description,
     url: absoluteUrl(localizedPath(locale, `/programs/${record.key}`)),
-    organizer: organizationRef,
+    organizer: organizationRef(),
   };
 }
 

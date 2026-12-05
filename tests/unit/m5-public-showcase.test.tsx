@@ -9,7 +9,7 @@ import {ShowcaseFilters} from "@/components/marketing/showcase-filters";
 import {StructuredData} from "@/components/seo/structured-data";
 import {buildShowcaseQuery, softwareApplicationJsonLd} from "@/lib/showcase/public";
 import {listingInputSchema, type PublicListing} from "@/lib/showcase/contracts";
-import {ORGANIZATION_ID} from "@/lib/structured-data";
+import {organizationId} from "@/lib/structured-data";
 
 const listing: PublicListing = {
   slug: "harbour-vision-ai", premium: true, goneGlobal: false, views: 42, memberSince: "2020-01-01", name: "Harbour Vision AI", tagline: "Trade intelligence", description: "Public description", category: "software", useCases: ["logistics"], deploymentOptions: ["cloud"], supportedLanguages: ["en", "zh-HK"], worksWith: ["ERP"], videoUrl: null, caseStudyUrl: null, caseStudySummary: "Case study", logoReference: null, logo: null,
@@ -31,7 +31,7 @@ describe("public Showcase", () => {
     // with are not its add-ons: neither field may assert something the listing did not say.
     expect(softwareApplicationJsonLd(listing, "en")).not.toHaveProperty("operatingSystem");
     expect(softwareApplicationJsonLd(listing, "en")).not.toHaveProperty("softwareAddOn");
-    expect(softwareApplicationJsonLd(listing, "en")).toMatchObject({publisher: {"@id": ORGANIZATION_ID}});
+    expect(softwareApplicationJsonLd(listing, "en")).toMatchObject({publisher: {"@id": organizationId()}});
     expect(softwareApplicationJsonLd(listing, "en")).not.toHaveProperty("email");
     expect(softwareApplicationJsonLd(listing, "en")).not.toHaveProperty("id");
   });

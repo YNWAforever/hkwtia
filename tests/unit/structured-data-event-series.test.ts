@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {ORGANIZATION_ID, buildEventSeriesData} from "@/lib/structured-data";
+import {organizationId, buildEventSeriesData} from "@/lib/structured-data";
 
 describe("buildEventSeriesData", () => {
   it("describes a programme as a recurring series, not a single occurrence", () => {
@@ -16,7 +16,7 @@ describe("buildEventSeriesData", () => {
     // absoluteUrl falls back to localhost when NEXT_PUBLIC_SITE_URL is unset, as in every
     // other unit test in this repo (route-breadcrumbs.test.ts documents the same fallback).
     expect(data.url).toBe("http://localhost:3000/programs/hkict");
-    expect(data.organizer).toEqual({"@id": ORGANIZATION_ID});
+    expect(data.organizer).toEqual({"@id": organizationId()});
   });
 
   it("points the Chinese page at its /zh url", () => {
