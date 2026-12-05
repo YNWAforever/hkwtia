@@ -176,7 +176,7 @@ const TIER_BENEFITS = {
   },
 } as const;
 
-const NON_ALLOWLIST_FINGERPRINT = "166d3d86dbe6b15b22bbe3bf9b779e4f09232dcdbd59f68399f4dfc076b6c52c";
+const NON_ALLOWLIST_FINGERPRINT = "9d3b9004351b0cc2782576f96fd12995bfeaefbd4788a67e10a20a41255edfb3";
 
 type MessageTree = Record<string, unknown>;
 
