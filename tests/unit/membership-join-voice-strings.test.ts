@@ -18,6 +18,10 @@ import zh from "@/messages/zh-HK.json";
  * MarketingExtras.footerTagline in zh-HK became「科技 + 智慧。香港 + 世界。」,
  * programs.record.winnersOffSiteArchived was added in both bundles, and the
  * English tagline joins Hong and Kong with a non-breaking space.
+ * t484s2232 (sections 1.1–1.4 only) moved the public programme names, Programmes
+ * meta/hero/catalogue/open/history titles, the Members and Showcase holding
+ * lines, History.intro, the startup and showcase CTAs, and the CPAI flagship
+ * blurb. Fees, tier benefits, and the voice-pass allowlist did not move.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -174,8 +178,8 @@ const TIER_BENEFITS = {
   },
 } as const;
 
-// Re-locked after merging main (204bf49c) into the portal checkout and usability branch.
-const NON_ALLOWLIST_FINGERPRINT = "66985ebdb21dbca90867dd2c5a90688ac4c0807cf5921acf58a2fc6c3200a505";
+// Re-locked after merging main (2f70215c) into the portal checkout and usability branch.
+const NON_ALLOWLIST_FINGERPRINT = "a990abc169249b5afc5718f2609e59872d77420dc0e188a8a7d05c200ef4a99d";
 
 type MessageTree = Record<string, unknown>;
 
