@@ -18,6 +18,10 @@ import zh from "@/messages/zh-HK.json";
  * MarketingExtras.footerTagline in zh-HK became「科技 + 智慧。香港 + 世界。」,
  * programs.record.winnersOffSiteArchived was added in both bundles, and the
  * English tagline joins Hong and Kong with a non-breaking space.
+ * t484s2232 (sections 1.1–1.4 only) moved the public programme names, Programmes
+ * meta/hero/catalogue/open/history titles, the Members and Showcase holding
+ * lines, History.intro, the startup and showcase CTAs, and the CPAI flagship
+ * blurb. Fees, tier benefits, and the voice-pass allowlist did not move.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -174,13 +178,13 @@ const TIER_BENEFITS = {
   },
 } as const;
 
-// Re-locked after merging #235, then by the 2026-12-05 public QC, which changed only these non-Membership values and
+// Re-locked after merging #235 and #236, then by the 2026-12-05 public QC, which changed only these non-Membership values and
 // pins each one in tests/unit/public-copy-qc.test.ts or its page test: History.intro
-// (twenty-six -> twenty-five years, matching the meta description and the 2001 founding),
+// (now #236's approved twenty-five-year wording),
 // AiTransparency.sections[0] (no WhatsApp promise while no number is configured),
-// Programmes.hero.lead (no "typed record" jargon), the Larry Lam LinkedIn url (tracking
+// the Larry Lam LinkedIn url (tracking
 // query dropped), Committees.emptyBiography (removed) and Partners.unavailable (added).
-const NON_ALLOWLIST_FINGERPRINT = "d91d518a9b12aff699f40742485f50972774fe7088c1b66c44fca776bea73aa4";
+const NON_ALLOWLIST_FINGERPRINT = "249dd66c810e1debade667eb2f60501e8a67decb9b4f8e60cd6b3e95a4020dd3";
 
 type MessageTree = Record<string, unknown>;
 

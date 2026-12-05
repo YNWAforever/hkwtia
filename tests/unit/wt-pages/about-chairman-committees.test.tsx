@@ -146,14 +146,17 @@ describe("/about/committees", () => {
     expect(card("alex-kun").querySelector(".exco-roster-title")).toHaveTextContent("Principal Lead – Business Development & Innovation");
     expect(card("alex-kun").querySelector(".exco-roster-role")).toBeNull();
     expect(card("alex-kun").querySelector("img")).toBeNull();
-    expect(card("alex-kun").querySelector(".exco-roster-fallback")).toHaveTextContent("AK");
+    expect(card("alex-kun").querySelector(".exco-roster-fallback")).toHaveTextContent("");
+    expect(card("alex-kun").querySelector(".exco-roster-fallback")).toHaveAttribute("aria-hidden", "true");
+    expect(card("alex-kun").textContent).not.toMatch(/AK|A先|先生/);
+    expect(within(card("alex-kun")).getByRole("heading", {level: 3})).toHaveTextContent("Alex Kun");
     expect(card("donald-chan").querySelector(".exco-roster-role")).toBeNull();
     expect(card("donald-chan").querySelector(".exco-roster-title")).toBeNull();
     expect(card("donald-chan").querySelector("img")).toBeNull();
-    expect(card("donald-chan").querySelector(".exco-roster-fallback")).toHaveTextContent("DC");
-    // A member without an approved biography shows name and photo only -- no "to follow" placeholder.
+    expect(card("donald-chan").querySelector(".exco-roster-fallback")).toHaveTextContent("");
+    // A member without an approved biography shows the name only -- no "to follow" placeholder.
     expect(card("donald-chan").querySelector(".exco-roster-pending")).toBeNull();
-    expect(card("jimmy-chan").querySelector(".exco-roster-fallback")).toHaveTextContent("JC");
+    expect(card("jimmy-chan").querySelector(".exco-roster-fallback")).toHaveTextContent("");
     expect(card("jimmy-chan").querySelector(".exco-roster-pending")).toBeNull();
     expect(card("jimmy-chan").querySelector(".exco-roster-bio")).toBeNull();
     expect(card("lawrence-cheung").querySelector("img")).toHaveAttribute("src", "/images/exco/lawrence-cheung.jpg");
