@@ -7,13 +7,17 @@ import zh from "@/messages/zh-HK.json";
 
 /**
  * Preview voice pass approved by Willy (t419u, 2026-11-06 22:07 HKT) after Claire's
- * PASS on the 2026-11-06 Membership/Join string table. Only these leaves may move.
- * The fingerprint is the rest of both bundles, with these leaves omitted. It was
- * taken at 73ca3d2f and moved when the ExCo roster replaced Committees.summary
- * and Committees.metaDescription, then when Committees.roster was added,
- * and again for the WTIA role lines, name-only placeholders, typo fixes,
- * Larry Lam's profile link, Nelson's English role line, and the approved
- * zh-HK ExCo biographies, then Willy's zh-HK job title.
+ * PASS on the 2026-11-06 Membership/Join string table. Only these leaves may move
+ * for that voice pass. The fingerprint is the rest of both bundles, with these
+ * leaves omitted. It was taken at 73ca3d2f and moved when the ExCo roster
+ * replaced Committees.summary and Committees.metaDescription, then when
+ * Committees.roster was added, and again for the WTIA role lines, name-only
+ * placeholders, typo fixes, Larry Lam's profile link, Nelson's English role
+ * line, and the approved zh-HK ExCo biographies, then Willy's zh-HK job title.
+ * It also moved when Navigation.links.media was added in both bundles,
+ * MarketingExtras.footerTagline in zh-HK became「科技 + 智慧。香港 + 世界。」,
+ * programs.record.winnersOffSiteArchived was added in both bundles, and the
+ * English tagline joins Hong and Kong with a non-breaking space.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -170,13 +174,13 @@ const TIER_BENEFITS = {
   },
 } as const;
 
-// Re-locked by the 2026-12-05 public QC, which changed only these non-Membership values and
+// Re-locked after merging #235, then by the 2026-12-05 public QC, which changed only these non-Membership values and
 // pins each one in tests/unit/public-copy-qc.test.ts or its page test: History.intro
 // (twenty-six -> twenty-five years, matching the meta description and the 2001 founding),
 // AiTransparency.sections[0] (no WhatsApp promise while no number is configured),
 // Programmes.hero.lead (no "typed record" jargon), the Larry Lam LinkedIn url (tracking
 // query dropped), Committees.emptyBiography (removed) and Partners.unavailable (added).
-const NON_ALLOWLIST_FINGERPRINT = "02f8db66199ba6c9357ce3b95ba26509bde82a0df69f475b09e636991db63df7";
+const NON_ALLOWLIST_FINGERPRINT = "d91d518a9b12aff699f40742485f50972774fe7088c1b66c44fca776bea73aa4";
 
 type MessageTree = Record<string, unknown>;
 
