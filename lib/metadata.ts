@@ -13,6 +13,12 @@ interface BuildPageMetadataInput {
   image?: string;
   /** Set false for token-bearing or mid-flow pages that must stay out of search. */
   index?: boolean;
+  /**
+   * Locales that really serve this page. Defaults to both. A record published in one
+   * language only (a news post) passes its own locale so hreflang never names a 404 twin --
+   * the sitemap already applied the same rule (app/sitemap.ts localizedNewsEntries).
+   */
+  availableLocales?: readonly AppLocale[];
 }
 
 // Every public <title> uses the Phase 0 legal suffix (fullwidth bar, both locales).
@@ -56,7 +62,8 @@ export function buildPageMetadata({
   title,
   description,
   image,
-  index = true
+  index = true,
+  availableLocales = ['en', 'zh-HK']
 }: BuildPageMetadataInput): Metadata {
   const canonical = absoluteUrl(localizedPath(locale, pathname));
   const englishUrl = absoluteUrl(localizedPath('en', pathname));
@@ -77,15 +84,19 @@ export function buildPageMetadata({
     alternates: {
       canonical,
       languages: {
-        en: englishUrl,
-        'zh-HK': chineseUrl,
-        'x-default': englishUrl // x-default -> English (design D-2): hreflang tags stay zh-HK, not the donor's zh-Hant.
+        ...(availableLocales.includes('en') ? {en: englishUrl} : {}),
+        ...(availableLocales.includes('zh-HK') ? {'zh-HK': chineseUrl} : {}),
+        // x-default -> English (design D-2): hreflang tags stay zh-HK, not the donor's zh-Hant.
+        // With no English twin, the only version is the default.
+        'x-default': availableLocales.includes('en') ? englishUrl : canonical
       }
     },
     openGraph: {
       type: 'website',
       locale: locale === 'en' ? 'en_HK' : 'zh_HK',
-      alternateLocale: locale === 'en' ? ['zh_HK'] : ['en_HK'],
+      alternateLocale: availableLocales
+        .filter((available) => available !== locale)
+        .map((available) => (available === 'en' ? 'en_HK' : 'zh_HK')),
       url: canonical,
       siteName: siteConfig.shortName,
       title,

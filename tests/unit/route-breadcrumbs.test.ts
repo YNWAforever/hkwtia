@@ -3,7 +3,7 @@ import {describe, expect, it} from "vitest";
 import {publicRoutes} from "@/config/public-routes";
 import en from "@/messages/en.json";
 import zhHK from "@/messages/zh-HK.json";
-import {ROUTE_BREADCRUMB_LABEL_KEYS, routeBreadcrumbItems} from "@/lib/seo/route-breadcrumbs";
+import {ROUTE_BREADCRUMB_LABEL_KEYS, detailBreadcrumbItems, routeBreadcrumbItems} from "@/lib/seo/route-breadcrumbs";
 
 const translate = (messages: Record<string, unknown>) => (key: string): string => {
   const value = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], messages);
@@ -65,14 +65,27 @@ describe("routeBreadcrumbItems", () => {
     ]);
   });
 
-  it("skips intermediate segments that are not themselves public routes", () => {
-    // /programs is not in publicRoutes -- only /programs/<name> is -- so a trail for a
-    // programme page must not invent a link to a page that does not exist.
+  it("files a programme under the Programmes index, never under the non-route /programs", () => {
+    // /programs is not a page; /programmes is the index that lists the four programmes, so a
+    // programme trail goes Home > Programmes > page rather than linking a 404 or skipping a level.
     const items = routeBreadcrumbItems("en", "/programs/hkict", translate(en));
 
     expect(items.map((i) => i.url)).toEqual([
       "http://localhost:3000/",
+      "http://localhost:3000/programmes",
       "http://localhost:3000/programs/hkict",
     ]);
+  });
+
+  it("extends a listing trail with a detail page's own title", () => {
+    const items = detailBreadcrumbItems("zh-HK", "/about/history", {title: "2001年－WTIA成立", pathname: "/about/history/2001-establishment-of-wtia"}, translate(zhHK));
+
+    expect(items.map((i) => i.url)).toEqual([
+      "http://localhost:3000/zh",
+      "http://localhost:3000/zh/about",
+      "http://localhost:3000/zh/about/history",
+      "http://localhost:3000/zh/about/history/2001-establishment-of-wtia",
+    ]);
+    expect(items.at(-1)?.name).toBe("2001年－WTIA成立");
   });
 });

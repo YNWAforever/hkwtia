@@ -3,6 +3,7 @@ import {describe, expect, it} from "vitest";
 
 import {siteConfig} from "@/config/site";
 import {
+  ORGANIZATION_ID,
   buildBreadcrumbData,
   buildEventData,
   buildMemberOrganizationData,
@@ -50,7 +51,7 @@ describe("buildEventData", () => {
 
   it("keeps WTIA as the organizer for an admin-authored event", () => {
     for (const record of [base, {...base, organiser: null}]) {
-      expect(buildEventData(record, "X", "en").organizer).toEqual({"@type": "Organization", name: siteConfig.name, url: expect.stringMatching(/\/$/)});
+      expect(buildEventData(record, "X", "en").organizer).toEqual({"@type": "Organization", "@id": ORGANIZATION_ID, name: siteConfig.name, url: expect.stringMatching(/\/$/)});
     }
   });
 
@@ -80,7 +81,7 @@ describe("buildMemberOrganizationData (D-11)", () => {
     expect(data.sameAs).toEqual(["https://harbourvision.example/"]);
     expect(data.logo).toBe(absoluteUrl("/images/logo.png"));
     expect(data.description).toBe(profile.description);
-    expect(data.memberOf).toEqual({"@type": "Organization", name: siteConfig.name, url: absoluteUrl("/")});
+    expect(data.memberOf).toEqual({"@type": "Organization", "@id": ORGANIZATION_ID, name: siteConfig.name, url: absoluteUrl("/")});
   });
 
   it("uses the /zh member url in Chinese and omits every field the profile does not carry", () => {

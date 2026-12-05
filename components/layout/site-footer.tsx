@@ -11,19 +11,16 @@ import {
   type NavigationGroupId,
   type NavigationMessageKey,
 } from "@/config/navigation";
-import {siteConfig} from "@/config/site";
+import {siteConfig, siteSocialProfiles} from "@/config/site";
 import {Link} from "@/i18n/navigation";
 import type {AppLocale} from "@/i18n/routing";
 
 // hkwtia's own 44px tap-target floor (spec §2.9); the donor's .footer-links a sets type only.
 const footerTargetClassName = "inline-flex min-h-11 min-w-11 max-w-full items-center break-words";
 
-const footerSocial = [
-  {id: "facebook", href: "https://www.facebook.com/wtiawdc", icon: Facebook},
-  {id: "linkedin", href: "https://www.linkedin.com/company/hkwtia", icon: Linkedin},
-  {id: "youtube", href: "https://www.youtube.com/channel/UCEzOTl6KhFFeQQ8O09Y-ndA", icon: Youtube},
-  {id: "instagram", href: "https://www.instagram.com/hkwtia/", icon: Instagram},
-] as const satisfies readonly {id: "facebook" | "linkedin" | "youtube" | "instagram"; href: string; icon: LucideIcon}[];
+const socialIcons = {facebook: Facebook, linkedin: Linkedin, youtube: Youtube, instagram: Instagram} as const satisfies Record<(typeof siteSocialProfiles)[number]["id"], LucideIcon>;
+// One record (config/site.ts) feeds both these links and the Organization JSON-LD `sameAs`.
+const footerSocial = siteSocialProfiles.map((profile) => ({...profile, icon: socialIcons[profile.id]}));
 
 /**
  * A column entry is not a `LocalizedNavigationLink`: the Membership column also carries

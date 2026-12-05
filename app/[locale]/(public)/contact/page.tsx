@@ -13,7 +13,8 @@ import type {AppLocale} from '@/i18n/routing';
 import {CONTACT_TOPICS} from '@/lib/contact/topics';
 import {buildPageMetadata} from '@/lib/metadata';
 import {routeBreadcrumbItems} from '@/lib/seo/route-breadcrumbs';
-import {buildBreadcrumbData} from '@/lib/structured-data';
+import {buildBreadcrumbData, buildContactPageData} from '@/lib/structured-data';
+import {absoluteUrl, localizedPath} from '@/lib/urls';
 
 type Props = {params: Promise<{locale: string}>; searchParams?: Promise<Record<string, string | string[] | undefined>>};
 
@@ -102,6 +103,7 @@ export default async function ContactPage({params, searchParams = Promise.resolv
         </div>
       </Section>
       <StructuredData data={buildBreadcrumbData(routeBreadcrumbItems(appLocale, '/contact', tRoot))} />
+      <StructuredData data={buildContactPageData({name: t('title'), url: absoluteUrl(localizedPath(appLocale, '/contact'))})} />
     </>
   );
 }

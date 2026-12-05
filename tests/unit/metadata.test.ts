@@ -87,4 +87,24 @@ describe('share image', () => {
       alt: title
     }]);
   });
+
+  it('points hreflang only at locales that actually have the page', () => {
+    // A news post published in one language must not advertise a twin that 404s.
+    const metadata = buildPageMetadata({
+      locale: 'en',
+      pathname: '/news/launch',
+      title: 'Launch',
+      description: 'd',
+      availableLocales: ['en']
+    });
+
+    expect(metadata.alternates).toEqual({
+      canonical: 'http://localhost:3000/news/launch',
+      languages: {
+        en: 'http://localhost:3000/news/launch',
+        'x-default': 'http://localhost:3000/news/launch'
+      }
+    });
+    expect(metadata.openGraph).toMatchObject({alternateLocale: []});
+  });
 });

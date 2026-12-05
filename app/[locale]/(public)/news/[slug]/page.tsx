@@ -12,7 +12,8 @@ import {
 } from "@/lib/db/repos/public-posts";
 import {brandedTitle, buildPageMetadata} from "@/lib/metadata";
 import {ogImagePath} from "@/lib/og/resolve-renderer";
-import {buildArticleData} from "@/lib/structured-data";
+import {detailBreadcrumbItems} from "@/lib/seo/route-breadcrumbs";
+import {buildArticleData, buildBreadcrumbData} from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,24 @@ async function publishedNews(locale: AppLocale, slug: string): Promise<Published
   return news;
 }
 
+/**
+ * Which locales serve this post. English is every post's base language (the repository
+ * requires no extra English fields), so a Chinese page always has an English twin; an
+ * English page has a Chinese twin only when the zh-HK title and body were written. A failed
+ * twin lookup advertises no twin rather than a link that may 404.
+ */
+async function availableLocalesFor(locale: AppLocale, slug: string): Promise<readonly AppLocale[]> {
+  if (locale === "zh-HK") return ["en", "zh-HK"];
+  const twin = await getPublishedNewsBySlug("zh-HK", slug).catch(() => null);
+  return twin ? ["en", "zh-HK"] : ["en"];
+}
+
+function shareCard(locale: AppLocale, title: string, eyebrow: string): string {
+  // Build logs share this route and are editorial too, so both post kinds get the
+  // editorial card (neither carries an image column).
+  return ogImagePath({kind: "news", title, eyebrow, imageUrl: null, locale});
+}
+
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {locale, slug} = await params;
   const appLocale = locale as AppLocale;
@@ -63,13 +82,14 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
     locale: appLocale,
     pathname: `/news/${post.slug}`,
     title: brandedTitle(appLocale, title),
-    description: `${post.author} · ${new Intl.DateTimeFormat(locale, {
+    // The post's own opening prose, the same excerpt the NewsArticle JSON-LD carries. The
+    // byline-and-date line it replaces told a search result nothing about the story.
+    description: articleExcerpt(post.body) || `${post.author} · ${new Intl.DateTimeFormat(locale, {
       dateStyle: "long",
       timeZone: "Asia/Hong_Kong",
     }).format(post.publishedAt)}`,
-    // Build logs share this route and are editorial too, so both post kinds get the
-    // editorial card (neither carries an image column).
-    image: ogImagePath({kind: "news", title, eyebrow: t("eyebrow"), imageUrl: null, locale: appLocale}),
+    image: shareCard(appLocale, title, t("eyebrow")),
+    availableLocales: await availableLocalesFor(appLocale, post.slug),
   });
 }
 
@@ -78,6 +98,10 @@ export default async function NewsPostPage({params}: Props) {
   const appLocale = locale as AppLocale;
   const post = await publishedNews(appLocale, slug);
   setRequestLocale(locale);
+  const [t, tRoot] = await Promise.all([
+    getTranslations({locale, namespace: "News"}),
+    getTranslations({locale}),
+  ]);
   return (
     <>
       <NewsDetail locale={appLocale} post={post}/>
@@ -90,7 +114,9 @@ export default async function NewsPostPage({params}: Props) {
         // unmodified rather than undated, which buildArticleData already handles.
         updatedAt: null,
         author: post.author,
+        image: shareCard(appLocale, post.title, t("eyebrow")),
       }, appLocale)} />
+      <StructuredData data={buildBreadcrumbData(detailBreadcrumbItems(appLocale, "/news", {title: post.title, pathname: `/news/${post.slug}`}, tRoot))} />
     </>
   );
 }

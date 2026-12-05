@@ -31,7 +31,7 @@ test.describe("M5 showcase deterministic acceptance contract", () => {
 
   test("projects only public SoftwareApplication JSON-LD fields", async () => {
     const jsonLd = softwareApplicationJsonLd(listing, "en");
-    expect(jsonLd).toMatchObject({"@context": "https://schema.org", "@type": "SoftwareApplication", name: listing.name, description: listing.description, applicationCategory: "software", operatingSystem: "cloud"});
+    expect(jsonLd).toMatchObject({"@context": "https://schema.org", "@type": "SoftwareApplication", name: listing.name, description: listing.description, applicationCategory: "software"});
     expect(jsonLd).not.toHaveProperty("email");
     expect(jsonLd).not.toHaveProperty("id");
   });

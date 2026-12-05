@@ -9,7 +9,8 @@ import type {AppLocale} from "@/i18n/routing";
 import {buildOtherAboutRoutes} from "@/lib/about/related-routes";
 import {buildPageMetadata} from "@/lib/metadata";
 import {routeBreadcrumbItems} from "@/lib/seo/route-breadcrumbs";
-import {buildBreadcrumbData} from "@/lib/structured-data";
+import {absoluteUrl, localizedPath} from "@/lib/urls";
+import {buildBreadcrumbData, buildPersonData} from "@/lib/structured-data";
 
 type Props = {params: Promise<{locale: string}>};
 
@@ -55,6 +56,13 @@ export default async function ChairmanPage({params}: Props) {
       </StorySection>
       <RichRelatedRoutes items={related} />
       <StructuredData data={buildBreadcrumbData(routeBreadcrumbItems(locale as AppLocale, "/about/chairman", tRoot))} />
+      {/* The approved roster record (Committees.roster.willy-lai) names the chairman in both
+          locales; nothing here is new copy, and Person.worksFor points at the one WTIA entity. */}
+      <StructuredData data={buildPersonData({
+        name: tRoot("Committees.roster.willy-lai.name"),
+        jobTitle: tRoot("Committees.roster.willy-lai.wtiaRole"),
+        url: absoluteUrl(localizedPath(locale as AppLocale, "/about/chairman")),
+      })} />
     </>
   );
 }

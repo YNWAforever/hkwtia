@@ -48,6 +48,14 @@ export const ROUTE_BREADCRUMB_LABEL_KEYS: Readonly<Partial<Record<PublicRoute, s
 
 const publicRouteSet: ReadonlySet<string> = new Set(publicRoutes);
 
+/**
+ * Ancestors whose URL segment is not itself a page but which belong under a real index.
+ * `/programs` never existed as a route; the four programme pages are listed on `/programmes`.
+ */
+const ANCESTOR_ALIASES: Readonly<Record<string, PublicRoute>> = {
+  "/programs": "/programmes",
+};
+
 /** Every ancestor path of `/a/b/c`, shallowest first, excluding "/" and the path itself. */
 function ancestorsOf(pathname: string): readonly string[] {
   const segments = pathname.split("/").filter(Boolean);
@@ -79,7 +87,8 @@ export function routeBreadcrumbItems(
   const trail: BreadcrumbItem[] = [
     {name: translate("Common.breadcrumbHome"), url: absoluteUrl(localizedPath(locale, "/"))},
   ];
-  for (const ancestor of ancestorsOf(pathname)) {
+  for (const segmentPath of ancestorsOf(pathname)) {
+    const ancestor = ANCESTOR_ALIASES[segmentPath] ?? segmentPath;
     if (!publicRouteSet.has(ancestor)) continue;
     const key = ROUTE_BREADCRUMB_LABEL_KEYS[ancestor as PublicRoute];
     if (!key) continue;
@@ -87,4 +96,20 @@ export function routeBreadcrumbItems(
   }
   trail.push({name: translate(own), url: absoluteUrl(localizedPath(locale, pathname))});
   return trail;
+}
+
+/**
+ * The trail for a record page under a static listing (a news post, an event, a showcase
+ * entry, a history milestone): the listing's own trail, then the record by its title.
+ */
+export function detailBreadcrumbItems(
+  locale: AppLocale,
+  listing: PublicRoute,
+  record: Readonly<{title: string; pathname: string}>,
+  translate: (key: string) => string,
+): readonly BreadcrumbItem[] {
+  return [
+    ...routeBreadcrumbItems(locale, listing, translate),
+    {name: record.title, url: absoluteUrl(localizedPath(locale, record.pathname))},
+  ];
 }

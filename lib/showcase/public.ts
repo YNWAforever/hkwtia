@@ -3,6 +3,7 @@ import type {SoftwareApplication, WithContext} from "schema-dts";
 import type {AppLocale} from "@/i18n/routing";
 import type {PublicListing, ShowcaseFilters} from "@/lib/showcase/contracts";
 import {absoluteUrl, localizedPath} from "@/lib/urls";
+import {ORGANIZATION_ID} from "@/lib/structured-data";
 
 export function buildShowcaseQuery(filters: ShowcaseFilters): URLSearchParams {
   const query = new URLSearchParams();
@@ -27,14 +28,13 @@ export function softwareApplicationJsonLd(
     name: listing.name,
     description: listing.description,
     applicationCategory: listing.category,
-    operatingSystem: listing.deploymentOptions.join(", "),
+    // No `operatingSystem` (deployment options such as "cloud" are not operating systems) and
+    // no `softwareAddOn` (a product this listing works with is not its add-on): structured
+    // data must not assert relationships the member never stated.
     inLanguage: listing.supportedLanguages,
     featureList: listing.useCases,
-    // schema.org models add-ons as nested applications, not bare strings.
-    softwareAddOn: listing.worksWith.map((name) => ({
-      "@type": "SoftwareApplication" as const,
-      name,
-    })),
+    // Listed by WTIA: the showcase page is the association's, the product is the member's.
+    publisher: {"@id": ORGANIZATION_ID},
     url: absoluteUrl(localizedPath(locale, `/showcase/${listing.slug}`)),
     ...(listing.logoReference ? {image: absoluteUrl(listing.logoReference)} : {}),
   };
