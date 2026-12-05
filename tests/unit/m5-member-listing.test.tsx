@@ -58,6 +58,13 @@ describe("member Showcase listing lifecycle", () => {
     });
   });
 
+  it("saves an unfinished translation as a draft and requires it for review", () => {
+    const data = new FormData();
+    for (const key of ["slug", "nameEn", "taglineEn", "descriptionEn", "category"] as const) data.set(key, input[key]);
+    expect(listingInputFromFormData(data, "draft")).toMatchObject({slug: input.slug, nameEn: input.nameEn, nameZhHk: ""});
+    expect(() => listingInputFromFormData(data)).toThrow();
+  });
+
   it("saves draft and submits review through actor-scoped repository methods", async () => {
     const actor = actorFor("member-a");
     const repo = repository();
@@ -72,13 +79,14 @@ describe("member Showcase listing lifecycle", () => {
       value={input}
       labels={{
         title: "Showcase listing",
+        feedback: {saved: "Saved", submitted: "Submitted", invalid: "Check the fields", unavailable: "Try again", required: "Required", invalidField: "Invalid", taken: "Address taken"},
         groups: {basics: "Basics", nameTagline: "Name and tagline", descriptions: "Descriptions", details: "Details", links: "Links and media"},
         fields: {slug: "Slug", nameEn: "Name", nameZhHk: "Chinese name", taglineEn: "Tagline", taglineZhHk: "Chinese tagline", descriptionEn: "Description", descriptionZhHk: "Chinese description", category: "Category", useCases: "Use cases", deploymentOptions: "Deployment", supportedLanguages: "Languages", worksWith: "Works with", videoUrl: "Video URL", caseStudyUrl: "Case study URL", caseStudySummaryEn: "Case study", caseStudySummaryZhHk: "Chinese case study"},
         logo: {label: "Logo", empty: "No logo", previewAlt: "Logo", external: "Linked", remove: "Remove", upload: {choose: "Choose", alt: "Alt", upload: "Upload", uploading: "Uploading", done: "Done", failed: "Failed"}},
         commaHelp: "Separate with commas", readOnly: "Read only", saveDraft: "Save draft", submit: "Submit for review",
       }}
-      saveAction={async () => undefined}
-      submitAction={async () => undefined}
+      saveAction={async () => ({status: "saved"})}
+      submitAction={async () => ({status: "submitted"})}
       readOnly={false}
     />);
 

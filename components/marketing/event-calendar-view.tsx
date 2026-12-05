@@ -15,10 +15,7 @@ function dayKey(value: string): string {
     .join("");
 }
 
-// Sorts defensively rather than trusting the caller to have pre-sorted by `startsAt` -- the sole
-// caller today pre-sorts by `coalesce(endsAt, startsAt)`, which is not the same ordering, so a
-// same-day short event scheduled after a longer earlier event could otherwise land out of true
-// date order. This keeps "chronological order" a guarantee this function makes itself.
+// Preserve chronological groups for callers that provide an unsorted page.
 function groupByDay(events: readonly PublicEventProjection[], locale: AppLocale): readonly EventDayGroup[] {
   const sorted = [...events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   const order: string[] = [];

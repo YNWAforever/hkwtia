@@ -3,13 +3,13 @@ import {createHash, randomBytes} from "node:crypto";
 import type {Actor} from "@/lib/membership/lifecycle";
 
 export type TicketRecoveryRecord = Readonly<{
-  orderId: string; eventId: string; buyerProfileId: string | null;
+  orderId: string; eventId: string; eventTitle?: string; buyerProfileId: string | null;
   status: "pending" | "paid" | "expired" | "failed" | "refunded" | "refund_failed" | "refund_pending";
   seatCount: number; amountHkdCents: number; expiresAt: Date; recoveryExpiresAt: Date;
   stripeCheckoutSessionId: string | null; stripeCheckoutUrl: string | null;
 }>;
 export type TicketRecoverySummary = Readonly<{
-  eventId: string; status: TicketRecoveryRecord["status"]; seatCount: number;
+  eventId: string; eventTitle?: string; status: TicketRecoveryRecord["status"]; seatCount: number;
   amountHkdCents: number; expiresAt: string;
 }>;
 export type TicketRecoveryStore = Readonly<{
@@ -18,6 +18,7 @@ export type TicketRecoveryStore = Readonly<{
 }>;
 export type TicketRecoveryReadDependencies = Readonly<{store: TicketRecoveryStore; now: () => Date}>;
 export type TicketRecoveryDependencies = TicketRecoveryReadDependencies & Readonly<{
+  retryUnattached: (orderId: string, actor: Actor) => Promise<TicketRecoveryResumeResult>;
   stripe: Readonly<{ticketSessionStatus: (sessionId: string) => Promise<"open" | "complete" | "expired">}>;
   orders: Readonly<{expireBySession: (sessionId: string, expectedOrderId: string) => Promise<boolean>; expireUnattachedOrder: (orderId: string) => Promise<boolean>}>;
 }>;
@@ -47,7 +48,7 @@ async function verifiedRecord(input: TicketRecoveryInput, deps: TicketRecoveryRe
 export async function readTicketRecovery(input: TicketRecoveryInput, deps: TicketRecoveryReadDependencies): Promise<TicketRecoverySummary | null> {
   const record = await verifiedRecord(input, deps);
   if (!record) return null;
-  return {eventId: record.eventId, status: record.status, seatCount: record.seatCount,
+  return {eventId: record.eventId, ...(record.eventTitle ? {eventTitle: record.eventTitle} : {}), status: record.status, seatCount: record.seatCount,
     amountHkdCents: record.amountHkdCents, expiresAt: record.expiresAt.toISOString()};
 }
 /** Local TTL/status alone cannot prove that an unknown provider attempt is safe to replace. */
@@ -60,10 +61,15 @@ export async function resumeTicketRecovery(input: TicketRecoveryInput, deps: Tic
   const record = await verifiedRecord(input, deps);
   if (!record) return {status: "error", code: "NOT_FOUND"};
   if (record.status === "paid") return {status: "error", code: "ALREADY_COMPLETED"};
-  if (record.status !== "pending") return {status: "error", code: "RETRY_EXPIRED"};
+  if (record.status !== "pending") return {status: "error", code: "UNAVAILABLE"};
   if (!record.stripeCheckoutSessionId || !record.stripeCheckoutUrl) {
-    if (record.expiresAt > deps.now()) return {status: "error", code: "UNAVAILABLE"};
+    if (record.stripeCheckoutSessionId || record.stripeCheckoutUrl) return {status: "error", code: "UNAVAILABLE"};
     try {
+      if (record.expiresAt > deps.now()) {
+        const result = await deps.retryUnattached(record.orderId, input.actor);
+        if (result.status === "error" && result.code === "RETRY_EXPIRED") await deps.store.invalidate(recoveryDigest(input.token));
+        return result;
+      }
       const expired = await deps.orders.expireUnattachedOrder(record.orderId);
       if (!expired) return {status: "error", code: "UNAVAILABLE"};
       await deps.store.invalidate(recoveryDigest(input.token));

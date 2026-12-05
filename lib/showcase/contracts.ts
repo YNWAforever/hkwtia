@@ -5,7 +5,7 @@ import type {ShowcaseListing, ShowcaseListingStatus} from "@/lib/db/server-schem
 import {hasUrlObfuscation} from "@/lib/media/url";
 
 const optionalHttpsUrl = z.string().trim().url().refine(
-  (value) => new URL(value).protocol === "https:",
+  (value) => URL.canParse(value) && new URL(value).protocol === "https:",
   {message: "HTTPS_URL_REQUIRED"},
 ).nullable().optional().transform((value) => value || null);
 
@@ -47,13 +47,15 @@ const optionalLogoReference = z.string().trim().max(500).nullable().optional()
 const facet = z.string().trim().min(1).max(64);
 const facetList = z.array(facet).max(20);
 
+export const showcaseFilterLimits = {category: 64, useCase: 64, deployment: 64, language: 32, worksWith: 64, q: 120} as const;
+
 export const showcaseFilterSchema = z.object({
-  category: z.string().trim().max(64).optional(),
-  useCase: z.string().trim().max(64).optional(),
-  deployment: z.string().trim().max(64).optional(),
-  language: z.string().trim().max(32).optional(),
-  worksWith: z.string().trim().max(64).optional(),
-  q: z.string().trim().max(120).optional(),
+  category: z.string().trim().max(showcaseFilterLimits.category).optional(),
+  useCase: z.string().trim().max(showcaseFilterLimits.useCase).optional(),
+  deployment: z.string().trim().max(showcaseFilterLimits.deployment).optional(),
+  language: z.string().trim().max(showcaseFilterLimits.language).optional(),
+  worksWith: z.string().trim().max(showcaseFilterLimits.worksWith).optional(),
+  q: z.string().trim().max(showcaseFilterLimits.q).optional(),
 }).transform((value) => Object.fromEntries(
   Object.entries(value).filter(([, entry]) => entry !== undefined && entry !== ""),
 ) as ShowcaseFilters);
@@ -72,15 +74,21 @@ function firstValue(value: unknown): string | undefined {
   return typeof candidate === "string" ? candidate : undefined;
 }
 
+export function readShowcaseSearch(input: Readonly<Record<string, unknown>>) {
+  const values: Partial<Record<keyof ShowcaseFilters, string>> = {};
+  let shortened = false;
+  for (const field of Object.keys(showcaseFilterLimits) as (keyof ShowcaseFilters)[]) {
+    const text = firstValue(input[field])?.trim();
+    if (!text) continue;
+    const limit = showcaseFilterLimits[field];
+    if (text.length > limit) shortened = true;
+    values[field] = text.slice(0, limit);
+  }
+  return {filters: showcaseFilterSchema.parse(values), shortened};
+}
+
 export function parseShowcaseFilters(input: Readonly<Record<string, unknown>>): ShowcaseFilters {
-  return showcaseFilterSchema.parse({
-    category: firstValue(input.category),
-    useCase: firstValue(input.useCase),
-    deployment: firstValue(input.deployment),
-    language: firstValue(input.language),
-    worksWith: firstValue(input.worksWith),
-    q: firstValue(input.q),
-  });
+  return readShowcaseSearch(input).filters;
 }
 
 export const listingInputSchema = z.object({
@@ -101,6 +109,13 @@ export const listingInputSchema = z.object({
   caseStudySummaryEn: z.string().trim().max(2_000).nullable().optional().transform((value) => value?.trim() || null),
   caseStudySummaryZhHk: z.string().trim().max(2_000).nullable().optional().transform((value) => value?.trim() || null),
   logoReference: optionalLogoReference,
+});
+
+export const listingDraftSchema = listingInputSchema.extend({
+  slug: z.union([z.literal(""), listingInputSchema.shape.slug]), category: z.string().trim().max(64),
+  nameEn: z.string().trim().max(160), nameZhHk: z.string().trim().max(160),
+  taglineEn: z.string().trim().max(240), taglineZhHk: z.string().trim().max(240),
+  descriptionEn: z.string().trim().max(2000), descriptionZhHk: z.string().trim().max(2000),
 });
 
 export type ListingInput = z.infer<typeof listingInputSchema>;
@@ -171,7 +186,7 @@ export function toPublicListing(row: PublicSource, locale: AppLocale): PublicLis
     premium: row.premium,
     goneGlobal: row.goneGlobal,
     views: row.views,
-    memberSince: String(row.memberSince),
+    memberSince: row.createdAt instanceof Date ? row.createdAt.toISOString().slice(0, 10) : String(row.memberSince),
     name: chinese ? row.nameZhHk : row.nameEn,
     tagline: chinese ? row.taglineZhHk : row.taglineEn,
     description: chinese ? row.descriptionZhHk : row.descriptionEn,

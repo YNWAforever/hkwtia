@@ -15,7 +15,7 @@ vi.mock("@/i18n/navigation", () => ({Link: ({href, children}: {href: string; chi
 vi.mock("@/lib/portal/content", async () => {
   const {PortalAccessDenied} = await import("@/lib/portal/access-state");
   const denied = async () => { if (state.failure) throw new Error("DATABASE_UNAVAILABLE"); throw new PortalAccessDenied({status: state.status}); };
-  return {searchDirectory: denied, getDocuments: denied, getMemberEventPage: denied};
+  return {searchDirectory: denied, getDocuments: denied, getDocumentPage: denied, getMemberEventPage: denied};
 });
 vi.mock("@/lib/portal/queries", async () => {
   const {PortalAccessDenied} = await import("@/lib/portal/access-state");

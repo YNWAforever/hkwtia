@@ -132,6 +132,19 @@ describe("showcase repository", () => {
     }, "draft")).rejects.toThrow("FORBIDDEN");
   });
 
+  it("stores unfinished drafts per company and requires complete public copy to request review", async () => {
+    const store = memoryStore([]);
+    const repo = createShowcaseRepository({store, getCompanyRole: async () => "owner"});
+    const member = actorFor("manager");
+    const incomplete = {...listing(), slug: "", nameZhHk: "", taglineZhHk: "", descriptionZhHk: ""};
+    const first = await repo.upsertDraft(member, "company-1", incomplete);
+    const second = await repo.upsertDraft(member, "company-2", incomplete);
+    expect(first.status).toBe("draft");
+    expect(first.slug).not.toBe(second.slug);
+    await expect(repo.submitForReview(member, "company-1", incomplete)).rejects.toThrow();
+    await expect(repo.submitForReview(member, "company-1", listing())).resolves.toMatchObject({status: "pending_review", slug: "harbour-vision-ai"});
+  });
+
   it("publishes with reviewer attribution and rejects with a reason", async () => {
     const store = memoryStore([
       listing({id: "pending-1", slug: "pending-one", status: "pending_review"}),

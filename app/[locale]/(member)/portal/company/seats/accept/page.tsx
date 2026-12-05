@@ -7,6 +7,7 @@ import type {AppLocale} from "@/i18n/routing";
 import {requireActor} from "@/lib/auth/actor";
 import {acceptSeatInvitation, SeatServiceError} from "@/lib/db/repos/seats";
 import {seatInvitationErrorKey} from "@/lib/portal/seat-invitation-errors";
+import {portalCompanyPath} from "@/lib/portal/company-context";
 import {localizedPath} from "@/lib/urls";
 
 type Props = Readonly<{params: Promise<{locale: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>}>;
@@ -39,8 +40,8 @@ export default async function SeatInvitationAcceptancePage({params, searchParams
   if (!token) return <AcceptError pageTitle={t("seats.acceptTitle")} back={t("seats.acceptBack")} locale={locale} message={t("seats.errors.generic")} title={t("seats.acceptErrorTitle")} />;
   try {
     const actor = await requireActor();
-    await acceptSeatInvitation(actor, token);
-    redirect(localizedPath(locale, "/portal/company/seats"));
+    const seat = await acceptSeatInvitation(actor, token);
+    redirect(portalCompanyPath(localizedPath(locale, "/portal/company/seats"), seat.companyId));
   } catch (error) {
     if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
     if (error instanceof SeatServiceError) {

@@ -101,6 +101,8 @@ export function ApplicationCaseForm({
     [dirty, setDirty] = useState(false),
     [checked, setChecked] = useState<ApplicationCaseState | null>(null),
     [checking, setChecking] = useState(false),
+    // Declared before the action so a successful save can clear it.
+    [note, setNote] = useState(""),
     guard = useAdminUnsavedChanges();
   const { setDirty: guardSetDirty } = guard;
   const markDirty = () => {
@@ -127,6 +129,8 @@ export function ApplicationCaseForm({
         if (result.status === "saved") {
           setAcknowledgedVersion(current => result.version ?? current);
           request.current.savedSequence = version;
+          // The saved note is now history; clear it unless the reviewer typed more meanwhile.
+          setNote(current => current === data.get("note") ? "" : current);
           if (sequence.current === version) setDirty(false);
         }
         return result;
@@ -188,8 +192,7 @@ export function ApplicationCaseForm({
   const [selectedMissing, setSelectedMissing] = useState<readonly string[]>(
     record.missingFields,
   );
-  const [nextAction, setNextAction] = useState(record.nextActionCode),
-    [note, setNote] = useState("");
+  const [nextAction, setNextAction] = useState(record.nextActionCode);
   const [showProposal, setShowProposal] = useState(false),
     [keptNote, setKeptNote] = useState(false);
   const [loadedProposalHash] = useState(triageProposal?.factsHash);

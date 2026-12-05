@@ -53,6 +53,18 @@ describe("eventOrdersRepository.createOrder", () => {
     expect(tx.insertOrder).not.toHaveBeenCalled();
   });
 
+  it("keeps the final seat through its immutable Stripe deadline, including older pending rows", async () => {
+    const deadline = order().expiresAt;
+    const tx = transaction({lockEvent: async () => ({...event, capacity: 1}),
+      heldSeats: async (_eventId, cutoff) => deadline > cutoff ? 1 : 0});
+    const repo = createEventOrdersRepository(work => work(tx));
+    const buyAt = (minutes: number) => repo.createOrder({eventId: event.id, actor: ANONYMOUS_ACTOR, buyerProfileId: null,
+      buyerName: "B", buyerEmail: "b@example.test", buyerLocale: "en", idempotencyKey: "other", seats, amountHkdCents: 25_000,
+      now: new Date(now.getTime() + minutes * 60_000)});
+    expect(await buyAt(31)).toEqual({ok: false, reason: "SOLD_OUT"});
+    expect(await buyAt(35)).toMatchObject({ok: true});
+  });
+
   it("refuses a direct anonymous write to a locked members-only event", async () => {
     const tx = transaction({lockEvent: vi.fn(async () => ({...event, visibility: "members_only", memberOnly: true}))});
     const input = {eventId: "ev-1", actor: {kind: "anonymous", userId: null}, buyerProfileId: null, buyerName: "Ada", buyerEmail: "ada@example.test", buyerLocale: "en", idempotencyKey: "idem-1", seats, amountHkdCents: 25_000, now} as const;
@@ -300,7 +312,7 @@ describe("eventOrdersRepository.settlePaid", () => {
   it("does not count the order's own seats against it", async () => {
     const tx = transaction({orderBySessionId: vi.fn(async () => order()), heldSeats: vi.fn(async () => 0)});
     await createEventOrdersRepository(async (work) => work(tx)).settlePaid("cs_1", now, {orderId: "order-1", amountHkdCents: 25_000, currency: "hkd"});
-    expect(tx.heldSeats).toHaveBeenCalledWith("ev-1", now, "order-1");
+    expect(tx.heldSeats).toHaveBeenCalledWith("ev-1", new Date("2026-09-14T03:55:00Z"), "order-1");
   });
 });
 

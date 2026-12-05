@@ -5,7 +5,7 @@ import {z} from "zod";
 import {AUDIT_DEMO_EVENT_SLUGS} from "@/config/demo-events";
 import {getDb} from "@/lib/db/repos/common";
 import {memberBenefitScopeSql} from "@/lib/db/repos/member-benefit-sql";
-import {companies, companyMembers, events, profiles} from "@/lib/db/server-schema";
+import {companies, companyMembers, eventRegistrations, events, profiles} from "@/lib/db/server-schema";
 import {requireMember, type Actor} from "@/lib/membership/lifecycle";
 
 export type DirectoryQuery = string | Readonly<{search?: string; industry?: string; sizeBand?: string; limit?: number; excludeSelf?: boolean}>;
@@ -80,13 +80,17 @@ const eventCursor = z.object({v: z.literal(1), scope: z.string(), startsAt: time
 const eventRow = z.object({id: z.string().uuid(), slug: z.string(), titleEn: z.string(), titleZh: z.string().nullable(),
   descriptionEn: z.string(), descriptionZh: z.string().nullable(), startsAt: timestamp, endsAt: timestamp.nullable(),
   venue: z.string().nullable(), capacity: z.number().nullable(), memberOnly: z.boolean(), published: z.boolean(),
-  registrationMode: z.enum(["rsvp", "external", "ticketed"]), visibility: z.enum(["public", "members_only"]), externalRegistrationUrl: z.string().nullable()});
+  registrationMode: z.enum(["rsvp", "external", "ticketed"]), visibility: z.enum(["public", "members_only"]), externalRegistrationUrl: z.string().nullable(),
+  format: z.enum(["in_person", "online", "hybrid"]).nullable().optional(), onlineUrl: z.string().nullable().optional()});
 export type MemberEventRow = z.infer<typeof eventRow>;
 export type MemberEventPage = Readonly<{items: readonly MemberEventRow[]; nextCursor: string | null; cursorReset?: boolean}>;
 
 export function memberUpcomingPredicate(profileId: string) {
   return and(eq(events.status, "published"), eq(events.published, true), inArray(events.visibility, ["public", "members_only"]),
-    notInArray(events.slug, [...AUDIT_DEMO_EVENT_SLUGS]), sql`${events.startsAt} >= now()`, memberBenefitScopeSql(profileId));
+    notInArray(events.slug, [...AUDIT_DEMO_EVENT_SLUGS]),
+    // An RSVP or external event stays listed until it ends; ticket sales close when it starts.
+    sql`(CASE WHEN ${events.registrationMode} = 'ticketed' THEN ${events.startsAt} ELSE coalesce(${events.endsAt}, ${events.startsAt}) END) >= now()`,
+    memberBenefitScopeSql(profileId));
 }
 
 export async function listMemberEventPage(actor: Actor, input: PageInput = {}): Promise<MemberEventPage> {
@@ -102,7 +106,14 @@ export async function listMemberEventPage(actor: Actor, input: PageInput = {}): 
       to_char(${events.startsAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "startsAt",
       to_char(${events.endsAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "endsAt",
       ${events.venue} AS venue, ${events.capacity} AS capacity, ${events.memberOnly} AS "memberOnly", ${events.published} AS published,
-      ${events.registrationMode} AS "registrationMode", ${events.visibility} AS visibility, ${events.externalRegistrationUrl} AS "externalRegistrationUrl"
+      ${events.registrationMode} AS "registrationMode", ${events.visibility} AS visibility, ${events.externalRegistrationUrl} AS "externalRegistrationUrl",
+      ${events.format} AS format,
+      -- The meeting link is private to confirmed attendees, so it never leaves the database for anyone else.
+      CASE WHEN EXISTS (
+        SELECT 1 FROM ${eventRegistrations}
+        WHERE ${eventRegistrations.eventId} = ${events.id} AND ${eventRegistrations.profileId} = ${actor.profileId}
+          AND ${eventRegistrations.status} IN ('registered', 'attended')
+      ) THEN ${events.onlineUrl} ELSE NULL END AS "onlineUrl"
     FROM ${events}
     WHERE ${memberUpcomingPredicate(actor.profileId)}
       AND ${after ? sql`(${events.startsAt}, ${events.id}) > (${after.startsAt}::timestamptz, ${after.id}::uuid)` : sql`TRUE`}

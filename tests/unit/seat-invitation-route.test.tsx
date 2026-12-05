@@ -36,10 +36,10 @@ describe("seat invitation acceptance route", () => {
   });
 
   it("redirects to the seats page and forwards the exact resolved actor to acceptSeatInvitation", async () => {
-    acceptSeatInvitation.mockResolvedValueOnce({id: "s1"});
+    acceptSeatInvitation.mockResolvedValueOnce({id: "s1", companyId: "company-two"});
     await expect(SeatAcceptPage(props({token: "valid-token"}))).rejects.toThrow("NEXT_REDIRECT");
     expect(acceptSeatInvitation).toHaveBeenCalledWith({kind: "member", userId: "u1", profileId: "p1"}, "valid-token");
-    expect(redirect).toHaveBeenCalledWith(expect.stringContaining("/portal/company/seats"));
+    expect(redirect).toHaveBeenCalledWith("/portal/company/seats?companyId=company-two");
   });
 
   it("renders a missing-token error without calling the service at all", async () => {

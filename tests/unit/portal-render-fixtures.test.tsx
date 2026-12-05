@@ -159,9 +159,9 @@ vi.mock("@/lib/portal/content", () => ({
     ],
     nextCursor: "cursor-2",
   })),
-  getDocuments: vi.fn(async () => state.overrides.documents ?? [
+  getDocumentPage: vi.fn(async () => ({items: state.overrides.documents ?? [
     {id: "d1", title: "Member guide 2026", kind: "resource", url: "https://example.org/member-guide-2026.pdf", issuedAt: "2026-09-01T00:00:00.000Z", amount: null, currency: null, status: null},
-  ]),
+  ], next: []})),
   getMemberEventPage: vi.fn(async () => ({items: state.overrides.events ?? [
     {id: "e1", slug: "ai-in-logistics-roundtable", title: "AI in logistics roundtable", description: "", startsAt: "2026-11-12T10:00:00.000Z", endsAt: null, venue: "Cyberport, Pok Fu Lam", capacity: 40, memberOnly: true, published: true, registrationMode: "rsvp", visibility: "members_only", externalRegistrationUrl: null},
     {id: "e2", slug: "smart-city-summit", title: "Smart City Summit 2026", description: "", startsAt: "2026-12-03T01:00:00.000Z", endsAt: null, venue: "Hong Kong Convention and Exhibition Centre", capacity: null, memberOnly: false, published: true, registrationMode: "external", visibility: "public", externalRegistrationUrl: "https://example.org/smart-city-summit"},

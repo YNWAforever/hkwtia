@@ -22,6 +22,20 @@ const event = (slug: string, registrationMode: string, visibility = "public", ex
 });
 
 describe("member portal event registration modes", () => {
+  it("shows the saved RSVP status, Hong Kong start time and confirmed attendee's join link", async () => {
+    state.events = [
+      {...event("webinar", "rsvp", "members_only"), format: "online", onlineUrl: "https://meeting.example.hk/join"},
+      {...event("full", "rsvp", "members_only"), format: "online", onlineUrl: "https://meeting.example.hk/full"},
+    ];
+    state.statuses = {webinar: "registered", full: "waitlist"};
+    const html = renderToStaticMarkup(await MemberEventsPage({params: Promise.resolve({locale: "en"})}));
+    expect(html).toContain("https://meeting.example.hk/join");
+    expect(html).toMatch(/6:00\s*PM|18:00/i);
+    expect(html).toContain('data-status="registered"');
+    expect(html).toContain('data-status="waitlist"');
+    // Only a confirmed attendee gets the meeting link; the waitlisted member does not.
+    expect(html).not.toContain("https://meeting.example.hk/full");
+  });
   it("offers free RSVP only for RSVP events and routes other modes appropriately", async () => {
     state.events = [
       event("free", "rsvp"),

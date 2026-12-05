@@ -43,7 +43,15 @@ describe("checkout recovery GET", () => {
     expect(response.headers.get("Cache-Control")).toContain("no-store");
     expect(await response.json()).toEqual({status: "unavailable"});
   });
-  it.each(["pending", "paid", "failed", "refunded", "refund_failed", "refund_pending"])("retains %s across events without exposing its summary or allowing a new uncertain attempt", async (status) => {
+  it("shows the originating pending checkout before another event accepts buyer details", async () => {
+    const url = "http://localhost:3000/api/events/checkout-recovery?eventId=30000000-0000-4000-8000-000000000003";
+    const response = await GET(new NextRequest(url, {headers: {cookie}}));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({eventId: EVENT_ID, status: "pending"});
+    state.actor = {kind: "anonymous", userId: null};
+    expect((await GET(new NextRequest(url, {headers: {cookie}}))).status).toBe(404);
+  });
+  it.each(["paid", "failed", "refunded", "refund_failed", "refund_pending"])("retains %s across events without exposing its summary or allowing a new uncertain attempt", async (status) => {
     state.read.mockResolvedValue({...row, status});
     const response = await GET(new NextRequest("http://localhost:3000/api/events/checkout-recovery?eventId=30000000-0000-4000-8000-000000000003", {headers: {cookie}}));
     expect(response.status).toBe(404);

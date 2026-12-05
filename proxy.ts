@@ -17,7 +17,7 @@ import {
   encodeFirstTouch,
   isDocumentNavigation,
 } from "@/lib/membership/attribution";
-import {isPortalContinuation} from "@/lib/portal/continuation";
+import {isPortalContinuation, PORTAL_CONTINUATION_HEADER} from "@/lib/portal/continuation";
 import {localizedPath} from "@/lib/urls";
 import {routing} from "./i18n/routing";
 
@@ -157,13 +157,20 @@ export function anonymousAdminLoginRedirect(request: NextRequest): NextResponse 
  * portal continuation allowlist are intercepted; the seat-invitation accept page is not on it.
  */
 export function anonymousPortalLoginRedirect(request: NextRequest): NextResponse | null {
-  if (request.cookies.has(NEON_AUTH_SESSION_COOKIE_NAME)) return null;
   const pathname = request.nextUrl.pathname;
   const locale = pathname === "/zh" || pathname.startsWith("/zh/") ? "zh-HK" : "en";
   const internalPath = locale === "zh-HK" ? pathname.slice(3) || "/" : pathname;
+  request.headers.delete(PORTAL_CONTINUATION_HEADER);
   if (!isPortalContinuation(internalPath)) return null;
+  const target = internalPath + request.nextUrl.search;
+  const destination = isPortalContinuation(target) ? target : internalPath;
+  if (request.cookies.has(NEON_AUTH_SESSION_COOKIE_NAME)) {
+    // next-intl forwards request headers to the layout. The cookie may have expired.
+    request.headers.set(PORTAL_CONTINUATION_HEADER, destination);
+    return null;
+  }
   const login = new URL(localizedPath(locale, "/member-login"), request.url);
-  login.searchParams.set("next", internalPath);
+  login.searchParams.set("next", destination);
   return NextResponse.redirect(login, 307);
 }
 

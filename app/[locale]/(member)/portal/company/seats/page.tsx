@@ -15,6 +15,7 @@ import {SeatTable} from "@/components/portal/seat-table";
 import type {AppLocale} from "@/i18n/routing";
 import {portalPageActor} from "@/lib/portal/page-actor";
 import {getSeatOverview, getRecentSeatInviteBatches} from "@/lib/portal/seats";
+import {isBenefitEligibleMembershipStatus} from "@/lib/membership/entitlements";
 import {formatPortalDate} from "@/lib/portal/format-date";
 import {getSeatInviteBatch} from "@/lib/portal/seat-bulk-core";
 import {localizedPath} from "@/lib/urls";
@@ -50,6 +51,15 @@ export default async function CompanySeatsPage({params, searchParams}: Props) {
   const selection = selectPortalCompany(dashboard.companies, query.companyId);
   if (!selection.ok) return companySelectionNotice(locale, dashboard.companies, "/portal/company/seats");
   const company = selection.company;
+  // A company whose membership is still pending has no seats yet; say so before reading any seat data.
+  if (company && !dashboard.memberships.some((membership) => membership.companyId === company.id && isBenefitEligibleMembershipStatus(membership.status))) {
+    return (
+      <div>
+        <PageHeader eyebrow={t("company")} title={t("seats.title")} />
+        <p className="portal-field-help">{t("seats.pendingMembership")}</p>
+      </div>
+    );
+  }
   let overview = null;
   if (company) {
     try { overview = await getSeatOverview(actor, company.id); }
@@ -67,7 +77,8 @@ export default async function CompanySeatsPage({params, searchParams}: Props) {
       </div>
     );
   }
-  const used = overview.members.length + overview.invitations.length;
+  // Historic duplicate invitations to one address reserve a single seat (the service dedupes by email).
+  const used = overview.members.length + new Set(overview.invitations.map((invitation) => invitation.invitedEmail.trim().toLowerCase())).size;
   let initialBatch;
   let batchUnavailable = false;
   if (overview.canManage && query.batchId !== undefined) {

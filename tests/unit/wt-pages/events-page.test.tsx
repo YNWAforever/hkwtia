@@ -135,6 +135,17 @@ describe("Events page donor markup", () => {
     ).toBeNull();
   });
 
+  it("keeps the calendar through a status change and clearing filters", async () => {
+    listPublic.mockResolvedValueOnce([]);
+    await renderEventsPage({view: "calendar", status: "past", format: "online", page: "2"});
+    const open = screen.getByRole<HTMLButtonElement>("button", {name: bundles.en.Events.quickTabs.open});
+    expect(open).toHaveAttribute("name", "status");
+    expect(open).toHaveValue("open");
+    expect(Object.fromEntries(new FormData(open.form!))).toEqual({format: "online", view: "calendar"});
+    const clear = screen.getByRole<HTMLAnchorElement>("link", {name: bundles.en.Events.filters.clear});
+    expect(Object.fromEntries(new URL(clear.href).searchParams)).toEqual({status: "past", view: "calendar"});
+  });
+
   it.each(["0", "-1", "2.5", "999999999999999999", "<script>"])(
     "uses the bounded first page for invalid page %s",
     async (page) => {

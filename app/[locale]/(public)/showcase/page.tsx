@@ -14,7 +14,7 @@ import type {AppLocale} from "@/i18n/routing";
 import {showcaseRepository} from "@/lib/db/repos/showcase";
 import {buildPageMetadata} from "@/lib/metadata";
 import {routeBreadcrumbItems} from "@/lib/seo/route-breadcrumbs";
-import {parseShowcaseFilters, toPublicListing} from "@/lib/showcase/contracts";
+import {readShowcaseSearch, toPublicListing} from "@/lib/showcase/contracts";
 import {buildBreadcrumbData} from "@/lib/structured-data";
 import {localizedPath} from "@/lib/urls";
 
@@ -58,7 +58,7 @@ export default async function ShowcasePage({params, searchParams}: Props) {
     getTranslations({locale, namespace: "Home.pathways"}),
     searchParams,
   ]);
-  const filters = parseShowcaseFilters(query);
+  const {filters, shortened} = readShowcaseSearch(query);
   const hasFilters = Object.values(filters).some(Boolean);
   // A failed read is unknown availability, not zero published listings.
   const rows = await showcaseRepository.listPublished(filters).catch(() => null);
@@ -87,6 +87,7 @@ export default async function ShowcasePage({params, searchParams}: Props) {
     {holding ? null : <Section id="results" labelledBy="showcase-results-title">
       <h2 className="sr-only" id="showcase-results-title">{t("resultsTitle")}</h2>
       <DirectoryPrompts locale={locale} prompts={prompts} />
+      {shortened ? <p role="status">{t("filtersShortened")}</p> : null}
       <ShowcaseFilters filters={filters} labels={filterLabels} locale={locale} />
       <SolutionNeeds chips={chips} filters={filters} locale={locale} />
       {rows === null

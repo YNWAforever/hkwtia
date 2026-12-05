@@ -11,7 +11,7 @@ import {BENEFIT_ELIGIBLE_MEMBERSHIP_STATUSES} from "@/lib/membership/entitlement
 import {membershipGrantValiditySql} from "@/lib/db/repos/membership-grant-sql";
 import {ticketPurchaseAudience} from "@/lib/tickets/eligibility";
 
-import {MAX_TICKET_SEATS, TICKET_HOLD_MS} from "@/config/tickets";
+import {MAX_TICKET_SEATS, TICKET_HOLD_MS, ticketHoldCutoff} from "@/config/tickets";
 import {isAuditDemoEventSlug} from "@/config/demo-events";
 import {getDb} from "@/lib/db/repos/common";
 import {auditEvents, companyMembers, eventOrderSeats, eventOrders, events, memberships} from "@/lib/db/server-schema";
@@ -93,7 +93,7 @@ export type EventOrdersTransaction = Readonly<{
   /** Recheck a deliberate resend immediately before the outbox sends it. */
   resendEligible: (seatId: string, now: Date) => Promise<boolean>;
   /** Seats of paid orders, or of pending ones whose hold has not lapsed. */
-  heldSeats: (eventId: string, now: Date, excludingOrderId?: string) => Promise<number>;
+  heldSeats: (eventId: string, storedExpiryCutoff: Date, excludingOrderId?: string) => Promise<number>;
   /** Seats of paid orders only -- the subset of `heldSeats` that has been bought. */
   paidSeats: (eventId: string) => Promise<number>;
   insertOrder: (input: CreateOrderInput & {expiresAt: Date; status: "pending"}) => Promise<OrderRecord>;
@@ -123,7 +123,7 @@ export type EventOrdersTransaction = Readonly<{
   markRefundFailed: (orderId: string, input: Readonly<{eventId: string; refundId: string; amountHkdCents: number}>) => Promise<boolean>;
   insertAudit: (input: Readonly<{actorUserId: string | null; actorType: string; action: string; targetType: string; targetId: string; metadata: Record<string, unknown>}>) => Promise<void>;
   enqueueTicketNotice: (input: TicketNoticeInput) => Promise<void>;
-  eventSummary: (eventId: string) => Promise<readonly Readonly<{titleEn: string; titleZh: string | null; startsAt: Date; slug: string; venue: string | null}>[]>;
+  eventSummary: (eventId: string) => Promise<readonly Readonly<{titleEn: string; titleZh: string | null; startsAt: Date; slug: string; venue: string | null; visibility: string; memberOnly: boolean}>[]>;
 }>;
 
 const seatSchema = z.object({name: z.string().trim().min(1).max(200), email: z.string().trim().toLowerCase().pipe(z.string().email().max(320))}).strict();
@@ -196,13 +196,15 @@ function lockedEventFrom(row: Record<string, unknown>): LockedEvent {
   };
 }
 
-function eventSummaryFrom(row: Record<string, unknown>): {titleEn: string; titleZh: string | null; startsAt: Date; slug: string; venue: string | null} {
+function eventSummaryFrom(row: Record<string, unknown>): {titleEn: string; titleZh: string | null; startsAt: Date; slug: string; venue: string | null; visibility: string; memberOnly: boolean} {
   return {
     titleEn: String(row.titleEn),
     titleZh: optionalString(row.titleZh),
     startsAt: requiredDate(row.startsAt),
     slug: String(row.slug),
     venue: optionalString(row.venue),
+    visibility: String(row.visibility),
+    memberOnly: Boolean(row.memberOnly),
   };
 }
 
@@ -299,12 +301,12 @@ async function defaultTransaction<T>(work: (tx: EventOrdersTransaction) => Promi
         AND e.registration_mode = 'ticketed' AND e.starts_at > ${now}
       LIMIT 1
     `)).length === 1,
-    heldSeats: async (eventId, now, excludingOrderId) => Number(rows<{value: number}>(await tx.execute(sql`
+    heldSeats: async (eventId, storedExpiryCutoff, excludingOrderId) => Number(rows<{value: number}>(await tx.execute(sql`
       SELECT COUNT(*)::int AS value FROM ${eventOrderSeats} AS s
       JOIN ${eventOrders} AS o ON o.id = s.order_id
       WHERE o.event_id = ${eventId}
         AND (${excludingOrderId === undefined ? sql`TRUE` : sql`o.id <> ${excludingOrderId}`})
-        AND (o.status = 'paid' OR (o.status = 'pending' AND o.expires_at > ${now}))
+        AND (o.status = 'paid' OR (o.status = 'pending' AND o.expires_at > ${storedExpiryCutoff}))
     `))[0]?.value ?? 0),
     paidSeats: async (eventId) => Number(rows<{value: number}>(await tx.execute(sql`
       SELECT COUNT(*)::int AS value FROM ${eventOrderSeats} AS s
@@ -474,7 +476,7 @@ async function defaultTransaction<T>(work: (tx: EventOrdersTransaction) => Promi
     enqueueTicketNotice: async (input) => { await writeTicketNotice(tx, input); },
     insertAudit: async (input) => { await writeAuditRow(tx, input); },
     eventSummary: async (eventId) => rows<Record<string, unknown>>(await tx.execute(sql`
-      SELECT title_en AS "titleEn", title_zh AS "titleZh", starts_at AS "startsAt", slug, venue FROM ${events} WHERE id = ${eventId} LIMIT 1
+      SELECT title_en AS "titleEn", title_zh AS "titleZh", starts_at AS "startsAt", slug, venue, visibility, member_only AS "memberOnly" FROM ${events} WHERE id = ${eventId} LIMIT 1
     `)).map((row) => eventSummaryFrom(row)),
   }));
 }
@@ -518,8 +520,7 @@ export function createEventOrdersRepository(runTransaction: <T>(work: (tx: Event
         }
         const existing = await tx.orderByIdempotencyKey(input.idempotencyKey);
         if (existing) {
-          // An attached pending session can outlive the local seat hold.
-          // The checkout service checks Stripe before redirecting or rotating its key.
+          // The checkout service verifies the provider status of an attached session before reusing it.
           if (existing.status === "paid") return {ok: false, reason: "ATTEMPT_COMPLETED"};
           if (existing.status !== "pending" || (existing.expiresAt <= input.now &&
               (!existing.stripeCheckoutSessionId || !existing.stripeCheckoutUrl))) {
@@ -549,7 +550,7 @@ export function createEventOrdersRepository(runTransaction: <T>(work: (tx: Event
           return {ok: false, reason: "AMOUNT_MISMATCH"};
         }
         if (event.capacity !== null) {
-          const held = await tx.heldSeats(input.eventId, input.now);
+          const held = await tx.heldSeats(input.eventId, ticketHoldCutoff(input.now));
           if (held + input.seats.length > event.capacity) return {ok: false, reason: "SOLD_OUT"};
         }
         const expiresAt = new Date(input.now.getTime() + TICKET_HOLD_MS);
@@ -609,7 +610,7 @@ export function createEventOrdersRepository(runTransaction: <T>(work: (tx: Event
           return {status: "refund_due", order: {...order, status: "refund_pending", paidAt: now, refundedAt: null, refundReason: "cancelled"}};
         }
         if (event && event.capacity !== null) {
-          const others = await tx.heldSeats(order.eventId, now, order.id);
+          const others = await tx.heldSeats(order.eventId, ticketHoldCutoff(now), order.id);
           const seats = await tx.seatsOfOrder(order.id);
           if (others + seats > event.capacity) {
             await tx.markStatus(order.id, "refund_pending", {paidAt: now, refundReason: "oversold"});
@@ -643,7 +644,7 @@ export function createEventOrdersRepository(runTransaction: <T>(work: (tx: Event
     },
 
     async heldSeats(eventId: string, now: Date): Promise<number> {
-      return runTransaction((tx) => tx.heldSeats(eventId, now));
+      return runTransaction((tx) => tx.heldSeats(eventId, ticketHoldCutoff(now)));
     },
 
     async paidSeats(eventId: string): Promise<number> {
@@ -651,11 +652,11 @@ export function createEventOrdersRepository(runTransaction: <T>(work: (tx: Event
     },
 
     /** The localized title the receipt names. Not transactional: a read of one row. */
-    async eventSummary(eventId: string, locale: "en" | "zh-HK"): Promise<{title: string; startsAt: Date; slug: string; venue: string | null} | null> {
+    async eventSummary(eventId: string, locale: "en" | "zh-HK"): Promise<{title: string; startsAt: Date; slug: string; venue: string | null; visibility: string; memberOnly: boolean} | null> {
       return runTransaction(async (tx) => {
         const row = (await tx.eventSummary(eventId))[0];
         if (!row) return null;
-        return {title: locale === "zh-HK" ? row.titleZh ?? row.titleEn : row.titleEn, startsAt: row.startsAt, slug: row.slug, venue: row.venue};
+        return {title: locale === "zh-HK" ? row.titleZh ?? row.titleEn : row.titleEn, startsAt: row.startsAt, slug: row.slug, venue: row.venue, visibility: row.visibility, memberOnly: row.memberOnly};
       });
     },
 
@@ -704,7 +705,7 @@ export function createEventOrdersRepository(runTransaction: <T>(work: (tx: Event
     },
 
     /** Each seat of an order, in position order, for the receipt and the passes. */
-    async orderSeats(orderId: string): Promise<readonly {seatId: string; position: number; attendeeName: string}[]> {
+    async orderSeats(orderId: string): Promise<readonly {seatId: string; position: number; attendeeName: string; attendeeEmail: string}[]> {
       return runTransaction((tx) => tx.orderSeats(orderId));
     },
 

@@ -17,7 +17,7 @@ import {memberEventViewFromRow} from "@/lib/events/member-contract";
 import {listMyCompanyEvents} from "@/lib/events/member-core";
 import type {RegistrationActionState} from "@/lib/events/registration-state";
 import {localizedEventTitle} from "@/lib/portal/event-title";
-import {formatPortalDate} from "@/lib/portal/format-date";
+import {formatPortalDate, formatPortalDateTime} from "@/lib/portal/format-date";
 import {runEventRegistrationAction} from "@/lib/portal/event-action-core";
 import {getMemberEventPage} from "@/lib/portal/content";
 import {getMyRegistrationStatuses} from "@/lib/portal/my-events";
@@ -58,7 +58,13 @@ export default async function MemberEventsPage({params, searchParams}: Props) {
     if (!("registrationMode" in event)) return <p className="portal-status-note">{t("events.registrationUnavailable")}</p>;
     if (event.registrationMode === "rsvp") {
       const status = registrationStatuses[event.id];
-      return <EventRegistrationForm key={`${event.id}:${status ?? "new"}`} action={registerAction} eventId={event.id} initialStatus={status} statusLabel={status ? t(`myEvents.rsvpStatus.${status}`) : undefined} links={{ineligible: localizedPath(locale, "/membership"), unauthenticated: localizedPath(locale, "/join")}} messages={messages} pendingLabel={t("events.registering")} registerLabel={t("events.register")}/>;
+      // A registered member of an online or hybrid event gets the meeting link beside their status.
+      const meeting = (status === "registered" || status === "attended") && (event.format === "online" || event.format === "hybrid") && event.onlineUrl
+        ? <a className="text-link" href={event.onlineUrl} rel="noopener noreferrer" target="_blank">{t("events.joinOnline")}<span className="sr-only"> {t("common.newTab")}</span></a> : null;
+      return <>
+        <EventRegistrationForm key={`${event.id}:${status ?? "new"}`} action={registerAction} eventId={event.id} initialStatus={status} statusLabel={status ? t(`myEvents.rsvpStatus.${status}`) : undefined} links={{ineligible: localizedPath(locale, "/membership"), unauthenticated: localizedPath(locale, "/join")}} messages={messages} pendingLabel={t("events.registering")} registerLabel={t("events.register")}/>
+        {meeting}
+      </>;
     }
     if (event.registrationMode === "external" && event.externalRegistrationUrl) {
       return <a className="text-link" href={event.externalRegistrationUrl} rel="noopener noreferrer" target="_blank">{t("events.externalRegister")}<span className="sr-only"> {t("common.newTab")}</span></a>;
@@ -93,6 +99,8 @@ export default async function MemberEventsPage({params, searchParams}: Props) {
           <PortalDateBlock locale={locale} value={event.startsAt}/>
           <div className="portal-event-body">
             <h2>{event.title}</h2>
+            {/* The date block has no time; members need the Hong Kong start time to join on schedule. */}
+            <p><time dateTime={new Date(event.startsAt).toISOString()}>{formatPortalDateTime(locale, event.startsAt)}</time></p>
             {event.venue ? <p>{event.venue}</p> : null}
             {registrationControl(event)}
           </div>

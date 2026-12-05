@@ -3,8 +3,9 @@ import {benefitMembershipOrderSql} from "@/lib/db/repos/member-benefit-sql";
 import {membershipGrantValiditySql} from "@/lib/db/repos/membership-grant-sql";
 
 import {listDirectoryPage} from "@/lib/db/repos/portal-paging";
-import {and, eq, getTableColumns, gt, inArray, isNull, sql} from "drizzle-orm";
+import {and, eq, getTableColumns, inArray, isNull, sql} from "drizzle-orm";
 
+import {pendingSeatReservationFilter} from "@/lib/db/repos/seats";
 import {getDb} from "@/lib/db/repos/common";
 import {companies, companyMembers, memberships, profiles, seatInvitations, type CompanyMember, type SeatInvitation} from "@/lib/db/server-schema";
 import {forbidden, requireMember, type Actor, type CompanyRole} from "@/lib/membership/lifecycle";
@@ -49,7 +50,7 @@ export const portalContentRepository = {
       db.select({...getTableColumns(companyMembers), displayName: profiles.displayName, email: canManage ? profiles.email : sql<null>`NULL`})
         .from(companyMembers).leftJoin(profiles, eq(profiles.id, companyMembers.userId))
         .where(and(eq(companyMembers.companyId, companyId), isNull(companyMembers.revokedAt))),
-      db.select().from(seatInvitations).where(and(eq(seatInvitations.companyId, companyId), isNull(seatInvitations.acceptedAt), isNull(seatInvitations.revokedAt), gt(seatInvitations.expiresAt, new Date()))),
+      db.select().from(seatInvitations).where(pendingSeatReservationFilter(companyId)),
     ]);
     return {companyId, seatLimit: current.seatLimit, members, invitations, canManage, canGrantOwner: current.role === "owner"};
   },

@@ -66,6 +66,15 @@ describe("Contact page — route cards and prepared-email composer", () => {
     expect(hrefs).toEqual(["/events", "/membership", "/showcase", "/about", "/news"]);
   });
 
+  // Round 27 found all six cards linking to /zh/zh/… on production: InnerCardGrid's Link adds
+  // the locale prefix itself, and the page had already run every href through localizedPath.
+  // The English render could never show it — the en prefix is empty.
+  it("hands the cards unprefixed paths in Chinese too, so the Link prefixes them once", async () => {
+    await renderContact(undefined, "zh-HK");
+    const hrefs = [...document.querySelectorAll("a.inner-card")].map((card) => card.getAttribute("href"));
+    expect(hrefs).toEqual(["/events", "/membership", "/showcase", "/about", "/news"]);
+  });
+
   it("seeds the topic composer from ?topic= and defaults to 'portal'", async () => {
     await renderContact("events");
     const compose = screen.getByRole("link", {name: bundles.en.Contact.emailTopics.composeAction});

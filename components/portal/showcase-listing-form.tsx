@@ -1,3 +1,8 @@
+"use client";
+
+import {useActionState} from "react";
+import {useActionFormReset} from "@/components/ui/use-action-form-reset";
+import type {ListingFormState} from "@/lib/showcase/member-contract";
 import {PortalImageField, type PortalImageFieldLabels} from "@/components/portal/forms/image-field";
 import type {ListingInput} from "@/lib/showcase/contracts";
 
@@ -8,6 +13,7 @@ type FieldKey =
 
 export type ShowcaseListingFormLabels = Readonly<{
   title: string;
+  feedback: Readonly<Record<"saved" | "submitted" | "invalid" | "unavailable" | "required" | "invalidField" | "taken", string>>;
   groups: Readonly<{basics: string; nameTagline: string; descriptions: string; details: string; links: string}>;
   fields: Readonly<Record<FieldKey, string>>;
   logo: PortalImageFieldLabels;
@@ -17,7 +23,7 @@ export type ShowcaseListingFormLabels = Readonly<{
   submit: string;
 }>;
 
-type Action = (formData: FormData) => void | Promise<void>;
+type Action = (formData: FormData) => Promise<ListingFormState>;
 type ListKey = "useCases" | "deploymentOptions" | "supportedLanguages" | "worksWith";
 
 /**
@@ -41,12 +47,24 @@ export function ShowcaseListingForm({
   readOnly: boolean;
   companyId?: string;
 }>) {
+  // React resets a form after its action resolves; keep the member's typing when a save is rejected.
+  const {formRef} = useActionFormReset();
+  const [state, dispatch, pending] = useActionState(async (_previous: ListingFormState, data: FormData): Promise<ListingFormState> => {
+    const action = data.get("intent") === "draft" ? saveAction : submitAction;
+    return action ? action(data) : {status: "unavailable"};
+  }, {status: "idle"});
+  const fieldError = (key: FieldKey) => {
+    const error = state.fields?.[key];
+    return error ? <p className="portal-field-help" id={`listing-${key}-error`}>{labels.feedback[error === "invalid" ? "invalidField" : error]}</p> : null;
+  };
+  const describedBy = (key: FieldKey, helpId?: string) => [helpId, state.fields?.[key] ? `listing-${key}-error` : undefined].filter(Boolean).join(" ") || undefined;
   const text = (key: keyof ListingInput) => String(value[key] ?? "");
   const input = (name: FieldKey, defaultValue: string, helpId?: string) => (
     <div className="portal-field">
       <label htmlFor={`listing-${name}`}>{labels.fields[name]}</label>
-      <input aria-describedby={helpId} defaultValue={defaultValue} disabled={readOnly} id={`listing-${name}`} name={name} type="text" />
+      <input aria-describedby={describedBy(name, helpId)} aria-invalid={state.fields?.[name] ? true : undefined} defaultValue={defaultValue} disabled={readOnly} id={`listing-${name}`} name={name} type="text" />
       {helpId ? <p className="portal-field-help" id={helpId}>{labels.commaHelp}</p> : null}
+      {fieldError(name)}
     </div>
   );
   const plain = (name: FieldKey) => input(name, text(name as keyof ListingInput));
@@ -54,7 +72,8 @@ export function ShowcaseListingForm({
   const area = (name: FieldKey) => (
     <div className="portal-field">
       <label htmlFor={`listing-${name}`}>{labels.fields[name]}</label>
-      <textarea defaultValue={text(name as keyof ListingInput)} disabled={readOnly} id={`listing-${name}`} name={name} />
+      <textarea aria-describedby={describedBy(name)} aria-invalid={state.fields?.[name] ? true : undefined} defaultValue={text(name as keyof ListingInput)} disabled={readOnly} id={`listing-${name}`} name={name} />
+      {fieldError(name)}
     </div>
   );
   return (
@@ -62,7 +81,8 @@ export function ShowcaseListingForm({
       <div className="portal-section-head">
         <h2 className="portal-section-title" id="listing-form-heading">{labels.title}</h2>
       </div>
-      <form action={submitAction} className="portal-form">
+      <form action={dispatch} aria-busy={pending} className="portal-form" ref={formRef}>
+        {state.status !== "idle" ? <p className={state.status === "invalid" || state.status === "unavailable" ? "portal-form-alert" : "portal-form-message"} role={state.status === "invalid" || state.status === "unavailable" ? "alert" : "status"}>{labels.feedback[state.status]}</p> : null}
         <input name="companyId" type="hidden" value={companyId ?? ""} />
         <fieldset className="portal-fieldset">
           <legend className="portal-fieldset-title">{labels.groups.basics}</legend>
@@ -90,8 +110,8 @@ export function ShowcaseListingForm({
         </fieldset>
         {readOnly ? <p className="portal-readonly-note">{labels.readOnly}</p> : (
           <div className="portal-form-actions">
-            <button className="portal-button-outline" formAction={saveAction} type="submit">{labels.saveDraft}</button>
-            <button className="button" type="submit">{labels.submit}</button>
+            {saveAction ? <button className="portal-button-outline" disabled={pending} name="intent" type="submit" value="draft">{labels.saveDraft}</button> : null}
+            <button className="button" disabled={pending} name="intent" type="submit" value="review">{labels.submit}</button>
           </div>
         )}
       </form>

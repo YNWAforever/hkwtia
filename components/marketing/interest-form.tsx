@@ -2,6 +2,7 @@
 
 import {useActionState} from "react";
 
+import {useActionFormReset} from "@/components/ui/use-action-form-reset";
 import type {AppLocale} from "@/i18n/routing";
 import type {InterestResult} from "@/lib/growth/interest-service";
 
@@ -19,9 +20,11 @@ export function InterestForm({action, locale, labels, id = "interest"}: Readonly
   labels: InterestFormLabels;
   id?: string;
 }>) {
+  const {formRef, allowResetRef} = useActionFormReset();
   const [state, formAction, pending] = useActionState(
     async (_previous: FormState, formData: FormData): Promise<FormState> => {
       const result = await action(formData);
+      allowResetRef.current = result.ok;
       return result.ok ? {status: "success"} : {status: result.code};
     },
     initialState,
@@ -30,7 +33,7 @@ export function InterestForm({action, locale, labels, id = "interest"}: Readonly
     : state.status === "invalid" ? labels.invalid
       : state.status === "rate_limited" ? labels.rateLimited : "";
 
-  return <form action={formAction} className="partner-form interest-form" noValidate>
+  return <form ref={formRef} action={formAction} className="partner-form interest-form" noValidate>
     <input name="locale" type="hidden" value={locale} />
     <div className="form-grid">
       <label htmlFor={`${id}-email`}><span>{labels.email}</span><input aria-describedby={`${id}-status`} autoComplete="email" id={`${id}-email`} name="email" required type="email" /></label>

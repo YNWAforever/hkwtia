@@ -23,17 +23,30 @@ describe("membership checkout polling", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it("stops after twenty processing reads and offers manual verification without declaring failure", async () => {
+  it("polls every three seconds until the one-minute deadline and then offers manual verification", async () => {
     vi.useFakeTimers();
     const fetchMock = vi.fn().mockResolvedValue({ok: true, json: async () => ({status: "processing"})});
     vi.stubGlobal("fetch", fetchMock);
     render(<CheckoutStatus {...props as ComponentProps<typeof CheckoutStatus>}/>);
     await act(async () => {await vi.advanceTimersByTimeAsync(60_000);});
-    expect(fetchMock).toHaveBeenCalledTimes(20);
+    expect(fetchMock).toHaveBeenCalledTimes(19);
     expect(screen.getByRole("status").textContent).toBe("Waiting for webhook");
     expect(screen.getByRole("note").textContent).toBe("Still processing");
     await act(async () => {await vi.advanceTimersByTimeAsync(30_000);});
-    expect(fetchMock).toHaveBeenCalledTimes(20);
+    expect(fetchMock).toHaveBeenCalledTimes(19);
+  });
+
+  it("offers recovery at the deadline even when the first request never settles", async () => {
+    vi.useFakeTimers();
+    const pendingRequest = vi.fn<(url: string, options: RequestInit) => Promise<Response>>(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", pendingRequest);
+    render(<CheckoutStatus {...props} manualCheck={{href: "/check", label: "Check again"}} support={{href: "/contact", label: "Contact support"}}/>);
+    await act(async () => {await vi.advanceTimersByTimeAsync(60_000);});
+    expect(screen.getByRole("status")).toHaveTextContent(labels.processing);
+    expect(screen.getByRole("link", {name: "Check again"})).toHaveAttribute("href", "/check");
+    expect(screen.getByRole("link", {name: "Contact support"})).toHaveAttribute("href", "/contact");
+    expect(pendingRequest).toHaveBeenCalledOnce();
+    expect(pendingRequest.mock.calls[0][1].signal?.aborted).toBe(true);
   });
 
   it("stops on unmount without making a status request", async () => {

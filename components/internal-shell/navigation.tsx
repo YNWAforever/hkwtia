@@ -20,12 +20,16 @@ const linkClassName =
  */
 export function findCurrentLink(groups: readonly InternalNavGroup[], currentPath: string): string | undefined {
   const allHrefs = groups.flatMap((group) => group.links.map((link) => link.href));
-  const matchingHrefs = allHrefs.filter((href) => href === currentPath || currentPath.startsWith(`${href}/`));
+  const matchingHrefs = allHrefs.filter((href) => {
+    const pathname = href.split("?", 1)[0];
+    return pathname === currentPath || currentPath.startsWith(`${pathname}/`);
+  });
 
   if (matchingHrefs.length === 0) return undefined;
 
-  // Return the longest matching href (most specific)
-  return matchingHrefs.reduce((longest, current) => (current.length > longest.length ? current : longest));
+  return matchingHrefs.reduce((longest, current) =>
+    current.split("?", 1)[0].length > longest.split("?", 1)[0].length ? current : longest,
+  );
 }
 
 function NavLinks({groups, currentPath, onNavigate, dropdown = false}: {groups: readonly InternalNavGroup[]; currentPath: string; onNavigate?: () => void; dropdown?: boolean}) {
@@ -46,7 +50,12 @@ function NavLinks({groups, currentPath, onNavigate, dropdown = false}: {groups: 
           </Link>
         ));
         return dropdown ? (
-          <details key={group.id} className="relative shrink-0">
+          <details key={group.id} className="relative shrink-0" onKeyDown={event => {
+            if (event.key !== "Escape" || !event.currentTarget.open) return;
+            event.preventDefault();
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector("summary")?.focus();
+          }}>
             <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-md px-3 py-2 text-sm font-semibold text-foreground hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
               {group.label ?? group.id}
             </summary>
@@ -87,7 +96,7 @@ export function InternalNavigation({
                 {labels.openMenu}
               </button>
             </SheetTrigger>
-            <SheetContent aria-label={labels.navigationLabel} side="left" closeLabel={labels.closeMenu}>
+            <SheetContent className="overflow-y-auto overscroll-contain" aria-label={labels.navigationLabel} side="left" closeLabel={labels.closeMenu}>
               <div className="flex flex-col gap-1 pt-6">
                 <NavLinks groups={groups} currentPath={currentPath} onNavigate={() => setOpen(false)} />
                 <div className="mt-4 border-t pt-4">{children}</div>

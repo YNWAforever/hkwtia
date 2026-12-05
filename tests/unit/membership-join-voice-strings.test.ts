@@ -177,7 +177,8 @@ const TIER_BENEFITS = {
   },
 } as const;
 
-const NON_ALLOWLIST_FINGERPRINT = "e782cadf7c9e558b363391eeecba278dee999e37c04fc808cd305a30717d68a6";
+// Re-locked after merging main (2f70215c) into the portal checkout and usability branch.
+const NON_ALLOWLIST_FINGERPRINT = "fd17df4a6c427c22075b1fad05fd48b25f9c825b81d8efa3391014a9392fe5a6";
 
 type MessageTree = Record<string, unknown>;
 

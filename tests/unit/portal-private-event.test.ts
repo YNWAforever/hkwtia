@@ -16,6 +16,11 @@ describe("protected member event details", () => {
     expect(result).toMatchObject({id: "event", title: "會員活動", ticketPriceHkdCents: 25000});
     expect(result).not.toHaveProperty("reviewedByProfileId");
   });
+  it("never carries the private meeting link on the detail read, which does not check registration", async () => {
+    const webinar = {...event, format: "online" as const, onlineUrl: "https://example.hk/meeting"};
+    const result = await getPortalEvent(actor, "event", "en", {listMemberships: async () => [{status: "active", companyId: null}], readEvent: async () => webinar});
+    expect(result?.onlineUrl).toBeNull();
+  });
   it.each([{...event, visibility: "invite_only" as const}, {...event, status: "draft" as const}, {...event, published: false}])("fails closed for unavailable event rows", async (row) => {
     await expect(getPortalEvent(actor, "event", "en", {listMemberships: async () => [{status: "active", companyId: null}], readEvent: async () => row})).resolves.toBeNull();
   });

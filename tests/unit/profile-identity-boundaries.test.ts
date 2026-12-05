@@ -62,6 +62,7 @@ describe("profile-backed member identity", () => {
       getCompany: async () => ({id: "company-1", seatLimit: 3}),
       getCompanyById: async () => ({id: "company-1", seatLimit: 3}),
       listMembers: async () => members,
+      hasMemberEmail: async () => false,
       listPendingInvitations: async () => invitations,
       insertInvitation: async (input: Record<string, unknown>) => { observed.push(input); const row = {...input, id: "invitation-1", acceptedAt: null, revokedAt: null}; invitations.push(row); return row; },
       getInvitationByDigest: async () => invitations[0] ?? null,

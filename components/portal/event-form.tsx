@@ -1,8 +1,9 @@
 "use client";
 
-import {useActionState, useRef, useState, useSyncExternalStore, type ReactNode} from "react";
+import {useActionState, useCallback, useRef, useState, useSyncExternalStore, type ReactNode} from "react";
 
 import {PortalImageField, type PortalImageFieldLabels} from "@/components/portal/forms/image-field";
+import {useActionFormReset} from "@/components/ui/use-action-form-reset";
 import type {MemberEventFormState} from "@/lib/events/member-actions";
 import type {MemberEventView} from "@/lib/events/member-contract";
 import {slugFromTitle} from "@/lib/events/slug-from-title";
@@ -72,6 +73,12 @@ export function EventForm({values, labels, action, canSubmit, canSaveDraft = tru
   const [slugFollowsTitle, setSlugFollowsTitle] = useState(values === null);
   const intentInput = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  // React resets a form after its action resolves, so a rejected save would wipe the member's draft.
+  const {formRef: preventReset} = useActionFormReset();
+  const attachForm = useCallback((form: HTMLFormElement | null) => {
+    formRef.current = form;
+    return preventReset(form);
+  }, [preventReset]);
   const markDirty = () => {if (formRef.current) formRef.current.dataset.dirty = "true";};
   const setIntent = (intent: "draft" | "submit") => {
     if (intentInput.current) intentInput.current.value = intent;
@@ -102,7 +109,7 @@ export function EventForm({values, labels, action, canSubmit, canSaveDraft = tru
   );
 
   return (
-    <form action={dispatch} className="portal-form" data-member-event-form noValidate onChange={markDirty} onInput={markDirty} ref={formRef}>
+    <form action={dispatch} className="portal-form" data-member-event-form noValidate onChange={markDirty} onInput={markDirty} ref={attachForm}>
       <input name="intent" ref={intentInput} type="hidden" value="submit" readOnly />
       {notice && state.status !== "error" ? <p className="portal-form-message" role="status">{notice}</p> : null}
       {values ? <input name="eventId" type="hidden" value={values.id} /> : null}

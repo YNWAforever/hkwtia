@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest";
 import {NextRequest} from "next/server";
 
-import {anonymousAdminLoginRedirect, anonymousPortalLoginRedirect} from "@/proxy";
+import middleware, {anonymousAdminLoginRedirect, anonymousPortalLoginRedirect} from "@/proxy";
 
 const cookie = "__Secure-neon-auth.session_token";
 
@@ -50,12 +50,28 @@ describe("anonymousPortalLoginRedirect", () => {
     expect(target.searchParams.get("next")).toBe("/portal/billing");
   });
 
+  it.each(["/portal/events/123e4567-e89b-42d3-a456-426614174000", "/portal/directory?q=robotics&cursor=abc", "/portal/company/listing?companyId=123e4567-e89b-42d3-a456-426614174000"])("preserves %s across member sign-in", async path => {
+    const response = anonymousPortalLoginRedirect(new NextRequest(`https://hkwtia.example/zh${path}`));
+    expect(response?.status).toBe(307);
+    const next = new URL(response!.headers.get("location")!).searchParams.get("next");
+    expect(next).toBe(path);
+    const {allowedMemberDestination} = await import("@/lib/auth/login-destination");
+    expect(allowedMemberDestination(next)).toBe(path);
+  });
+
   it("keeps the Chinese locale and an event edit deep link", () => {
     const id = "123e4567-e89b-42d3-a456-426614174000";
     const response = anonymousPortalLoginRedirect(new NextRequest(`https://hkwtia.example/zh/portal/events/${id}/edit`));
     const target = new URL(response!.headers.get("location")!);
     expect(target.pathname).toBe("/zh/member-login");
     expect(target.searchParams.get("next")).toBe(`/portal/events/${id}/edit`);
+  });
+
+  it("forwards the requested page to the layout when a session cookie still needs validation", async () => {
+    const request = new NextRequest("https://hkwtia.example/zh/portal/billing", {headers: {"x-wtia-portal-continuation": "/portal/profile"}});
+    request.cookies.set(cookie, "expired");
+    const response = await middleware(request);
+    expect(response.headers.get("x-middleware-request-x-wtia-portal-continuation")).toBe("/portal/billing");
   });
 
   it("leaves signed-in visitors, unknown portal paths and the invitation accept page alone", () => {

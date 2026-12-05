@@ -1,12 +1,13 @@
 import "server-only";
 
-import {MAX_TICKET_SEATS, TICKET_HOLD_MS, TICKET_SESSION_MIN_MS} from "@/config/tickets";
+import {MAX_TICKET_SEATS, TICKET_HOLD_MS, ticketSessionDeadline} from "@/config/tickets";
 import type {AppLocale} from "@/i18n/routing";
 import {appEnv} from "@/lib/config/env";
-import type {Actor} from "@/lib/membership/lifecycle";
+import {ANONYMOUS_ACTOR, type Actor} from "@/lib/membership/lifecycle";
 import {ticketPurchaseAudience} from "@/lib/tickets/eligibility";
 import {stripeBillingAdapter, type StripeBillingAdapter} from "@/lib/billing/stripe";
 import {eventOrdersRepository, ticketEventFor, ticketSeatsSchema, type EventOrdersRepository, type SeatInput, type TicketEvent} from "@/lib/db/repos/event-orders";
+import type {TicketRecoveryResumeResult} from "@/lib/tickets/checkout-recovery";
 import {ticketReturnPaths} from "@/lib/tickets/return-paths";
 
 export type {TicketEvent};
@@ -25,7 +26,7 @@ export type TicketCheckoutErrorCode =
 
 export type TicketCheckoutResult =
   | Readonly<{status: "redirect"; url: string}>
-  | Readonly<{status: "error"; code: TicketCheckoutErrorCode}>;
+  | Readonly<{status: "error"; code: TicketCheckoutErrorCode; orderAccepted?: true; orderReleased?: true}>;
 
 export type TicketCheckoutDependencies = Readonly<{
   orders: EventOrdersRepository;
@@ -122,26 +123,26 @@ export async function createTicketCheckout(
                   : "EVENT_NOT_FOUND";
     return {status: "error", code};
   }
-  // The provider's session can outlive the local seat hold. Keep an open one on
-  // its original key; rotate only after Stripe confirms expiry, so one retry
-  // cannot create a second payable session in that overlap.
+  // Only createOrder can confirm that a retry matches the immutable order details.
+  const unavailableAfterOrder = {status: "error", code: "UNAVAILABLE", orderAccepted: true} as const;
+  // Reuse an attached session until the provider confirms that it has expired.
   if (created.order.stripeCheckoutSessionId || created.order.stripeCheckoutUrl) {
     if (!created.order.stripeCheckoutSessionId || !created.order.stripeCheckoutUrl) {
-      return {status: "error", code: "UNAVAILABLE"};
+      return unavailableAfterOrder;
     }
     let status: "open" | "complete" | "expired";
     try {
       status = await dependencies.stripe.ticketSessionStatus(created.order.stripeCheckoutSessionId);
     } catch {
-      return {status: "error", code: "UNAVAILABLE"};
+      return unavailableAfterOrder;
     }
     if (status === "complete") return {status: "error", code: "ALREADY_COMPLETED"};
     if (status === "expired") {
       try {
         const released = await dependencies.orders.expireBySession(created.order.stripeCheckoutSessionId, created.order.id);
-        return {status: "error", code: released ? "RETRY_EXPIRED" : "UNAVAILABLE"};
+        return released ? {status: "error", code: "RETRY_EXPIRED", orderReleased: true} : unavailableAfterOrder;
       } catch {
-        return {status: "error", code: "UNAVAILABLE"};
+        return unavailableAfterOrder;
       }
     }
     return {status: "redirect", url: created.order.stripeCheckoutUrl};
@@ -151,13 +152,13 @@ export async function createTicketCheckout(
   // provider expiry from the order's immutable hold instead of a fresh clock read.
   // Stop retries once the fixed expiry approaches Stripe's 30-minute minimum;
   // an unattached session has never supplied a payable URL to this buyer.
-  const sessionExpiresAt = new Date(created.order.expiresAt.getTime() + TICKET_SESSION_MIN_MS - TICKET_HOLD_MS);
+  const sessionExpiresAt = ticketSessionDeadline(created.order.expiresAt);
   if (sessionExpiresAt.getTime() - dependencies.now().getTime() < TICKET_HOLD_MS + 60_000) {
     try {
       const released = await dependencies.orders.expireUnattachedOrder(created.order.id);
-      return {status: "error", code: released ? "RETRY_EXPIRED" : "UNAVAILABLE"};
+      return released ? {status: "error", code: "RETRY_EXPIRED", orderReleased: true} : unavailableAfterOrder;
     } catch {
-      return {status: "error", code: "UNAVAILABLE"};
+      return unavailableAfterOrder;
     }
   }
 
@@ -177,10 +178,37 @@ export async function createTicketCheckout(
       expiresAt: sessionExpiresAt,
     });
     const attached = await dependencies.orders.attachSession(created.order.id, session.id, session.url);
-    if (!attached) return {status: "error", code: "UNAVAILABLE"};
+    if (!attached) return unavailableAfterOrder;
     return {status: "redirect", url: session.url};
   } catch {
-    // The order stays pending and expires; the buyer is never charged.
-    return {status: "error", code: "UNAVAILABLE"};
+    // A lost response can hide a created session. Recovery replays the original key.
+    return unavailableAfterOrder;
   }
+}
+
+/** Called after capability verification. Rebuild the purchase from its stored buyer and ordered seats. */
+export async function retryUnattachedCheckout(orderId: string, actor: Actor, deps = defaultDependencies()): Promise<TicketRecoveryResumeResult> {
+  const order = await deps.orders.orderById(orderId);
+  if (!order || (order.buyerProfileId !== null && (actor.kind !== "member" || order.buyerProfileId !== actor.profileId))) {
+    return {status: "error", code: "NOT_FOUND"};
+  }
+  if (order.status === "paid") return {status: "error", code: "ALREADY_COMPLETED"};
+  if (order.status !== "pending") return {status: "error", code: "UNAVAILABLE"};
+  const seats = await deps.orders.orderSeats(orderId);
+  const result = await createTicketCheckout({
+    actor: order.buyerProfileId === null ? ANONYMOUS_ACTOR : actor,
+    eventId: order.eventId, idempotencyKey: order.idempotencyKey, locale: order.buyerLocale,
+    buyer: {profileId: order.buyerProfileId, name: order.buyerName, email: order.buyerEmail},
+    seats: seats.map(seat => ({name: seat.attendeeName, email: seat.attendeeEmail})),
+  }, deps);
+  if (result.status === "redirect") return result;
+  if (result.code === "ALREADY_COMPLETED") return {status: "error", code: result.code};
+  if (result.code === "RETRY_EXPIRED") {
+    if (result.orderReleased) return {status: "error", code: "RETRY_EXPIRED"};
+    // An expiry refusal can also represent a concurrent refund. Only release a stale,
+    // unattached order if the guarded update proves it is still pending.
+    if (order.expiresAt <= deps.now() && !order.stripeCheckoutSessionId && !order.stripeCheckoutUrl &&
+        await deps.orders.expireUnattachedOrder(orderId)) return {status: "error", code: "RETRY_EXPIRED"};
+  }
+  return {status: "error", code: "UNAVAILABLE"};
 }

@@ -106,6 +106,7 @@ export default async function EventsPage({ params, searchParams }: Props) {
       filters,
       limit: PUBLIC_EVENT_PAGE_SIZE,
       offset: (page - 1) * PUBLIC_EVENT_PAGE_SIZE,
+      ...(view === "calendar" ? {orderBy: "start" as const} : {}),
     }),
     eventsRepository.countPublic(anonymous, { status, asOf, filters }),
   ])
@@ -186,7 +187,7 @@ export default async function EventsPage({ params, searchParams }: Props) {
           className="event-quick-tabs"
           method="get"
         >
-          {/* Switching open/past keeps the B-6 filters; only the status button changes. */}
+          {view === "calendar" && <input name="view" type="hidden" value={view} />}
           {carriedFilters.map(([name, value]) => (
             <input key={name} name={name} type="hidden" value={value} />
           ))}

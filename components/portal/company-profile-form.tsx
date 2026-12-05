@@ -1,10 +1,11 @@
 "use client";
 
 import {PrivateLink as Link} from "@/components/internal-shell/private-link";
-import {useActionState, useState, useRef, useEffect} from "react";
+import {useActionState, useCallback, useState, useRef, useEffect} from "react";
 
 import {PortalImageField, type PortalImageFieldLabels} from "@/components/portal/forms/image-field";
 import {PortalTagPicker} from "@/components/portal/forms/tag-picker";
+import {useActionFormReset} from "@/components/ui/use-action-form-reset";
 import {StatusLabel} from "@/components/wt/status-label";
 import {INDUSTRY_TAGS, industryTagLabel} from "@/config/industry-tags";
 import type {AppLocale} from "@/i18n/routing";
@@ -65,6 +66,12 @@ export function CompanyProfileForm({companyId, values, labels, action, locale, r
 }>) {
   const [state, dispatch, pending] = useActionState(action, initial);
   const formRef = useRef<HTMLFormElement>(null);
+  // React resets a form after its action resolves, so a rejected save would wipe the member's edits.
+  const {formRef: preventReset} = useActionFormReset();
+  const attachForm = useCallback((form: HTMLFormElement | null) => {
+    formRef.current = form;
+    return preventReset(form);
+  }, [preventReset]);
   useEffect(() => {
     if ((state.status === "saved" || state.status === "submitted") && formRef.current) formRef.current.dataset.dirty = "false";
   }, [state]);
@@ -74,7 +81,7 @@ export function CompanyProfileForm({companyId, values, labels, action, locale, r
   const canPublish = !readOnly && hasAddress && !inReview;
   const tagOptions = INDUSTRY_TAGS.map((tag) => ({value: tag.slug, label: industryTagLabel(tag.slug, locale)}));
   return (
-    <form ref={formRef} action={dispatch} className="portal-form" noValidate>
+    <form ref={attachForm} action={dispatch} className="portal-form" noValidate>
       <input type="hidden" name="companyId" value={companyId} />
       <div className="portal-form-status">
         <p className="portal-form-message" role="status">
