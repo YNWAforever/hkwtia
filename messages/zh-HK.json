@@ -1392,7 +1392,6 @@
       "title": "CPAI",
       "description": "支援應用創新的 WTIA 計劃。",
       "status": "請聯絡 WTIA 了解最新計劃時間表及參與方法。",
-      "audience": "修讀 WTIA 應用人工智能專業資格的在職人士。",
       "listedTopicsQuestion": "CPAI公開頁列有哪些主題？",
       "listedTopics": "CPAI頁（/programs/cpai）列出的課綱主題包括企業採用AI的策略框架、生成式AI內容創作實作、網絡安全與合規要點，以及跨行業AI案例。報讀前請確認適用期數的課綱。"
     },
@@ -1429,9 +1428,7 @@
       "winnersOffSiteLink": "查看得獎名單",
       "winnersOffSiteArchived": "2020 年活動網站（已封存）",
       "winnersUnrecorded": "商會的存檔沒有記錄該屆得獎者。",
-      "credentialIssuer": "頒發機構",
-      "credentialCoursePartner": "課程合辦機構",
-      "credentialPartnerCertificate": "畢業學員另可獲頒",
+      "credentialPartnerCertificate": "結業證書",
       "credentialSyllabus": "課程內容",
       "eventSeriesLabel": "活動系列",
       "credentialLabel": "專業資格",

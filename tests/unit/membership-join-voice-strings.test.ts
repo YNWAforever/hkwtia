@@ -17,9 +17,10 @@ import zh from "@/messages/zh-HK.json";
  * It also moved when Navigation.links.media was added in both bundles,
  * MarketingExtras.footerTagline in zh-HK became「科技 + 智慧。香港 + 世界。」,
  * programs.record.winnersOffSiteArchived was added in both bundles, and the
- * English tagline joins Hong and Kong with a non-breaking space.
- * t578s2629 added the verified core-answer keys and scoped the 2026–27 fees.
- * Re-locked after merging main (2026-12-05): the merged bundles hash to this branch's value.
+ * English tagline joins Hong and Kong with a non-breaking space. It moved
+ * again for the CPAI correction (removed programmes audience, issuer, and
+ * course-partner labels; replaced the automatic certificate line), and was
+ * re-locked after merging main (#235, then #236) into that branch.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -176,7 +177,7 @@ const TIER_BENEFITS = {
   },
 } as const;
 
-const NON_ALLOWLIST_FINGERPRINT = "cb7564bf05192dbf4f423a1e9c90e7fc3292fcd3d6e8f4866a41dd5165512ffe";
+const NON_ALLOWLIST_FINGERPRINT = "e782cadf7c9e558b363391eeecba278dee999e37c04fc808cd305a30717d68a6";
 
 type MessageTree = Record<string, unknown>;
 
