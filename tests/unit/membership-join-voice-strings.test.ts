@@ -7,15 +7,20 @@ import zh from "@/messages/zh-HK.json";
 
 /**
  * Preview voice pass approved by Willy (t419u, 2026-11-06 22:07 HKT) after Claire's
- * PASS on the 2026-11-06 Membership/Join string table. Only these leaves may move.
- * The fingerprint is the rest of both bundles, with these leaves omitted. It was
- * taken at 73ca3d2f and moved when the ExCo roster replaced Committees.summary
- * and Committees.metaDescription, then when Committees.roster was added,
- * and again for the WTIA role lines, name-only placeholders, typo fixes,
- * Larry Lam's profile link, Nelson's English role line, and the approved
- * zh-HK ExCo biographies, then Willy's zh-HK job title, then the CPAI
- * correction (removed programmes audience, issuer, and course-partner
- * labels; replaced the automatic certificate line).
+ * PASS on the 2026-11-06 Membership/Join string table. Only these leaves may move
+ * for that voice pass. The fingerprint is the rest of both bundles, with these
+ * leaves omitted. It was taken at 73ca3d2f and moved when the ExCo roster
+ * replaced Committees.summary and Committees.metaDescription, then when
+ * Committees.roster was added, and again for the WTIA role lines, name-only
+ * placeholders, typo fixes, Larry Lam's profile link, Nelson's English role
+ * line, and the approved zh-HK ExCo biographies, then Willy's zh-HK job title.
+ * It also moved when Navigation.links.media was added in both bundles,
+ * MarketingExtras.footerTagline in zh-HK became「科技 + 智慧。香港 + 世界。」,
+ * programs.record.winnersOffSiteArchived was added in both bundles, and the
+ * English tagline joins Hong and Kong with a non-breaking space. It moved
+ * again for the CPAI correction (removed programmes audience, issuer, and
+ * course-partner labels; replaced the automatic certificate line), and was
+ * re-locked after merging main into that branch.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -172,7 +177,7 @@ const TIER_BENEFITS = {
   },
 } as const;
 
-const NON_ALLOWLIST_FINGERPRINT = "fc88a288acdb911dc0293882e323a14d55ba8837555e12c2c20796f52161558b";
+const NON_ALLOWLIST_FINGERPRINT = "dac47181e4642f3f9b83ed141bae39f79ab1ff13a9f53aae3c82ce48081acec7";
 
 type MessageTree = Record<string, unknown>;
 
