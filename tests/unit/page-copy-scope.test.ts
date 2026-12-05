@@ -187,7 +187,10 @@ describe("page copy scope", () => {
       // sentences with {agency}/{count}/{programme} placeholders -- so staff
       // can reword them. The facts they frame come from content/programs/*.ts
       // and lib/home/programme-summaries.ts, which /admin/page-copy cannot reach.
-      programs: 43,
+      // winnersOffSiteArchived added one programs.record leaf (42 + 1 = 43).
+      // The CPAI claim correction removed cpai.audience, record.credentialIssuer
+      // and record.credentialCoursePartner. 43 - 3 = 40.
+      programs: 40,
       // WP-4 Task 9 rewrote /membership to the donor's plan-grid/dimensions grammar, adding 50
       // editable fields: actions.discuss (1), the sme.* pathway card (4: label/title/copy/
       // action), pricing.* readiness note (4: ready/fallback label+copy), 12 membership
@@ -248,7 +251,8 @@ describe("page copy scope", () => {
     // Larry's profile link adds two Committees leaves. 670 + 2 = 672.
     // winnersOffSiteArchived added one programs.record leaf. 672 + 1 = 673.
     // QC 2026-12-05: emptyBiography removed (no visible placeholder), Partners.unavailable (2) added. 673 - 1 + 2 = 674.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(674);
+    // The CPAI claim correction removed three programmes leaves. 674 - 3 = 671.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(671);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

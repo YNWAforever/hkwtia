@@ -17,9 +17,10 @@ import zh from "@/messages/zh-HK.json";
  * It also moved when Navigation.links.media was added in both bundles,
  * MarketingExtras.footerTagline in zh-HK became「科技 + 智慧。香港 + 世界。」,
  * programs.record.winnersOffSiteArchived was added in both bundles, and the
- * English tagline joins Hong and Kong with a non-breaking space.
- * t578s2629 added the verified core-answer keys and scoped the 2026–27 fees.
- * Re-locked after merging main (2026-12-05): the merged bundles hash to this branch's value.
+ * English tagline joins Hong and Kong with a non-breaking space. It moved
+ * again for the CPAI correction (removed programmes audience, issuer, and
+ * course-partner labels; replaced the automatic certificate line), and was
+ * re-locked after merging main (#235, then #236) into that branch.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -182,7 +183,7 @@ const TIER_BENEFITS = {
 // AiTransparency.sections[0] (no WhatsApp promise while no number is configured),
 // the Larry Lam LinkedIn url (tracking
 // query dropped), Committees.emptyBiography (removed) and Partners.unavailable (added).
-const NON_ALLOWLIST_FINGERPRINT = "f7cae3838bc334faae859bf0aa3a5e4587efe26497a1b3418132238486783476";
+const NON_ALLOWLIST_FINGERPRINT = "b6f0655747dbdaedb098c1ccca8b5ce868fc8ce32220080099a079e972952a03";
 
 type MessageTree = Record<string, unknown>;
 
