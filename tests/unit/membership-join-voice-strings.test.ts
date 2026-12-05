@@ -19,6 +19,7 @@ import zh from "@/messages/zh-HK.json";
  * programs.record.winnersOffSiteArchived was added in both bundles, and the
  * English tagline joins Hong and Kong with a non-breaking space.
  * t578s2629 added the verified core-answer keys and scoped the 2026–27 fees.
+ * Re-locked after merging main (2026-12-05): the merged bundles hash to this branch's value.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
