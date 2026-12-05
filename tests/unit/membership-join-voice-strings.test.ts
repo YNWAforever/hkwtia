@@ -20,7 +20,7 @@ import zh from "@/messages/zh-HK.json";
  * English tagline joins Hong and Kong with a non-breaking space. It moved
  * again for the CPAI correction (removed programmes audience, issuer, and
  * course-partner labels; replaced the automatic certificate line), and was
- * re-locked after merging main into that branch.
+ * re-locked after merging main (#235, then #236) into that branch.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -177,7 +177,7 @@ const TIER_BENEFITS = {
   },
 } as const;
 
-const NON_ALLOWLIST_FINGERPRINT = "dac47181e4642f3f9b83ed141bae39f79ab1ff13a9f53aae3c82ce48081acec7";
+const NON_ALLOWLIST_FINGERPRINT = "cae604a336c79e2933cfc2c716f4f438670ab46dcf80af8244380abc80b033e0";
 
 type MessageTree = Record<string, unknown>;
 

@@ -46,7 +46,7 @@ export default async function CpaiPage({params}: Props) {
   return (
     <>
       <PageHero
-        className="rich-page-hero"
+        className="rich-page-hero official-title"
         title={t('title')}
         lead={t('description')}
         breadcrumb={{homeHref: '/', homeLabel: common('breadcrumbHome'), current: t('title')}}
