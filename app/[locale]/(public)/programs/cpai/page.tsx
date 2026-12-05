@@ -4,6 +4,7 @@ import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {ProgramCredential} from '@/components/marketing/program-credential';
 import {localiseImages} from '@/components/marketing/program-editions';
 import {StorySection} from '@/components/marketing/story-section';
+import {CoreAnswer} from '@/components/seo/core-answer';
 import {StructuredData} from '@/components/seo/structured-data';
 import {PageHero} from '@/components/wt/page-hero';
 import {RichCompass} from '@/components/wt/rich-compass';
@@ -47,16 +48,16 @@ export default async function CpaiPage({params}: Props) {
     <>
       <PageHero
         className="rich-page-hero official-title"
-        eyebrow={facts.typeLabel}
         title={t('title')}
         lead={t('description')}
         breadcrumb={{homeHref: '/', homeLabel: common('breadcrumbHome'), current: t('title')}}
         breadcrumbLabel={common('breadcrumbLabel')}
       />
+      {/* Two cells, not a blank third column where the unverified audience sat. */}
       <RichCompass
+        className="cpai-compass"
         items={[
           {label: tr('compassFactLabel'), value: facts.fact},
-          {label: tr('compassAudienceLabel'), value: t('audience')},
           {label: tr('compassActionLabel'), value: tr('askProgrammeTeam'), href: mailto}
         ]}
       />
@@ -64,19 +65,14 @@ export default async function CpaiPage({params}: Props) {
         <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">{t('status')}</p>
       </StorySection>
       <ProgramCredential
+        completionHeading={tr('credentialPartnerCertificate')}
+        completionTerms={zh ? cpai.partnerCertificateZh : cpai.partnerCertificateEn}
         courseName={zh ? cpai.courseNameZh : cpai.courseNameEn}
-        coursePartner={zh ? cpai.coursePartnerZh : cpai.coursePartnerEn}
-        coursePartnerHeading={tr('credentialCoursePartner')}
         images={localiseImages(cpai.images, zh)}
-        issuer={zh ? cpai.issuerZh : cpai.issuerEn}
-        issuerHeading={tr('credentialIssuer')}
-        // 「一個課程，兩張認證」: WTIA issues CPAI, CUSCS separately issues its own completion
-        // certificate. Naming only the first two states half of it.
-        partnerCertificate={zh ? cpai.partnerCertificateZh : cpai.partnerCertificateEn}
-        partnerCertificateHeading={tr('credentialPartnerCertificate')}
         syllabus={cpai.syllabus.map((module) => (zh ? module.titleZh : module.titleEn))}
         syllabusHeading={tr('credentialSyllabus')}
       />
+      <CoreAnswer id="cpai-topics" question={t('listedTopicsQuestion')} answer={t('listedTopics')} />
       <StructuredData data={buildEventSeriesData({key: 'cpai', name: t('title'), description: t('description')}, locale as AppLocale)} />
       <StructuredData data={buildBreadcrumbData(routeBreadcrumbItems(locale as AppLocale, '/programs/cpai', tRoot))} />
     </>

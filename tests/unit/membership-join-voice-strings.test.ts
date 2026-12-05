@@ -17,11 +17,10 @@ import zh from "@/messages/zh-HK.json";
  * It also moved when Navigation.links.media was added in both bundles,
  * MarketingExtras.footerTagline in zh-HK became「科技 + 智慧。香港 + 世界。」,
  * programs.record.winnersOffSiteArchived was added in both bundles, and the
- * English tagline joins Hong and Kong with a non-breaking space.
- * t484s2232 (sections 1.1–1.4 only) moved the public programme names, Programmes
- * meta/hero/catalogue/open/history titles, the Members and Showcase holding
- * lines, History.intro, the startup and showcase CTAs, and the CPAI flagship
- * blurb. Fees, tier benefits, and the voice-pass allowlist did not move.
+ * English tagline joins Hong and Kong with a non-breaking space. It moved
+ * again for the CPAI correction (removed programmes audience, issuer, and
+ * course-partner labels; replaced the automatic certificate line), and was
+ * re-locked after merging main (#235, then #236) into that branch.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -51,18 +50,18 @@ const PROPOSED = {
   en: {
     "Membership.title": "Pick your WTIA membership",
     "Membership.summary": "Three paid tiers with clear annual fees. Compare plans below, then join online.",
-    "Membership.tiersIntro": "Annual fees: Individual HK$500, Corporate HK$1,800, Platinum HK$4,800.",
+    "Membership.tiersIntro": "The 2026–27 annual fees are HK$500 for Individual membership, HK$1,800 for Corporate membership and HK$4,800 for Platinum membership.",
     "Membership.closing.eyebrow": "Next step",
     "Membership.closing.title": "Join online, or email us first.",
     "Membership.closing.copy": "Community is free. Individual, Corporate and Platinum pay online each year.",
     "Membership.closing.join": "Join WTIA",
     "Membership.closing.contact": "Email WTIA",
     "Membership.faq.0.answer": "Community is free for one person. Individual is HK$500 a year. Corporate (HK$1,800) and Platinum (HK$4,800) are for organisations and pay online.",
-    "Membership.faq.1.question": "Where are the fees?",
-    "Membership.faq.1.answer": "Fees are on the plan cards above: Individual HK$500, Corporate HK$1,800, Platinum HK$4,800 a year. Confirm the amount at payment.",
+    "Membership.faq.1.question": "What are the annual membership fees for 2026–27?",
+    "Membership.faq.1.answer": "The 2026–27 annual fees are HK$500 for Individual membership, HK$1,800 for Corporate membership and HK$4,800 for Platinum membership.",
     "Membership.metaDescription": "WTIA membership: Individual HK$500, Corporate HK$1,800, Platinum HK$4,800 a year. Join online.",
     "Join.choosePlanTitle": "Choose a plan",
-    "Join.choosePlanDescription": "Community is free. Paid tiers: Individual HK$500, Corporate HK$1,800, Platinum HK$4,800 a year.",
+    "Join.choosePlanDescription": "Community is free. The 2026–27 annual fees are HK$500 for Individual membership, HK$1,800 for Corporate membership and HK$4,800 for Platinum membership.",
     "Join.choosePlanCompare": "Compare fees",
     "Join.choosePlanContact": "Email WTIA",
     "Join.choosePlan.individual": "HK$500 a year. Pay online.",
@@ -74,18 +73,18 @@ const PROPOSED = {
   "zh-HK": {
     "Membership.title": "選擇你的 WTIA 會籍",
     "Membership.summary": "三個收費級別，年費清楚列明。先比較計劃，再於網上加入。",
-    "Membership.tiersIntro": "年費：個人 HK$500、企業 HK$1,800、白金 HK$4,800。",
+    "Membership.tiersIntro": "2026–27年度年費為：個人會籍HK$500、企業會籍HK$1,800、白金會籍HK$4,800。",
     "Membership.closing.eyebrow": "下一步",
     "Membership.closing.title": "先網上加入，或先電郵查詢。",
     "Membership.closing.copy": "社群會籍免費。個人、企業及白金會籍每年於網上付款。",
     "Membership.closing.join": "加入 WTIA",
     "Membership.closing.contact": "電郵 WTIA",
     "Membership.faq.0.answer": "社群會籍免費，適合一人。個人會籍每年 HK$500。企業（HK$1,800）及白金（HK$4,800）適合機構，並於網上付款。",
-    "Membership.faq.1.question": "會費在哪裡？",
-    "Membership.faq.1.answer": "會費見上方計劃卡：個人每年 HK$500、企業 HK$1,800、白金 HK$4,800。付款前以付款頁顯示金額為準。",
+    "Membership.faq.1.question": "2026–27年度會籍年費是多少？",
+    "Membership.faq.1.answer": "2026–27年度年費為：個人會籍HK$500、企業會籍HK$1,800、白金會籍HK$4,800。",
     "Membership.metaDescription": "會費：個人 HK$500、企業 HK$1,800、白金 HK$4,800。歡迎加入。",
     "Join.choosePlanTitle": "選擇計劃",
-    "Join.choosePlanDescription": "社群免費。年費：個人 HK$500、企業 HK$1,800、白金 HK$4,800。",
+    "Join.choosePlanDescription": "社群免費。2026–27年度年費為：個人會籍HK$500、企業會籍HK$1,800、白金會籍HK$4,800。",
     "Join.choosePlanCompare": "比較會費",
     "Join.choosePlanContact": "電郵 WTIA",
     "Join.choosePlan.individual": "每年 HK$500。網上付款。",
@@ -179,7 +178,7 @@ const TIER_BENEFITS = {
 } as const;
 
 // Re-locked after merging main (2f70215c) into the portal checkout and usability branch.
-const NON_ALLOWLIST_FINGERPRINT = "a990abc169249b5afc5718f2609e59872d77420dc0e188a8a7d05c200ef4a99d";
+const NON_ALLOWLIST_FINGERPRINT = "fd17df4a6c427c22075b1fad05fd48b25f9c825b81d8efa3391014a9392fe5a6";
 
 type MessageTree = Record<string, unknown>;
 
