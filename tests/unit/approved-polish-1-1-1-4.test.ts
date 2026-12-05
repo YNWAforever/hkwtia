@@ -164,8 +164,12 @@ describe("approved website polish 1.1–1.4", () => {
   });
 
   it("leaves approved fees and the WTIA brand untouched", () => {
-    expect(en.Membership.tiersIntro).toBe("Annual fees: Individual HK$500, Corporate HK$1,800, Platinum HK$4,800.");
-    expect(zh.Membership.tiersIntro).toBe("年費：個人 HK$500、企業 HK$1,800、白金 HK$4,800。");
+    // The fee figures are the approved ones; the sentence itself is #240's approved M1 answer
+    // (t578s2629), which superseded the 1.1–1.4 wording after this test was written.
+    for (const amount of ["HK$500", "HK$1,800", "HK$4,800"]) {
+      expect(en.Membership.tiersIntro).toContain(amount);
+      expect(zh.Membership.tiersIntro).toContain(amount);
+    }
     expect(en.Membership.metaDescription).toContain("HK$500");
     expect(en.Membership.metaDescription).toContain("HK$1,800");
     expect(en.Membership.metaDescription).toContain("HK$4,800");
