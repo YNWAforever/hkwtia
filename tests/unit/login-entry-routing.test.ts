@@ -50,7 +50,7 @@ describe("anonymousPortalLoginRedirect", () => {
     expect(target.searchParams.get("next")).toBe("/portal/billing");
   });
 
-  it.each(["/portal/tools/content-calendar", "/portal/directory?q=robotics&cursor=abc", "/portal/company/listing?companyId=123e4567-e89b-42d3-a456-426614174000"])("preserves %s across member sign-in", async path => {
+  it.each(["/portal/events/123e4567-e89b-42d3-a456-426614174000", "/portal/directory?q=robotics&cursor=abc", "/portal/company/listing?companyId=123e4567-e89b-42d3-a456-426614174000"])("preserves %s across member sign-in", async path => {
     const response = anonymousPortalLoginRedirect(new NextRequest(`https://hkwtia.example/zh${path}`));
     expect(response?.status).toBe(307);
     const next = new URL(response!.headers.get("location")!).searchParams.get("next");

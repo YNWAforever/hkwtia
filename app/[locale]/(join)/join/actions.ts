@@ -18,9 +18,13 @@ import {companiesRepository} from "@/lib/db/repos/companies";
 import {contactWriterActor, contactsRepository} from "@/lib/db/repos/contacts";
 import {profilesRepository} from "@/lib/db/repos/profiles";
 import {buildJoinCallback, destinationForJoin, parseJoinContinuation, type JoinContinuation} from "@/lib/membership/join-navigation";
+import {applicationOutcome, planCollectsCompany} from "@/config/membership-journey";
 import {companySchema, profileSchema} from "@/lib/membership/join-schema";
 import {whatsappConsentFields} from "@/lib/whatsapp/consent";
 import {completeApplication, startJoin} from "@/lib/membership/join-service";
+import {attributeJoinInvite} from "@/lib/membership/join-invite-attribution";
+import {cleanHeardAbout, heardAboutTooLong} from "@/lib/membership/attribution";
+import {persistSignupAttribution} from "@/lib/membership/signup-attribution";
 import type {JoinStep} from "@/lib/membership/onboarding";
 import {getPlan, type PlanCode} from "@/lib/membership/plans";
 import {createCheckoutSession} from "@/lib/billing/checkout-service";
@@ -28,10 +32,19 @@ import {policyAcceptanceEnabled,requireCurrentMembershipPolicy} from "@/lib/memb
 import {requirePolicyAcceptanceForApplication} from "@/lib/membership/policy-acceptance";
 import {recordPolicyAcceptance} from "@/lib/db/repos/membership-policy-acceptances";
 import {loadPendingJoinBillingState} from "@/lib/membership/join-billing-state";
-import {type BillingInterval} from "@/lib/membership/catalog";
+import {configuredCheckoutPriceId, type BillingInterval} from "@/lib/membership/catalog";
 import {localizedPath} from "@/lib/urls";
 
 const emailSchema = z.string().trim().email();
+
+/**
+ * Individual and Platinum stay on the pay path. Their price ids are optional, so an
+ * empty value is a contact message rather than a Stripe call or a generic save error.
+ * Corporate and the legacy startup code keep the existing billing-env contract.
+ */
+function optionalCheckoutPriceMissing(plan: PlanCode): boolean {
+  return (plan === "individual" || plan === "platinum") && configuredCheckoutPriceId(plan) === "";
+}
 
 function nextUrl(locale: AppLocale, pathname: string, values: Record<string, string | null | undefined>) {
   const search = new URLSearchParams();
@@ -46,7 +59,7 @@ async function formError(locale: AppLocale, field: string, key = "errors.require
 }
 
 function defaultBillingInterval(plan: PlanCode): BillingInterval {
-  return getPlan(plan).billingBehavior === "checkout" ? "annual" : "none";
+  return applicationOutcome(plan).billingInterval;
 }
 
 // completeApplication() already knows exactly where the applicant belongs next --
@@ -90,6 +103,7 @@ export async function resumeJoinAction(formData: FormData): Promise<void> {
     companyId: typeof companyId === "string" && companyId ? companyId : null,
     newApplication: formData.get("intent") === "new",
   });
+  await persistSignupAttribution(actor, result.applicationId, null);
   const destination = destinationForJoin(locale, plan, result.applicationId, result.next);
   if (destination.kind === "page") redirect(destination.href!);
   const membership = await membershipsRepository.getByApplicationId(actor, result.applicationId);
@@ -147,6 +161,10 @@ export async function saveProfile(locale: AppLocale, plan: PlanCode, application
   try {
     const actor = await requireActor();
     if (actor.kind !== "member") return {message: t("errors.auth")};
+    if (heardAboutTooLong(formData.get("heardAbout"))) return formError(locale, "heardAbout", "errors.heardAbout");
+    const heardAbout = cleanHeardAbout(formData.get("heardAbout"));
+    // Validate a resumed draft before profile/consent writes or contact linking.
+    const resumed = applicationId ? await startJoin(actor, {plan, applicationId}) : null;
     if(policyAcceptanceEnabled()){
       const policy=requireCurrentMembershipPolicy();
       if(formData.get("policyAccepted")!=="on"){
@@ -154,12 +172,12 @@ export async function saveProfile(locale: AppLocale, plan: PlanCode, application
         await requirePolicyAcceptanceForApplication(actor,applicationId);
       }else if(formData.get("policyVersion")!==policy.version)return {message:t("policy.stale")};
     }
-    const resumed = applicationId ? await startJoin(actor, {plan, applicationId}) : null;
     const existing = await profilesRepository.getById(actor, actor.profileId);
     // Programme D-7: the join step is the consent source; provenance is stamped
     // here, and completeApplication() only forwards name/locale afterwards.
     const consent = whatsappConsentFields({optIn: parsed.data.whatsappOptIn, source: "join"});
-    const profileWrite = {...parsed.data, ...consent, onboardingState: "profile" as const};
+    // This marker tracks the validated profile step; membership/payment gates remain separate.
+    const profileWrite = {...parsed.data, ...consent, onboardingState: "complete" as const};
     const saved = existing
       ? await profilesRepository.update(actor, actor.profileId, profileWrite)
       : await profilesRepository.ensure(actor, {id: actor.profileId, ...profileWrite});
@@ -173,15 +191,23 @@ export async function saveProfile(locale: AppLocale, plan: PlanCode, application
     // number comes from the parsed form because `profileSchema` has already
     // normalised it; the address from the saved row, since the join form never
     // asks for one.
+    const application = resumed ?? await startJoin(actor, {plan, applicationId});
+    const id = application.applicationId;
+    const stored = await persistSignupAttribution(actor, id, heardAbout);
+    // Contact linking stays off the critical path: a merge failure must not
+    // turn a saved profile into errors.save. Attribution is copied onto the
+    // linked contact only when join found one; join does not create contacts.
     void contactsRepository.linkProfile(contactWriterActor("import"), {
       profileId: actor.profileId,
       email: saved?.email ?? existing?.email ?? null,
       phoneE164: parsed.data.whatsappNumber,
+    }).then(async (link) => {
+      if (link.linked && stored) {
+        await persistSignupAttribution(actor, id, heardAbout, {contactId: link.linked, profileId: actor.profileId});
+      }
     }).catch(() => undefined);
-    const application = resumed ?? await startJoin(actor, {plan, applicationId});
-    const id = application.applicationId;
     if(policyAcceptanceEnabled()&&formData.get("policyAccepted")==="on")await recordPolicyAcceptance(actor,{applicationId:id,policyVersion:String(formData.get("policyVersion"))});
-    const companyPlan = ["startup", "corporate"].includes(plan);
+    const companyPlan = planCollectsCompany(plan);
     if (companyPlan) {
       await applicationsRepository.update(actor, id, {currentStep: "company"});
       const destination = destinationForJoin(locale, plan, id, "company");
@@ -192,20 +218,28 @@ export async function saveProfile(locale: AppLocale, plan: PlanCode, application
     // completeApplication() used to make internally, now explicit at the caller since
     // billingInterval is a real, validated input rather than something the server derives alone.
     const billingInterval = defaultBillingInterval(plan);
+    if (optionalCheckoutPriceMissing(plan)) return {message: t("errors.priceUnavailable")};
     const result = await completeApplication(actor, {plan, applicationId: id, billingInterval, profile: parsed.data, company: null});
+    // After the application is saved and before the redirect throws; never throws itself.
+    await attributeJoinInvite(actor, result.applicationId);
     redirectToOutcome(locale, plan, result);
   } catch (error) {
     if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
     if(error instanceof Error&&error.message.startsWith("MEMBERSHIP_POLICY_"))return {message:t(error.message==="MEMBERSHIP_POLICY_VERSION_STALE"?"policy.stale":"policy.required")};
+    if (error instanceof Error && error.message === "UNSUPPORTED_BILLING_INTERVAL" && optionalCheckoutPriceMissing(plan)) {
+      return {message: t("errors.priceUnavailable")};
+    }
     return {message: t("errors.save")};
   }
 }
 
 export async function saveCompany(locale: AppLocale, plan: PlanCode, applicationId: string, _state: JoinFormState, formData: FormData): Promise<JoinFormState> {
-  if (!["startup", "corporate"].includes(plan)) return formError(locale, "legalName", "errors.companyNotAllowed");
+  if (!planCollectsCompany(plan)) return formError(locale, "legalName", "errors.companyNotAllowed");
+  const displayName = formData.get("companyDisplayName");
   const parsed = companySchema.safeParse({
     legalName: formData.get("legalName"),
-    displayName: formData.get("companyDisplayName"),
+    displayName: displayName === null || (typeof displayName === "string" && !displayName.trim())
+      ? formData.get("legalName") : displayName,
     website: formData.get("website") || null,
     industry: formData.get("industry") || null,
     sizeBand: formData.get("sizeBand") || null,
@@ -234,16 +268,22 @@ export async function saveCompany(locale: AppLocale, plan: PlanCode, application
     const profile = await profilesRepository.getById(actor, actor.profileId);
     if (!profile) return {message: t("errors.profile")};
     const billingInterval = defaultBillingInterval(plan);
+    if (optionalCheckoutPriceMissing(plan)) return {message: t("errors.priceUnavailable")};
     const result = await completeApplication(actor, {plan, applicationId, billingInterval, profile: {
       displayName: profile.displayName,
       phone: profile.phone,
       jobTitle: profile.jobTitle,
       locale: profile.locale,
     }, company: {...parsed.data, id: company.id}});
+    await persistSignupAttribution(actor, result.applicationId, null);
+    await attributeJoinInvite(actor, result.applicationId);
     redirectToOutcome(locale, plan, result);
   } catch (error) {
     if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
     if(error instanceof Error&&error.message.startsWith("MEMBERSHIP_POLICY_"))return {message:t(error.message==="MEMBERSHIP_POLICY_VERSION_STALE"?"policy.stale":"policy.required")};
+    if (error instanceof Error && error.message === "UNSUPPORTED_BILLING_INTERVAL" && optionalCheckoutPriceMissing(plan)) {
+      return {message: t("errors.priceUnavailable")};
+    }
     return {message: t("errors.save")};
   }
 }
@@ -262,6 +302,9 @@ export async function beginMembershipCheckoutAction(formData: FormData): Promise
     session=await createCheckoutSession(state.actor,state.membership.id,locale.data);
   }catch(error){
     if(error instanceof Error&&error.message.startsWith("MEMBERSHIP_POLICY_"))redirect(localizedPath(locale.data,"/join/checkout")+"?"+new URLSearchParams({membership_id:state.membership.id,policyError:error.message==="MEMBERSHIP_POLICY_VERSION_STALE"?"stale":"required"}));
+    if (error instanceof Error && error.message === "STRIPE_PRICE_NOT_CONFIGURED") {
+      redirect(localizedPath(locale.data, "/join/checkout") + "?" + new URLSearchParams({membership_id: state.membership.id, price: "unavailable"}));
+    }
     throw error;
   }
   redirect(session.url);

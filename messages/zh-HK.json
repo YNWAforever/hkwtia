@@ -18,13 +18,13 @@
     "closeMenu": "關閉選單"
   },
   "Metadata": {
-    "title": "WiseTech Hong Kong",
-    "description": "連繫香港及大灣區創新力量，接通全球市場。"
+    "title": "主頁｜香港無線科技商會 WTIA",
+    "description": "香港無線科技商會（WTIA）連繫會員、活動、計劃及大灣區創科機遇。"
   },
   "Navigation": {
     "brand": {
-      "publicName": "WiseTech Hong Kong",
-      "descriptor": "Hong Kong Wireless Technology Industry Association 持續發展中的 AI+ 產業平台 · 中文法定名稱待正式批准"
+      "publicName": "WTIA",
+      "descriptor": "香港無線科技商會"
     },
     "groups": {
       "eventsProgrammes": {
@@ -49,9 +49,9 @@
       },
       "membershipEcosystem": {
         "label": "會員平台",
-        "title": "把真實業務需要帶進網絡。",
-        "copy": "在不公開機密資料或暗示保證配對下準備買家簡報。",
-        "cta": "提交挑戰"
+        "title": "聯絡 WTIA。",
+        "copy": "查詢請電郵 contact@hkwtia.org。",
+        "cta": "電郵查詢"
       },
       "impactInsights": {
         "label": "科技 + 智慧",
@@ -76,7 +76,6 @@
     },
     "links": {
       "events": "活動",
-      "launchpad": "創科起動",
       "programmes": "計劃總覽",
       "hkict": "香港資訊及通訊科技獎",
       "asa": "亞洲智能應用程式大獎",
@@ -84,8 +83,9 @@
       "cpai": "CPAI",
       "membership": "會員計劃",
       "members": "會員名錄",
-      "showcase": "會員與方案展示",
+      "showcase": "會員展示",
       "news": "最新消息",
+      "media": "傳媒報道",
       "aiOps": "人工智能營運",
       "aiTransparency": "人工智能透明度",
       "about": "關於 WTIA",
@@ -97,7 +97,7 @@
     },
     "actions": {
       "findEvent": "尋找活動",
-      "join": "加入 WiseTech",
+      "join": "加入 WTIA",
       "memberSignIn": "會員登入"
     },
     "mobile": {
@@ -111,13 +111,13 @@
     "openMenu": "開啟導覽選單",
     "closeMenu": "關閉導覽選單",
     "menuTitle": "網站導覽",
-    "menuDescription": "瀏覽 WiseTech Hong Kong 服務及切換語言。",
+    "menuDescription": "瀏覽 WTIA 服務及切換語言。",
     "english": "EN",
     "chinese": "中文",
     "switchToEnglish": "Switch to English",
     "switchToChinese": "切換至中文",
-    "homeLabel": "WiseTech Hong Kong 首頁",
-    "logoAlt": "WTIA",
+    "homeLabel": "WTIA 首頁",
+    "logoAlt": "WTIA 香港無線科技商會",
     "primaryLabel": "主要導覽"
   },
   "Announcement": {
@@ -127,12 +127,12 @@
   "Footer": {
     "staffSignIn": "職員登入",
     "brand": {
-      "publicName": "WiseTech Hong Kong",
-      "descriptor": "Hong Kong Wireless Technology Industry Association 持續發展中的 AI+ 產業平台",
-      "homeLabel": "WiseTech Hong Kong 首頁",
-      "logoAlt": "WTIA"
+      "publicName": "WTIA",
+      "descriptor": "香港無線科技商會",
+      "homeLabel": "WTIA 首頁",
+      "logoAlt": "WTIA 香港無線科技商會"
     },
-    "legalLine": "WiseTech Hong Kong 為 Hong Kong Wireless Technology Industry Association 的品牌名稱，中文法定名稱待正式批准。",
+    "legalLine": "香港無線科技商會（WTIA）。",
     "columns": {
       "explore": "探索",
       "membership": "會員",
@@ -140,28 +140,24 @@
       "contact": "聯絡"
     },
     "newsletter": {
-      "eyebrow": "活動通知",
-      "title": "香港下一步應建設甚麼？",
-      "emailLabel": "工作電郵",
-      "placeholder": "工作電郵",
-      "submit": "準備活動通知電郵",
-      "success": "你的電郵程式應會開啟並備妥查詢；本頁不會自動建立訂閱。",
-      "error": "請輸入有效工作電郵。",
-      "mailSubject": "WiseTech 活動通知",
-      "mailBody": "請將 {email} 加入 WiseTech 活動通知名單。"
+      "title": "查詢：contact@hkwtia.org"
     },
-    "summary": "WiseTech Hong Kong 透過 WTIA 經核實的公開服務，連繫科技企業、專業人士及計劃。",
-    "addressLines": [
-      "香港觀塘鴻圖道 73-75 號",
-      "KOHO 4 樓"
-    ],
+    "summary": "WTIA 連繫香港無線科技社群的科技企業、專業人士及計劃。",
+    "addressLines": [],
+    "social": {
+      "label": "WTIA 社交媒體",
+      "facebook": "WTIA Facebook",
+      "linkedin": "WTIA LinkedIn",
+      "youtube": "WTIA YouTube",
+      "instagram": "WTIA Instagram"
+    },
     "privacy": "私隱聲明",
-    "copyright": "© {year} WiseTech Hong Kong。由 WTIA 營運。版權所有。"
+    "copyright": "© {year} WTIA。版權所有。"
   },
   "Email": {
     "brand": "WTIA",
     "footer": {
-      "address": "香港觀塘鴻圖道 73-75 號 KOHO 4 樓",
+      "address": "contact@hkwtia.org",
       "reason": "你收到這封推廣電郵，是因為你已選擇接收 WTIA 最新消息。",
       "unsubscribe": "取消訂閱推廣電郵"
     },
@@ -341,6 +337,27 @@
         "body": "活動目前額滿，你的名額尚未確認。如要取消候補，請使用此連結：{cancelUrl}",
         "cta": "查看活動"
       },
+      "event_member_confirmation": {
+        "subject": "已登記：{eventTitle}",
+        "preview": "你的 WTIA 活動報名已確認。",
+        "heading": "你已成功報名",
+        "body": "{recipientName}，你好。你在 {eventTitle} 的名額已確認。如未能出席，請在 WTIA 活動頁取消報名，以便釋出名額。",
+        "cta": "查看活動"
+      },
+      "event_member_waitlist": {
+        "subject": "候補中：{eventTitle}",
+        "preview": "你的名額尚未確認。",
+        "heading": "你已加入候補名單",
+        "body": "{recipientName}，你好。{eventTitle} 目前額滿，你的名額尚未確認。你可在 WTIA 活動頁取消候補。",
+        "cta": "查看活動"
+      },
+      "event_member_rsvp_withdrawn": {
+        "subject": "已取消報名：{eventTitle}",
+        "preview": "你的名額已釋出。",
+        "heading": "你的報名已取消",
+        "body": "{recipientName}，你好。你已取消 {eventTitle} 的報名，名額已釋出。這不會取消活動本身。",
+        "cta": "查看活動"
+      },
       "event_rsvp_cancelled": {
         "subject": "活動已取消：{eventTitle}",
         "preview": "你報名的 WTIA 活動已取消。",
@@ -382,6 +399,20 @@
         "body": "請於活動當日在入口出示此門票。活動：{eventTitle}，日期：{eventDate}，地點：{venue}。每張門票只限一人入場，請勿轉發。",
         "cta": "開啟門票"
       },
+      "lead_join_invite": {
+        "subject": "誠邀你加入 WTIA",
+        "preview": "專為你準備的連結，14 天內有效。",
+        "heading": "誠邀你加入 WTIA",
+        "body": "{message} 此連結為你專屬，在你提交申請前均可使用。連結會開啟簡短的申請表，部分資料或已預先填入。",
+        "cta": "開始申請"
+      },
+      "lead_digest": {
+        "subject": "潛在會員跟進：{overdueCount} 項已逾期，{dueTodayCount} 項今日到期",
+        "preview": "你今日需要跟進的 WTIA 潛在會員。",
+        "heading": "你的潛在會員跟進事項",
+        "body": "{recipientName}，你好。已逾期（{overdueCount}）：{overdue} 今日到期（{dueTodayCount}）：{dueToday} 邀請連結已開啟超過 3 日但未申請（{staleCount}）：{stale} 未指派的潛在會員（{unassignedCount}）：{unassigned}",
+        "cta": "開啟潛在會員看板"
+      },
       "batch_membership_renewal": {
         "subject": "查閱你的 WTIA 會籍續期",
         "preview": "登入查閱會籍及帳單選項。",
@@ -399,7 +430,7 @@
     }
   },
   "Unsubscribe": {
-    "metaTitle": "電郵偏好設定｜WiseTech Hong Kong",
+    "metaTitle": "電郵偏好設定｜香港無線科技商會 WTIA",
     "metaDescription": "更新你的 WTIA 推廣電郵偏好。",
     "eyebrow": "電郵偏好設定",
     "confirmTitle": "停止接收 WTIA 推廣電郵？",
@@ -419,21 +450,21 @@
     }
   },
   "Home": {
-    "metaTitle": "WiseTech Hong Kong",
-    "metaDescription": "WiseTech Hong Kong 連接可信 AI+ 應用、活動、會員、方案、計劃及大灣區市場機遇。",
+    "metaTitle": "主頁｜香港無線科技商會 WTIA",
+    "metaDescription": "香港無線科技商會（WTIA）連繫會員、活動、計劃及大灣區創科機遇。",
     "hero": {
-      "eyebrow": "WiseTech Hong Kong",
+      "eyebrow": "香港無線科技",
       "title": "香港如何引領 AI+ 時代？",
-      "lead": "WiseTech Hong Kong 是 Hong Kong Wireless Technology Industry Association 持續發展中的 AI+ 產業平台，連結企業、中小企、初創、專業人士、學界、投資者、公共機構、大灣區夥伴及國際市場。",
+      "lead": "WTIA 連結香港的無線科技社群，包括企業、中小企、初創、專業人士、學界、投資者、公共機構、大灣區夥伴及國際市場，推動可信的 AI+ 應用。",
       "imageAlt": "WTIA Tech Connect 全民 AI 香港活動的講者及主辦團隊",
       "actions": {
         "findRoute": "找出你的路徑",
         "findEvent": "瀏覽活動",
-        "join": "加入 WiseTech",
+        "join": "加入 WTIA",
         "members": "探索會員及方案"
       },
-      "note": "WiseTech Hong Kong · AI+ 產業平台",
-      "discover": "探索 WiseTech"
+      "note": "WTIA · 香港無線科技商會",
+      "discover": "探索 WTIA"
     },
     "openNow": {
       "loading": "正在載入社群活動…",
@@ -447,10 +478,10 @@
       },
       "empty": {
         "title": "目前未有活動開放報名。",
-        "copy": "登記接收活動通知，或向團隊提出明確業務挑戰，協助策劃實用的未來活動。"
+        "copy": "最新活動查詢請電郵 contact@hkwtia.org。"
       },
-      "updatesAction": "接收活動通知",
-      "challengeAction": "提交挑戰",
+      "updatesAction": "電郵查詢最新活動",
+      "challengeAction": "電郵查詢最新活動",
       "recordLabel": "最近一次活動紀錄"
     },
     "pathways": {
@@ -461,32 +492,32 @@
         "corporates": {
           "title": "企業",
           "copy": "尋找技術方案、人才及創新夥伴。",
-          "benefits": "企業挑戰 · 高層簡報 · 產業委員會",
+          "benefits": "獎項、業界活動、會員網絡",
           "cta": "探索會員"
         },
         "smes": {
           "title": "中小企",
           "copy": "把 AI 機遇轉化為實際業務改善。",
-          "benefits": "準備度評估 · 實務諮詢 · 可信供應商",
+          "benefits": "香港資訊及通訊科技獎・Tech to Connect・CPAI",
           "cta": "尋找活動"
         },
         "startups": {
           "title": "初創企業",
-          "copy": "連繫買家、投資者及區域夥伴。",
-          "benefits": "結構化曝光 · 展示日 · 市場進入",
-          "cta": "探索方案展示"
+          "copy": "為香港科技初創而設的計劃及活動。",
+          "benefits": "香港資訊及通訊科技獎：ICT 初創獎・Tech to Connect",
+          "cta": "瀏覽會員展示"
         },
         "professionals": {
           "title": "專業人士",
           "copy": "增進技能、參與產業發展並拓展網絡。",
-          "benefits": "委員會 · 專業認證 · 導師計劃",
+          "benefits": "CPAI 課程・活動・委員會",
           "cta": "探索會員"
         },
         "gba": {
           "title": "大灣區及國際夥伴",
-          "copy": "連接香港科技力量與市場機遇。",
-          "benefits": "落地支援 · 考察團 · 買家配對",
-          "cta": "探索創科起動"
+          "copy": "透過活動及考察團，連繫大灣區及海外夥伴。",
+          "benefits": "活動及考察團",
+          "cta": "尋找活動"
         }
       },
       "legend": "選擇你的身份",
@@ -496,19 +527,15 @@
       "destinations": {
         "membership": {
           "label": "會籍",
-          "copy": "比較各級會籍及年費，由免費社群會籍至企業會籍。"
+          "copy": "比較免費社群會籍，以及個人、企業及白金會籍。"
         },
         "showcase": {
-          "label": "會員及方案展示",
+          "label": "會員展示",
           "copy": "按應用場景及部署方式，瀏覽已審核的會員方案。"
         },
         "events": {
           "label": "活動",
           "copy": "即將舉行的活動，以及已舉辦活動的紀錄。"
-        },
-        "launchpad": {
-          "label": "創科起動",
-          "copy": "全球市場小組計劃、落地夥伴及資助計劃配對工具。"
         },
         "partners": {
           "label": "夥伴網絡",
@@ -516,11 +543,11 @@
         },
         "programmes": {
           "label": "計劃及獎項",
-          "copy": "Tech to Connect、亞洲智能應用程式大獎、香港資訊及通訊科技獎與 CPAI 的歷屆紀錄。"
+          "copy": "香港資訊及通訊科技獎、Tech to Connect 及 CPAI。"
         },
         "cpai": {
           "label": "CPAI",
-          "copy": "由 WTIA 直接頒發、支援應用創新的專題計劃。"
+          "copy": "證書安排以課程條款為準。"
         },
         "committees": {
           "label": "委員會",
@@ -535,7 +562,7 @@
       "stages": {
         "before": {
           "title": "活動前",
-          "copy": "推薦、票價、名額及配對。"
+          "copy": "報名前清楚列明活動詳情、費用及名額。"
         },
         "during": {
           "title": "活動中",
@@ -562,11 +589,11 @@
         "action": "探索會員"
       },
       "marketplace": {
-        "label": "AI 解決方案市場",
-        "title": "尋找可在真實環境落地的 AI。",
-        "copyEmpty": "按用途及部署方式瀏覽方案展示，查看已獲批准公開的方案。",
-        "copyUnavailable": "方案展示暫時無法顯示。",
-        "copyAvailable": "已發布方案現已上線，可按用途、部署方式及已審閱證據比較。",
+        "label": "會員展示",
+        "title": "會員展示",
+        "copyEmpty": "會員展示 — 經會員同意後刊登的方案。",
+        "copyUnavailable": "會員展示 — 經會員同意後刊登的方案。",
+        "copyAvailable": "會員展示 — 經會員同意後刊登的方案。",
         "action": "探索解決方案"
       }
     },
@@ -622,7 +649,7 @@
       "eventSeriesLabel": "活動系列",
       "credentialLabel": "專業資格",
       "editionsFact": "自 {year} 年起共 {count} 屆",
-      "credentialFact": "由 WTIA 直接頒發",
+      "credentialFact": "證書安排以課程條款為準。",
       "action": "查看計劃",
       "items": {
         "cpai": {
@@ -643,12 +670,44 @@
         }
       }
     },
+    "flagships": {
+      "eyebrow": "重點計劃",
+      "title": "計劃與平台",
+      "intro": "WTIA 的重點計劃與平台。",
+      "items": {
+        "cpai": {
+          "label": "CPAI",
+          "blurb": "了解 CPAI 計劃。",
+          "primaryLabel": "查看計劃"
+        },
+        "hkict": {
+          "label": "資訊科技初創企業獎",
+          "blurb": "香港資訊及通訊科技獎 — 資訊科技初創企業獎。",
+          "primaryLabel": "獎項網站",
+          "secondaryLabel": "本會專頁"
+        },
+        "tct": {
+          "label": "Tech to Connect",
+          "blurb": "WTIA 連結科技與實踐的業界系列。",
+          "primaryLabel": "系列網站",
+          "secondaryLabel": "本會專頁"
+        },
+        "asa": {
+          "label": "亞洲智能應用程式／智慧創新大獎",
+          "blurb": "WTIA 亞洲智能應用與創新大獎。",
+          "primaryLabel": "查看計劃"
+        },
+        "insidw": {
+          "label": "InsidW",
+          "blurb": "WTIA 社群雜誌與內容平台。",
+          "primaryLabel": "前往 InsidW"
+        }
+      }
+    },
     "gbaGateway": {
       "eyebrow": "大灣區通道",
       "title": "香港專長，大灣區機遇，全球視野。",
-      "copy": "提供市場進入、落地支援、考察團、買家配對及長期區域合作的實務路徑。",
-      "openCohortAction": "查看現正招募的小組",
-      "exploreAction": "探索創科起動"
+      "copy": "透過活動及考察團，連繫大灣區及海外夥伴。"
     },
     "impact": {
       "eyebrow": "已公布資料",
@@ -683,7 +742,7 @@
     "legacyNetwork": {
       "eyebrow": "承接真實合作網絡",
       "title": "有歷史根基，也有未來方向的網絡。",
-      "note": "此處展示的每間機構均為 WTIA 已發布的紀錄，並已確認合作關係及標誌使用權；完整紀錄請見合作夥伴頁面。",
+      "note": "已刊登的 WTIA 夥伴紀錄見夥伴頁。在取得書面同意前，不會展示標誌。",
       "viewAllAction": "查看所有夥伴",
       "previewNote": "顯示此分類 {total} 個紀錄中的 {shown} 個。",
       "tabs": {
@@ -716,12 +775,12 @@
     }
   },
   "About": {
-    "metaTitle": "關於我們｜WiseTech Hong Kong",
-    "metaDescription": "了解 WTIA 在香港無線科技社群的角色。",
+    "metaTitle": "關於我們｜香港無線科技商會 WTIA",
+    "metaDescription": "關於香港無線科技商會（WTIA／Wireless）：自2001年起服務香港無線及新興科技業界的非牟利商會。",
     "eyebrow": "關於 WTIA",
     "title": "凝聚無線科技業界的共同力量。",
-    "summary": "WTIA 匯聚會員、夥伴及公共持份者，推動香港創科生態發展。",
-    "imageAlt": "產業嘉賓及主辦團隊出席香港亞洲智慧創新大獎峰會 2025",
+    "summary": "香港無線科技商會（WTIA／Wireless）匯聚會員、夥伴及公共持份者，推動香港創科生態發展。",
+    "imageAlt": "產業嘉賓及主辦團隊在亞洲智慧創新大獎 2025 背景板前分兩排合照。",
     "historyTitle": "我們的角色",
     "historyIntro": "我們以實際機遇連接業界，促進創新、人才及區域發展。",
     "connect": {
@@ -737,27 +796,27 @@
       "description": "把業界經驗帶進具建設性的公共及產業對話。"
     },
     "foundedTitle": "成立於2001年",
-    "foundedBody": "香港無線科技商會（WTIA）成立於2001年，是一個非牟利貿易協會，服務香港無線、流動及新興科技社群。",
+    "foundedBody": "香港無線科技商會（WTIA／Wireless）成立於2001年，是一個非牟利商會，服務香港無線、流動及新興科技社群。",
     "missionTitle": "我們的使命",
     "missionBody": "推動無線、流動及新興科技發展，加速其實際應用，協助香港發展成為頂尖創科樞紐。",
     "historyLink": "閱讀我們的歷史"
   },
   "Chairman": {
-    "metaTitle": "主席的話｜WiseTech Hong Kong",
-    "metaDescription": "WTIA 主席的話。",
+    "metaTitle": "主席的話｜香港無線科技商會 WTIA",
+    "metaDescription": "香港無線科技商會（WTIA）主席賴志偉的話。",
     "eyebrow": "領導",
     "title": "主席的話",
     "summary": "攜手讓香港持續連接新興科技機遇。",
     "messageTitle": "共同承諾",
-    "message": "會員分享經驗、保持好奇並積極合作，是本會最重要的力量。WTIA 將繼續在創新與機遇之間建立實際橋樑。",
-    "signature": "WTIA 主席"
+    "message": "各位會員及友好：\n\n本人非常榮幸接任 WTIA 主席一職。感謝各位的信任與支持，亦感謝卸任領導層及委員會為協會打下穩固基礎。\n\n我的願景，是讓 WTIA 把先進科技與實際需要連結起來，為會員創造機遇，並助力香港發展成為國際創科中心。\n\n配合國家「十五五」規劃方向，我期望深化我們在人工智能、機器人、先進製造、微電子及下一代通訊等領域的參與。具身智能、6G 等新興範疇，亦值得業界共同探索。重點應是把技術進步轉化為可商業化的產品、更佳服務，以及跨行業的實質效益。\n\nWTIA 可以拉近企業、大學、研究機構與創業者的距離。透過結合香港的科研優勢與國際網絡，以及大灣區的產業能力，我們能協助有潛力的構思落地應用，並拓展更廣闊市場。\n\n讓創新更易觸及同樣重要。我希望協助中小企辨識合適技術、連結可靠伙伴，並培養提升生產力與競爭力所需的技能。負責任地採用科技、網絡安全與信任，必須與發展同步。\n\n社群是實現這願景的核心。歡迎不同界別的會員加入，並連結資深專業人士與新興人才，將帶來新視野與更緊密協作。\n\n歡迎各位提出意見並積極參與，共同開創 WTIA 的新一頁。期待與會員、委員會及伙伴攜手，把創新轉化為香港的長遠價值。\n\n賴志偉\n主席\n香港無線科技商會（WTIA）",
+    "signature": "WTIA 主席　賴志偉"
   },
   "Committees": {
-    "metaTitle": "委員會｜WiseTech Hong Kong",
-    "metaDescription": "了解 WTIA 委員會如何支援管治、計劃及會員。",
+    "metaTitle": "委員會｜香港無線科技商會 WTIA",
+    "metaDescription": "2026–2028 年度執行委員會成員。",
     "eyebrow": "管治",
-    "title": "把參與轉化為行動的委員會。",
-    "summary": "由會員帶領的委員會為 WTIA 重點工作提供監督及專業意見。",
+    "title": "委員會",
+    "summary": "2026–2028 年度執行委員會成員。",
     "structureTitle": "委員會架構",
     "executive": {
       "title": "執行委員會",
@@ -770,14 +829,91 @@
     "membership": {
       "title": "會員委員會",
       "description": "提升會員價值、參與及社群連繫。"
+    },
+    "emptyBiography": "Biography to follow",
+    "linkedInLabel": "LinkedIn",
+    "roster": {
+      "willy-lai": {
+        "name": "賴志偉（Willy Lai）",
+        "wtiaRole": "主席",
+        "title": "FIMMICK 聯合創辦人及行政總裁",
+        "bio": "賴志偉（Willy Lai）為 FIMMICK 聯合創辦人及行政總裁，並出任香港無線科技商會（WTIA）主席。他具備資訊科技及數碼市場推廣背景，工作聚焦於商業策略、數據與新興科技的交匯。\n\n在 FIMMICK，賴志偉領導公司在人工智能驅動的業務轉型方面的發展，協助機構把生成式人工智能、市場推廣科技及自動化應用於實際業務課題。其工作著重連結數據、人才與工作流程，以提升顧客參與、營運效率及業務增長，並特別關注中小企的需要。\n\n他亦活躍於香港的創新及創業社群。他於香港理工大學專業進修學院（PolyU SPEED）擔任創業課程客座講師超過十年。他又出任香港資訊及通訊科技獎「資訊科技初創企業獎」評審，包括軟件及應用程式組別的首席評審，並擔任 Cathay Hackathon 參與者的導師。他透過教學、業界講座及實務培訓，與企業領袖、初創創辦人及新進人才分享實用見解。\n\n作為 WTIA 主席，賴志偉推動跨行業協作，以及先進科技的務實應用，以加強企業競爭力，並支持香港的創新科技生態。"
+      },
+      "donald-chan": {
+        "name": "Donald Chan"
+      },
+      "jimmy-chan": {
+        "name": "Jimmy Chan"
+      },
+      "ricky-chan": {
+        "name": "Ricky CHAN 先生",
+        "title": "i-gen.ai 及 Reform Marketing Solutions 行政總裁兼聯合創辦人",
+        "bio": "Ricky CHAN 是 i-gen.ai 及 Reform Marketing Solutions 的行政總裁兼聯合創辦人。該公司是一間以香港為基地的 GEO、AI SEO 及數碼市場推廣公司，並在珠海設有分公司。i-gen.ai 獲數碼港培育計劃（CIP）支持，並曾參與前海一項創新計劃。\n\nRicky 領導開發人工智能驅動的市場推廣方案，協助中小企採用務實科技、加強數碼能力，並達致可衡量的業務增長。他主導建立 i-gen.ai 的專有人工智能市場推廣平台，整合市場分析、內容創作及績效優化，涵蓋網站、社交媒體、電郵及數碼廣告。該平台於香港零售管理協會（HKRMA）2025 智能零售大獎獲表彰。Ricky 致力推動負責任的人工智能應用、促進跨界別協作，並為香港的創新生態作出貢獻。"
+      },
+      "burton-chau": {
+        "name": "Burton CHAU 先生",
+        "title": "總經理，Sanuker Inc. Limited",
+        "bio": "Burton Chau 領導 Sanuker 提供開創性的商務訊息及人工智能聊天機械人方案，協助企業在對話式時代推動數碼轉型。憑藉他在對話式商務產業的專業與願景，他引導公司拓展至大中華區、新加坡、墨西哥、西班牙及東南亞，並在亞洲及西班牙語市場推出其對話管理平台 WOZTELL。Sanuker 不少項目獲 Meta 列為成功案例，公司亦為 Meta、AWS 及匯豐（HSBC）的認可合作夥伴。\n\nBurton 亦於西班牙巴倫西亞大學工程學院（ETSE）倡議開辦對話式商務課程（Conversational Business Programme）。"
+      },
+      "lawrence-cheung": {
+        "name": "Dr Lawrence CHEUNG Chi-chong",
+        "wtiaRole": "副主席",
+        "title": "首席技術總監（Chief Technology Officer）",
+        "bio": "CHEUNG Chi-chong 博士擁有逾 30 年管理研究發展及顧問業務組合的經驗。在香港生產力促進局，他目前負責管理廣泛的業務職能，涵蓋機械人及人工智能的技術研究發展與顧問服務、FutureSkills 培訓、中小企及初創支援，以及企業發展。他領導生產力局 Technology Game Plan 的制定與推行，範疇包括微電子、生命及健康、機械人及人工智能、智能製造及新能源。他於 2019 年出任香港工業人工智能及機械人研發中心（FLAIR）董事局成員，並於 2025 年 5 月出任該中心行政總裁。\n\n他分別擔任：環境保護署低碳綠色科研基金（Green Tech Fund）評審委員會成員；教育局「推廣職業專才教育和資歷架構督導委員會」成員；大學教育資助委員會 2025-28 三年期規劃工作轄下研究院研究課程工作小組成員；以及「產學研1+計劃」（RAISe+）同行評審專家小組（Peer Review Expert Panel）成員。\n\n他亦為香港電子科技商會名譽顧問；香港無線科技商會副主席；香港電子業商會執行委員會委員；香港工業總會創新及科技發展委員會委員；以及香港總商會工業及科技委員會（Industry & Technology Committee）委員。\n\n加入生產力局之前，CHEUNG 博士居於澳洲，在澳洲聯邦科學與工業研究組織（CSIRO）擔任高級研究職位。他於澳洲蒙納士大學取得一級榮譽工學學士及理學學士學位，其電腦成像研究博士學位亦來自蒙納士大學。CHEUNG 博士於 1996 年加入香港生產力促進局。"
+      },
+      "simon-ha": {
+        "name": "夏羽（Simon Ha）",
+        "wtiaRole": "執行委員會委員",
+        "title": "商務發展及市場推廣主管，富士膠片商業創新香港（FUJIFILM Business Innovation Hong Kong）",
+        "bio": "夏羽（Simon Ha）為富士膠片商業創新香港商務發展及市場推廣主管，負責領導策略性商務發展及市場推廣工作，以推動增長、市場拓展及顧客參與。\n\n他在科技業界擁有逾 20 年經驗，於人工智能、雲端運算、網絡安全、數據分析及數碼轉型等範疇，在創新方案的商品化與推廣方面具備深厚專業。其事業涵蓋商務發展、產品市場推廣，以及香港與亞洲的區域軟件及解決方案業務。\n\n他亦出任香港獨立非執行董事協會（HKiNEDA）市場及傳媒委員會副主席，推動專業發展及良好企業管治。他持有香港大學工商管理碩士（MBA）及文學士（BA）學位。\n\n作為 WTIA 執行委員會委員，夏羽期望以其業界經驗及商務網絡，促進香港的科技應用、業界協作與創新。"
+      },
+      "alex-kun": {
+        "name": "Alex Kun 先生",
+        "title": "商務發展及創新首席主管（Principal Lead – Business Development & Innovation）",
+        "organization": "和記電訊（香港）有限公司",
+        "bio": "Alex 在數碼領域擁有逾三十年經驗，事業橫跨媒體、互聯網服務、資訊科技、金融科技及電訊，建樹良多。其跨職能專長涵蓋硬件及配件商品化、產品及業務發展、策略市場推廣、企業科技方案，以及具重大影響的合作夥伴關係。作為注重執行的企業型領導者，Alex 運用對新興科技及不斷轉變的消費者行為的深入洞察，迅速推出切合本地市場需求的產品。他具備把創新構思由初始意念擴展為可盈利、高增長業務的往績，包括 Next Media Interactive、拍住賞（Tap & Go）及 Birdie Mobile 等。"
+      },
+      "larry-lam": {
+        "name": "Larry Lam",
+        "linkedIn": "https://www.linkedin.com/in/larry-lam-2175a216/?isSelfProfile=false",
+        "bio": "Larry Lam 是 KaChick 及 Gump 的聯合創辦人，在亞洲建立旅遊攝影及人工智能相片管理平台。\n\nKaChick 透過約 5,000 名攝影師的網絡，連結旅客與本地攝影師。\n\nGump 是領先的人工智能相片管理平台，已支援超過 1,000 場活動，包括 JUMPSTARTER、香港科技大學學位頒授典禮（HKUST Congregation）、香港資訊及通訊科技獎、亞洲經濟論壇（Asia Economic Forum）及新加坡科技週（Tech Week Singapore）。\n\nGump 已列入香港智慧政府創新實驗室「人工智能方案目錄」。\n\n在兩項業務中，Larry 把商業策略，與「攝影能啟發探索、保存回憶並拉近人與人之間距離」的信念相結合。\n\n在創辦 KaChick 及 Gump 之前，Larry 曾任職於摩根士丹利（Morgan Stanley）、羅兵咸永道（PwC）及德意志銀行（Deutsche Bank）。他是會計師（Certified Public Accountant），並持有法律博士（Juris Doctor）學位。他深信科技應加強人與人之間的連結，而非取而代之。"
+      },
+      "antony-ma": {
+        "name": "Antony Ma",
+        "title": "行政總裁，Hoplite Technology Limited",
+        "bio": "Antony Ma 是網絡安全專業人士，擁有逾 20 年經驗，涵蓋資訊保安、資訊科技審計及軟件開發。他是 Hoplite Technology Limited 的創辦人及行政總裁，該公司運用雲端運算及人工智能開發網絡安全防護工具。他持有 CISSP 及 CCSP 認證，以及知識產權與資訊科技法法學碩士（LLM）。\n\nAntony 致力加強雲端安全，並協助企業採用有效的保安措施。他參與業界協會及標準倡議，包括香港無線科技商會、ISO/IEC JTC 1/SC 27，以及雲端安全聯盟（Cloud Security Alliance）。"
+      },
+      "jess-mak": {
+        "name": "Jess Mak 小姐",
+        "title": "企業市場高級副總裁",
+        "organization": "和記電訊（香港）有限公司",
+        "bio": "Jess Mak 小姐自 2021 年起出任和記電訊（香港）有限公司企業市場高級副總裁，負責監督 3香港在企業市場的發展。她在策略規劃中擔當關鍵角色，並以遠見把領先的企業方案帶給企業客戶。Jess 在電訊業及資訊及通訊科技（ICT）界別擁有逾 26 年經驗。她致力推動創新 5G 方案的應用，包括虛擬實境、人工智能及窄帶物聯網（NB-IoT），協助不同規模的企業客戶提升效率及生產力。"
+      },
+      "lawrence-poon": {
+        "name": "Ir Prof. Lawrence Poon",
+        "bio": "Ir Prof. Lawrence Poon 是資深的創新科技領導者，擁有逾 20 年在香港公共創新體系從零開始建立新業務的經驗。他在香港生產力促進局任職 18 年，期間建立並領導智慧城市部，將團隊擴展至 140 名專業人員，並推動業界及政府的數碼轉型。其後他獲應科院行政總裁 Denis Yip 邀請，加入香港應用科技研究院，出任行政總裁顧問兼創新科技主管。他在該處從零開始成立新的科技部門，建立超過 25 名專業人員的團隊，並在九個月內取得超過 8,000 萬港元的項目儲備。他以連繫政府、業界、學界及初創，把新興科技（包括人工智能、物聯網及智慧城市方案）轉化為商業及社會效益而獲認可。"
+      },
+      "nelson-tse": {
+        "name": "Nelson Tse",
+        "wtiaRole": "司庫及執行委員會委員",
+        "title": "創辦人及行政總裁",
+        "organization": "萬碧發展有限公司（Million Tech Development Limited）",
+        "bio": "Tse 先生為萬碧發展有限公司（Million Tech Development Limited）創辦人及行政總裁。憑藉逾 38 年在香港資訊科技及物聯網界別的專責領導經驗，他自公司 1987 年成立以來一直領導公司，使之成為智能科技服務及自動化解決方案的領先供應商。\n\n在其策略願景下，萬碧發展專注以務實而具高成效的創新，賦能機構並提升營運效率。公司提供六大核心範疇的端到端專業服務：智慧醫療、智慧教育、物聯網、自動售賣及自助服務亭系統、企業解決方案，以及機械人標籤解決方案。本著對品質與科技整合的承諾，他繼續領導萬碧發展，為香港的商業、機構及公營機構客戶塑造智能自動化及數碼轉型。\n\n所屬職務：\n\n- 香港零售科技商會（HKRTIA）名譽主席（Honorary Chairman）\n- 香港無線科技商會（WTIA）司庫及執行委員會委員"
+      },
+      "eric-yung": {
+        "name": "Eric Yung",
+        "wtiaRole": "法律顧問",
+        "title": "Playnote 創辦人及行政總裁",
+        "bio": "Eric Yung 是一名連續創業者，在科技創新、業務發展及企業管理方面擁有豐富經驗。他曾創辦及共同創辦多家在國際間營運的公司及業務集團，業務橫跨科技、教育、旅遊及跨境商業顧問。\n\n他是 Playnote 的創辦人及行政總裁。Playnote 是一間人工智能驅動的教育科技公司，專門從事人工智能音樂教育及其他與人工智能相關的音樂產品。在英國皇家音樂學院聯合委員會（ABRSM）授權下，Playnote 已開發人工智能方案，能按考試要求分析學生的音樂演奏，並提供自動化評核及個人化回饋。\n\n憑藉在國際市場建立並擴展業務的豐富經驗，Eric 以其創業、科技、商業及法律視角，出任 WTIA 法律顧問。\n\nEric 持有香港科技大學電子工程學工學學士（BEng）、哲學碩士（MPhil）及工商管理碩士（MBA），以及倫敦大學法學學士（LLB）。"
+      }
     }
   },
   "History": {
-    "metaTitle": "歷史｜WiseTech Hong Kong",
-    "metaDescription": "香港無線科技商會二十五年歷程，由2001年至2025年。",
+    "metaTitle": "歷史｜香港無線科技商會 WTIA",
+    "metaDescription": "香港無線科技商會二十五年歷程：自2001年成立至今的無線、流動及創科里程碑。",
     "eyebrow": "自2001年",
     "title": "我們的歷史",
-    "intro": "回顧香港無線及科技產業二十五年來的發展里程碑。",
+    "intro": "回顧香港無線及科技產業二十六年來的發展里程碑。",
     "storyTitle": "里程碑故事",
     "readMore": "閱讀更多",
     "compass": {
@@ -790,40 +926,53 @@
     }
   },
   "Membership": {
-    "metaTitle": "會員計劃｜WiseTech Hong Kong",
-    "metaDescription": "比較 WTIA 會員級別及權益。",
+    "compare": {"audience": "適合對象", "fee": "會費", "uses": "會員權益", "next": "下一步", "action": "比較會籍", "seats": "{count} 個席位"},
+    "selfService": {"title": "已是會員？", "copy": "登入即可查看會籍、可用的帳單操作及帳單紀錄。如需續會或取消安排的協助，請聯絡 WTIA。", "billing": "管理會籍及帳單", "support": "聯絡會員支援"},
+    "metaTitle": "會員計劃｜香港無線科技商會 WTIA",
+    "metaDescription": "會費：個人 HK$500、企業 HK$1,800、白金 HK$4,800。歡迎加入。",
     "eyebrow": "會員計劃",
-    "title": "在香港創科社群找到你的定位。",
-    "summary": "選擇配合你參與、成長及貢獻方式的會員級別。",
+    "breadcrumbCurrent": "會員計劃",
+    "title": "選擇你的 WTIA 會籍",
+    "summary": "三個收費級別，年費清楚列明。先比較計劃，再於網上加入。",
     "tiersTitle": "會員級別",
-    "tiersIntro": "現行會費及付款週期以目前會員目錄為準。",
+    "tiersIntro": "年費：個人 HK$500、企業 HK$1,800、白金 HK$4,800。",
     "benefits": {
       "network": "社群及交流機會",
       "programs": "參與計劃",
       "visibility": "WTIA 展示機會"
     },
     "tierBenefits": {
-      "community": ["於 /members 顯示會員名片", "報名參加 WTIA 公開活動", "以電郵或 WhatsApp 接收活動更新"],
-      "startup": ["完整會員專頁（含商標）", "每季可提交最多 2 個活動供 WTIA 審核", "1 個方案展示頁", "WhatsApp 更新及標準支援"],
-      "corporate": ["精選會員專頁及商標牆", "無限次提交活動（經審核）", "3 個方案展示頁", "WhatsApp 優先支援通道", "包含會員工具"],
-      "patron": ["包含企業會員所有權益", "首頁精選位置", "與 WTIA 聯合品牌活動", "專屬 WhatsApp 支援"]
+      "community": ["於 /members 顯示會員名片", "報名參加 WTIA 公開活動", "不包括提交活動"],
+      "startup": ["完整會員專頁（含商標）", "每季可提交最多 2 個活動供 WTIA 審核", "1 個方案展示頁"],
+      "corporate": ["免費參加與業界專家及專業人士的交流活動", "與無線及流動通訊業高級管理層／總監級人士的專屬交流及商業配對活動", "於 WTIA 社交平台宣傳公司活動", "WTIA 活動及大專院校職業博覽的演講機會", "免費於 WTIA 網站及社交平台刊登招聘廣告及職業講座", "旗艦活動優先邀請（例如香港資訊及通訊科技獎、Tech To Connect）"],
+      "patron": ["包含企業會員所有權益"],
+      "individual": ["免費參加業界交流活動，與業界專家及專業人士建立聯繫", "專屬交流及商業配對活動，接觸無線及流動通訊業界的高級管理層／總監級專業人士", "透過電郵接收 WTIA 活動邀請及業界資訊"],
+      "platinum": ["包括企業會員全部權益", "有機會加入小組委員會或顧問委員會", "可於 WTIA 週年大會（AGM）／特別大會（EGM）投票", "第一代表有權被選為執行委員會成員", "可選擇度身訂造的合作及會籍協議（Bespoke Partnership Contract）"]
     },
     "tiers": {
       "community": {
         "name": "社群",
-        "description": "接收 WTIA 公開消息及機遇。"
+        "description": "免費。會員名片，以及報名公開活動。不包括提交活動，亦不包括會員工具。"
       },
       "startup": {
-        "name": "初創",
-        "description": "適合早期科技公司及團隊。"
+        "name": "個人",
+        "description": "舊有計劃。新申請請選擇個人會籍並網上付款。"
       },
       "corporate": {
         "name": "企業",
-        "description": "適合積極參與創科生態的成熟機構。"
+        "description": "適合機構。網上付款。"
       },
       "patron": {
-        "name": "贊助人",
-        "description": "適合支持 WTIA 使命的策略夥伴。"
+        "name": "白金",
+        "description": "舊有計劃。新申請請選擇白金會籍並網上付款。"
+      },
+      "individual": {
+        "name": "個人",
+        "description": "適合個人。網上付款。付款成功後會籍生效。"
+      },
+      "platinum": {
+        "name": "白金",
+        "description": "機構的最高會籍。網上付款。"
       }
     },
     "dimensionsTitle": "會籍內容",
@@ -831,11 +980,11 @@
     "faq": {
       "0": {
         "question": "誰可以申請？",
-        "answer": "社群會籍面向個人；初創及企業會籍由機構申請。贊助會籍由 WTIA 職員跟進。WTIA 會在審核時確認資格。"
+        "answer": "社群會籍免費，適合一人。個人會籍每年 HK$500。企業（HK$1,800）及白金（HK$4,800）適合機構，並於網上付款。"
       },
       "1": {
-        "question": "在哪裡查看現行會費？",
-        "answer": "可用的會費及帳單週期來自現行會籍目錄，見上方計劃卡片。付款前請以付款服務顯示的最終金額為準。"
+        "question": "會費在哪裡？",
+        "answer": "會費見上方計劃卡：個人每年 HK$500、企業 HK$1,800、白金 HK$4,800。付款前以付款頁顯示金額為準。"
       },
       "2": {
         "question": "付費計劃會自動續費嗎？",
@@ -847,11 +996,11 @@
       },
       "4": {
         "question": "公司會籍包含多少席位？",
-        "answer": "現行網站目錄設定為初創五席、企業二十五席。公司負責人或管理員可在專區管理邀請；最終席位以協議為準。"
+        "answer": "公司負責人或管理員可在專區管理邀請。席位安排以會籍條款為準。"
       },
       "5": {
         "question": "審批需時多久？",
-        "answer": "申請狀態可在會員專區查看。WTIA 未在本頁公布固定審批時限；如時間緊迫，請聯絡會員團隊。"
+        "answer": "社群會籍免費，提交後即時生效。個人、企業及白金會籍均於網上付款，付款成功後確認。如有查詢或特殊情況，請電郵 contact@hkwtia.org。"
       },
       "6": {
         "question": "可以退款嗎？",
@@ -877,8 +1026,27 @@
     },
     "actions": {
       "join": "選擇此計劃",
+      "payOnline": "立即網上付款",
+      "apply": "申請此計劃",
       "contact": "聯絡我們",
       "discuss": "討論此參與路徑"
+    },
+    "tracks": {
+      "title": "兩種加入方式",
+      "individual": {
+        "title": "個人",
+        "copy": "社群會籍免費。個人會籍每年 HK$500，網上付款，付款成功後生效。"
+      },
+      "organisation": {
+        "title": "公司",
+        "copy": "企業每年 HK$1,800。白金每年 HK$4,800。兩者與個人會籍一樣，先付款。"
+      },
+      "sla": "如有查詢或特殊情況，請電郵 contact@hkwtia.org。"
+    },
+    "renew": {
+      "title": "續會或重新加入",
+      "copy": "如會籍已失效、逾期或將於期末結束，請登入並沿用現有的帳單頁面繼續。",
+      "action": "登入以續會或重新加入"
     },
     "unavailable": "會員計劃暫時未能提供",
     "sme": {
@@ -889,13 +1057,13 @@
     },
     "pricing": {
       "readyLabel": "現行收費",
-      "readyCopy": "上方會費根據現行網站目錄及已設定的結帳價格編號顯示。請在安全結帳頁確認總額及訂閱條款。",
+      "readyCopy": "請在安全結帳頁核對總額及訂閱條款，再確認付款。",
       "fallbackLabel": "收費",
       "fallbackCopy": "本頁有部分會費暫時無法顯示。申請前請向會員團隊確認現行價格。"
     },
     "dimensions": {
       "network": {"title": "網絡", "copy": "遍及生態系統的社群及聯繫網絡。"},
-      "programmes": {"title": "計劃參與", "copy": "參與 WTIA 計劃（ASA、TCT、HKICT、CPAI）。"},
+      "programmes": {"title": "計劃參與", "copy": "參與 WTIA 項目（TCT、香港資訊及通訊科技獎、CPAI）。"},
       "visibility": {"title": "曝光機會", "copy": "讓其他會員及夥伴認識你的機會。"},
       "events": {"title": "活動", "copy": "參與 WTIA 活動，由公開場次至會員專屬場次。"},
       "showcase": {"title": "展示頁", "copy": "符合資格於公開展示頁刊登方案。"},
@@ -912,18 +1080,18 @@
       "heading": "加入後的安排",
       "steps": {
         "0": {"title": "加入", "copy": "選擇級別並完成付款或審批。"},
-        "1": {"title": "入會導引", "copy": "認識 WTIA 團隊，取得會員工具的使用權。"},
+        "1": {"title": "入會導引", "copy": "與 WTIA 團隊會面。"},
         "2": {"title": "首次活動", "copy": "以會員身份出席首個 WTIA 活動。"},
         "3": {"title": "首次引薦", "copy": "透過網絡建立第一個聯繫。"},
         "4": {"title": "檢視", "copy": "WTIA 跟進了解會籍對你的實際幫助。"}
       }
     },
     "closing": {
-      "eyebrow": "隨時歡迎你",
-      "title": "選擇級別，或先向我們查詢。",
-      "copy": "社群、初創及企業會籍均可網上申請。贊助人會籍或其他查詢，可直接與我們聯絡。",
-      "join": "立即加入",
-      "contact": "電郵會員團隊"
+      "eyebrow": "下一步",
+      "title": "先網上加入，或先電郵查詢。",
+      "copy": "社群會籍免費。個人、企業及白金會籍每年於網上付款。",
+      "join": "加入 WTIA",
+      "contact": "電郵 WTIA"
     }
   },
   "WhatsApp": {
@@ -962,11 +1130,30 @@
       "stale": "會籍條款已有更新，請重新載入頁面並閱讀目前版本。"
     },
     "resume": {"title": "續辦會員申請", "description": "選擇已儲存的申請，或開始另一份申請。每份申請的付款及審批記錄都會保留。", "lastSaved": "上次儲存：{date}", "continue": "繼續申請", "start": "開始申請", "new": "開始新申請", "account": "開啟會員專區", "statusUnavailable": "暫時無法讀取申請狀態，請稍後再試。", "steps": {"profile": "個人資料", "company": "公司資料", "checkout": "等待付款", "review": "審批中", "complete": "已完成"}},
-    "checkoutSummary": {"processing": "系統正等待付款確認。當會籍狀態更新時，此頁會自動顯示結果。", "title": "會員付款", "description": "前往安全付款前，請先核對會籍資料。從 Stripe 返回後，你可在此決定何時繼續。", "plan": "計劃", "fee": "年費", "feeAtProvider": "確實金額將於安全付款頁確認", "status": "狀態", "pending": "待付款", "continuePayment": "繼續安全付款", "later": "稍後完成", "changeDetails": "更改公司資料", "sameAttempt": "系統會續用現有付款嘗試。更改公司資料不會更改計劃或費用。", "stillProcessing": "付款仍在確認中。你可再次查核，或聯絡 WTIA 協助確認。", "openPortal": "前往會員專區", "reviewNext": "查看申請進度", "checkAgain": "再次查核狀態", "contactSupport": "聯絡 WTIA"},
+    "checkoutSummary": {"processing": "系統正等待付款確認。當會籍狀態更新時，此頁會自動顯示結果。", "title": "會員付款", "description": "前往安全付款前，請先核對會籍資料。從 Stripe 返回後，你可在此決定何時繼續。", "plan": "計劃", "fee": "年費", "feeAtProvider": "確實金額將於安全付款頁確認", "status": "狀態", "pending": "待付款", "continuePayment": "繼續安全付款", "priceUnavailable": "此計劃的網上付款尚未開放。請電郵 contact@hkwtia.org，我們會協助你完成加入。", "later": "稍後完成", "changeDetails": "更改公司資料", "sameAttempt": "系統會續用現有付款嘗試。更改公司資料不會更改計劃或費用。", "stillProcessing": "付款仍在確認中。你可再次查核，或聯絡 WTIA 協助確認。", "openPortal": "前往會員專區", "reviewNext": "查看申請進度", "checkAgain": "再次查核狀態", "contactSupport": "聯絡 WTIA"},
+    "invite": {
+      "metaTitle": "你的專屬邀請｜香港無線科技商會 WTIA",
+      "welcomeNamed": "歡迎你，{name}",
+      "welcome": "歡迎加入 WTIA",
+      "invitedBy": "{inviter} 邀請你成為 WTIA {plan}會員。",
+      "invited": "你獲邀成為 WTIA {plan}會員。",
+      "planLabel": "會籍",
+      "feeLabel": "會費",
+      "free": "免費",
+      "benefitsLabel": "會籍包括",
+      "continue": "繼續申請",
+      "expires": "此專屬連結將於 {date} 失效。",
+      "invalid": {
+        "title": "此邀請連結已失效",
+        "body": "連結可能已過期或已被使用。你仍可直接申請會籍。",
+        "action": "加入 WTIA",
+        "contact": "聯絡 WTIA"
+      }
+    },
     "backToMembership": "返回會員計劃",
     "title": "加入 WTIA",
-    "metaTitle": "會籍申請｜WiseTech Hong Kong",
-    "metaDescription": "網上申請 WTIA 會籍：選擇級別、建立帳戶，加入香港創科社群。",
+    "metaTitle": "會籍申請｜香港無線科技商會 WTIA",
+    "metaDescription": "網上加入 WTIA：選級別、建帳戶、繳年費。",
     "authDescription": "輸入電郵地址，我們會傳送安全登入連結，讓你返回此申請。",
     "magicLinkSent": "請查閱電郵中的安全登入連結；連結會帶你返回此申請。",
     "sendMagicLink": "傳送安全登入連結",
@@ -976,21 +1163,64 @@
     "submitApplication": "提交申請",
     "invalidPlanTitle": "選擇會員計劃",
     "invalidPlanDescription": "此會員計劃並不可用。請返回會員頁面選擇現有計劃。",
-    "choosePlanTitle": "選擇會員計劃",
-    "choosePlanDescription": "選擇最適合貴機構參與方式的計劃。你可先在會員計劃頁比較費用及權益。",
-    "choosePlanCompare": "比較計劃及費用",
+    "choosePlanTitle": "選擇計劃",
+    "choosePlanDescription": "社群免費。年費：個人 HK$500、企業 HK$1,800、白金 HK$4,800。",
+    "choosePlanCompare": "比較會費",
     "choosePlan": {
-      "community": "免費。保持聯繫、報名公開活動、接收更新。",
-      "startup": "適合初創科技團隊：會員專頁、每季 2 個經審核活動、1 個方案展示頁。",
-      "corporate": "適合成熟機構：精選專頁、無限次經審核活動、WhatsApp 優先支援。",
-      "patron": "WTIA 使命的策略支持者 — 請與團隊聯絡。"
+      "community": "免費。會員名片及公開活動報名。",
+      "startup": "新申請請選擇個人會籍。",
+      "corporate": "機構每年 HK$1,800。網上付款。",
+      "patron": "新申請請選擇白金會籍。",
+      "individual": "每年 HK$500。網上付款。",
+      "platinum": "每年 HK$4,800。網上付款。"
     },
+    "choosePlanFree": "免費",
     "choosePlanAction": "以{plan}繼續",
-    "choosePlanContact": "聯絡 WTIA",
+    "choosePlanPrice": "每年 {amount}",
+    "choosePlanContact": "電郵 WTIA",
+    "tracks": {
+      "individual": {"title": "個人", "copy": "社群會籍免費。個人會籍每年 HK$500。網上付款。付款成功後會籍生效。"},
+      "organisation": {"title": "公司", "copy": "企業每年 HK$1,800。白金每年 HK$4,800。兩者均先付款。"}
+    },
+    "organisation": {
+      "intro": "公司資料會與申請一併儲存。商業登記證可在付款後補交，並非必須。",
+      "tierValue": "級別：{tier}",
+      "changeTier": "選擇其他級別",
+      "primaryTitle": "主要聯絡人",
+      "secondaryTitle": "次要聯絡人",
+      "brHint": "PDF、JPEG 或 PNG，最大 8 MB。",
+      "fields": {
+        "primaryName": "主要聯絡人姓名",
+        "primaryEmail": "主要聯絡人電郵",
+        "primaryPhone": "主要聯絡人電話（選填）",
+        "secondaryName": "次要聯絡人姓名",
+        "secondaryEmail": "次要聯絡人電郵",
+        "secondaryPhone": "次要聯絡人電話（選填）",
+        "br": "商業登記證"
+      }
+    },
+    "nextSteps": {
+      "title": "下一步",
+      "individualLead": "你的會籍已生效。請登入，並選擇第一個活動。",
+      "processingLead": "付款正在確認。會籍生效後即可使用這些連結。",
+      "organisationLead": "如這宗申請需要人工例外處理，請電郵 contact@hkwtia.org。",
+      "noPayment": "現時尚未收款。WTIA 會在審核後與你聯絡。",
+      "welcomeKit": "下載迎新資料冊",
+      "associationKit": "下載協會資料冊",
+      "login": "會員登入",
+      "whatsapp": "在個人檔案選擇接收 WhatsApp",
+      "whatsappCommunity": "WhatsApp 社群",
+      "events": "即將舉行的活動"
+    },
+    "optionalProfileTitle": "聯絡資料（選填）",
+    "optionalProfileHint": "你可以現在填寫，亦可只填姓名後繼續。如要接收 WhatsApp 消息，須另行明確同意。",
+    "optionalCompanyTitle": "公司資料（選填）",
+    "optionalCompanyHint": "你可以現在填寫顯示名稱及公司資料，或稍後在會員專區更新。",
+    "companyDisplayNameHint": "留空即使用公司註冊名稱。",
     "profileTitle": "介紹你的資料",
-    "profileDescription": "你的個人資料可協助 WTIA 支援會籍及繼續處理申請。",
+    "profileDescription": "先填寫你的姓名。聯絡資料屬選填，可稍後在個人檔案補充。",
     "companyTitle": "確認公司資料",
-    "companyDescription": "請提供公司資料。我們會建立 WTIA 公司檔案，並將你設為首位擁有人。",
+    "companyDescription": "填寫公司的註冊名稱即可繼續。公司公開資料可稍後補充。",
     "steps": {
       "plan": "選擇計劃",
       "auth": "登入",
@@ -999,13 +1229,16 @@
     },
     "plans": {
       "community": "社群",
-      "startup": "初創",
+      "startup": "個人",
       "corporate": "企業",
-      "patron": "贊助人"
+      "patron": "白金",
+      "individual": "個人",
+      "platinum": "白金"
     },
     "fields": {
       "email": "電郵地址",
       "displayName": "顯示名稱",
+      "heardAbout": "你如何認識我們？（選填）",
       "phone": "電話（選填）",
       "jobTitle": "職銜（選填）",
       "whatsappNumber": "WhatsApp 號碼（選填）",
@@ -1027,7 +1260,14 @@
       "company": "請使用你有權管理的公司。",
       "profile": "提交公司資料前，請先完成個人資料。",
       "companyNotAllowed": "此計劃不接受公司資料。",
-      "whatsappNumber": "請輸入包含國家代碼的有效 WhatsApp 號碼"
+      "tier": "請選擇社群、個人、企業或白金，並以該級別繼續。",
+      "brRequired": "請上載商業登記證。",
+      "brType": "請上載 PDF、JPEG 或 PNG 格式的商業登記證。",
+      "brSize": "檔案超過 8 MB。",
+      "brStorage": "未能儲存商業登記證，請再試一次。",
+      "whatsappNumber": "請輸入包含國家代碼的有效 WhatsApp 號碼",
+      "heardAbout": "請以 200 字以內填寫。",
+      "priceUnavailable": "此計劃的網上付款尚未開放。請電郵 contact@hkwtia.org，我們會協助你完成加入。"
     },
     "status": {
       "failed": {"title": "付款狀態需查核", "description": "現時未能確認會籍已啟用。請查核付款狀態或聯絡 WTIA。"},
@@ -1040,8 +1280,8 @@
         "description": "你的付費會籍已可進入安全付款程序。"
       },
       "review": {
-        "title": "申請審批中",
-        "description": "WTIA 將審批你的贊助人申請，現時不會收取任何款項。"
+        "title": "審核中",
+        "description": "如需人工例外處理，請電郵 contact@hkwtia.org。"
       }
     },
     "whatsapp": {
@@ -1078,7 +1318,7 @@
     "switchAccount": "使用其他帳戶",
     "switchAccountError": "未能切換帳戶，請再試一次。",
     "maskedTo": "已傳送至",
-    "waitSeconds": "重新傳送前請稍候：",
+    "waitSeconds": "可於以下秒數後手動重試：",
     "googleUnavailable": "完成登入服務設定驗證後，即可使用 Google 登入。",
     "sending": "傳送中…",
     "identityUnavailable": "職員登入暫時無法使用。參考編號：{reference}。",
@@ -1088,7 +1328,7 @@
     "errors": {
       "email": "請輸入有效電郵地址。",
       "invalidContinuation": "職員平台連結無效，請從職員登入頁重新開始。",
-      "rateLimited": "登入電郵請求過於頻繁，請稍後再試。",
+      "rateLimited": "此連線的登入嘗試次數過多，請稍候再試。",
       "limiterUnavailable": "登入暫時無法使用，請稍後重試。",
       "auth": "暫時無法傳送登入連結，請再試一次。"
     }
@@ -1126,14 +1366,14 @@
     "switchAccount": "使用其他帳戶",
     "switchAccountError": "未能切換帳戶，請再試一次。",
     "maskedTo": "已傳送至",
-    "waitSeconds": "重新傳送前請稍候：",
+    "waitSeconds": "可於以下秒數後手動重試：",
     "googleUnavailable": "完成登入服務設定驗證後，即可使用 Google 登入。",
     "sending": "傳送中…",
     "identityUnavailable": "登入暫時無法使用。參考編號：{reference}。",
     "retry": "重試登入",
     "errors": {
       "email": "請輸入有效電郵地址。",
-      "rateLimited": "登入電郵要求次數過多，請等待數分鐘後再試。",
+      "rateLimited": "此連線的登入嘗試次數過多，請稍候再試。",
       "limiterUnavailable": "登入暫時無法使用，請稍後重試。",
       "auth": "未能傳送登入連結，請再試一次。",
       "invalidContinuation": "此登入連結無效，請從會員專區重新開始。"
@@ -1177,6 +1417,7 @@
       "regionsCoOrganised": "由 {count} 個亞洲地區合辦",
       "winnersOffSite": "完整得獎名單刊於該屆的專題網站。",
       "winnersOffSiteLink": "查看得獎名單",
+      "winnersOffSiteArchived": "2020 年活動網站（已封存）",
       "winnersUnrecorded": "商會的存檔沒有記錄該屆得獎者。",
       "credentialIssuer": "頒發機構",
       "credentialCoursePartner": "課程合辦機構",
@@ -1189,29 +1430,28 @@
       "compassActionLabel": "聯絡方式",
       "askProgrammeTeam": "聯絡計劃團隊",
       "editionsFact": "自 {year} 年起共 {count} 屆",
-      "credentialFact": "由 WTIA 直接頒發",
+      "credentialFact": "證書安排以課程條款為準。",
       "mailSubject": "查詢「{programme}」計劃"
     }
   },
   "Programmes": {
-    "metaTitle": "計劃總覽｜WiseTech Hong Kong",
+    "metaTitle": "計劃總覽｜香港無線科技商會 WTIA",
     "metaDescription": "WTIA 計劃及獎項的正式紀錄：Tech to Connect、亞洲智能應用程式大獎、香港資訊及通訊科技獎與 CPAI，包括歷屆內容及下一步。",
     "hero": {
       "eyebrow": "計劃",
       "title": "把參與轉化為進步的計劃。",
-      "lead": "探索 WiseTech 生態系統的獎項、學習、市場拓展及產業發展計劃，每項均以 WTIA 自身的結構化紀錄為依據。",
+      "lead": "探索 WTIA 生態系統的獎項、學習、市場拓展及產業發展計劃，每項均以商會自身的結構化紀錄為依據。",
       "breadcrumbCurrent": "計劃總覽"
     },
     "groupings": {
       "label": "計劃分組",
       "catalogue": "計劃目錄",
-      "launchpad": "市場拓展",
       "history": "計劃歷史"
     },
     "open": {
       "eyebrow": "計劃目錄",
       "title": "尋找推動你向前的計劃。",
-      "intro": "按目的、受眾及歷屆內容瀏覽。申請只會透過各計劃專頁或創科起動的開放小組進行，不會經由此總覽頁。",
+      "intro": "按目的、對象及歷屆內容瀏覽各項計劃。如欲申請，請前往各計劃專頁。",
       "statusLabel": "開放申請",
       "emptyTitle": "本網站目前沒有開放申請的計劃。",
       "emptyCopy": "歡迎向計劃團隊查詢新一屆內容、參加資格及重要日期。",
@@ -1223,36 +1463,30 @@
       "title": "四項有紀錄可依的計劃。",
       "intro": "每張卡片均讀取自結構化計劃紀錄；屆數由紀錄計算得出，並非人手輸入。"
     },
-    "launchpad": {
-      "eyebrow": "市場拓展",
-      "title": "創科起動是以小組為本、進入大灣區的路徑。",
-      "copy": "各小組在其專頁公布真實日期，申請表格只在小組開放期間出現。",
-      "action": "探索創科起動"
-    },
     "history": {
       "eyebrow": "計劃歷史",
       "title": "承接具長遠價值的計劃經驗。",
       "intro": "WTIA 檔案所記錄的每一屆，由首屆到最新一屆；新計劃資訊將陸續加入。",
       "span": "{first}–{latest}",
       "editions": "{count} 屆紀錄",
-      "credential": "由 WTIA 直接頒發的專業資格，沒有屆數紀錄。",
+      "credential": "證書安排以課程條款為準。",
       "events": "查看相關活動",
       "partner": "成為計劃夥伴"
     }
   },
   "Partners": {
-    "metaTitle": "合作夥伴｜WiseTech Hong Kong",
-    "metaDescription": "WTIA 已發布的夥伴紀錄：支持機構、區域夥伴、媒體夥伴、計劃夥伴及贊助機構，每項均已確認合作關係及標誌使用權。",
+    "metaTitle": "合作夥伴｜香港無線科技商會 WTIA",
+    "metaDescription": "WTIA 夥伴紀錄：支持機構、地區、媒體、項目及贊助夥伴。",
     "hero": {
       "eyebrow": "夥伴生態系統",
       "title": "與 WTIA 合作的機構，有紀錄可依。",
-      "lead": "此處每項紀錄均由 WTIA 發布，並已確認合作關係及標誌使用權；不會單憑過往標誌而列入名單。",
+      "lead": "已刊登的 WTIA 夥伴紀錄。在逐一取得書面同意前，不會展示標誌。",
       "breadcrumbCurrent": "合作夥伴"
     },
     "sourceNote": {
       "eyebrow": "關係脈絡",
       "title": "認識合作夥伴",
-      "copy": "紀錄只會在 WTIA 同時確認合作關係及標誌使用權後出現，並只在合作期內顯示。",
+      "copy": "每項紀錄為 WTIA 已刊登的夥伴名單。在取得該機構書面同意前，本頁不展示標誌。",
       "count": "{count} 項已發布夥伴紀錄"
     },
     "categories": {
@@ -1268,8 +1502,6 @@
       "count": "{count} 項已發布紀錄"
     },
     "record": {
-      "badge": "已發布紀錄",
-      "relationship": "關係",
       "relationshipCopy": {
         "supporting": "由 WTIA 列為支持機構。",
         "regional": "由 WTIA 列為區域夥伴。",
@@ -1277,16 +1509,14 @@
         "programme": "由 WTIA 列為計劃夥伴。",
         "sponsor": "由 WTIA 列為贊助機構。"
       },
-      "website": "網站",
-      "status": "現時狀態",
-      "confirmed": "已由 WTIA 確認",
-      "since": "已由 WTIA 確認，自 {year} 年起",
-      "window": "已由 WTIA 確認，{start} 至 {end}"
+      "confirmed": "已由 WTIA 確認。",
+      "tileSince": "自 {year} 年起",
+      "tileWindow": "{start} 至 {end}"
     },
     "empty": {
       "label": "已發布紀錄",
       "title": "目前尚未有已發布的夥伴紀錄。",
-      "copy": "當 WTIA 逐項確認合作關係及標誌使用權後，夥伴紀錄便會在此顯示。",
+      "copy": "暫未刊登夥伴紀錄。",
       "action": "聯絡團隊"
     },
     "update": {
@@ -1296,177 +1526,22 @@
       "action": "聯絡團隊"
     }
   },
-  "LaunchPad": {
-    "metaTitle": "創科起動｜WiseTech Hong Kong",
-    "metaDescription": "WTIA 的全球市場小組計劃、落地夥伴及資助計劃配對工具。",
-    "eyebrow": "創科起動",
-    "title": "協助科技團隊走向全球市場。",
-    "description": "以專題小組、實用市場連接及清晰下一步，支援香港科技團隊拓展國際市場。",
-    "breadcrumbCurrent": "創科起動",
-    "gbaOpening": {
-      "eyebrow": "大灣區通道",
-      "title": "香港專長，大灣區機遇，全球視野。",
-      "copy": "提供市場進入、落地支援、考察團、買家配對及長期區域合作的實務路徑。",
-      "map": {
-        "hk": "HK",
-        "gz": "GZ",
-        "sz": "SZ"
-      }
-    },
-    "services": {
-      "marketEntry": {
-        "title": "市場進入",
-        "copy": "就大灣區內的註冊、分銷及首批商業合約提供有系統的指引。"
-      },
-      "softLanding": {
-        "title": "落地支援",
-        "copy": "為初到當地的團隊提供共用工作空間介紹、本地合規指導及實務的首 90 天支援。"
-      },
-      "buyerMatching": {
-        "title": "買家配對",
-        "copy": "主動引薦落地夥伴及正在物色香港科技的公營買家。"
-      },
-      "delegations": {
-        "title": "考察團",
-        "copy": "籌辦考察行程，讓學員與廣州、深圳的對口單位交流。"
-      }
-    },
-    "program": {
-      "eyebrow": "計劃",
-      "title": "通往新市場的實務路徑",
-      "intro": "創科起動聚集獲選團隊，提供有系統的市場準備、落地夥伴連接及同儕學習。",
-      "outcomeTitle": "由準備走向市場落地",
-      "outcomeDescription": "每個小組均循清晰路徑推進：準備、夥伴配對、落地及擴展。"
-    },
-    "calendar": {
-      "eyebrow": "時間表",
-      "title": "小組日曆",
-      "intro": "探索現正開放及即將舉行的創科起動小組。",
-      "empty": "目前未有公開小組安排。",
-      "unavailable": "小組安排暫時無法載入，請稍後再試。",
-      "starts": "開始日期",
-      "ends": "結束日期",
-      "noEnd": "未有固定結束日期",
-      "capacity": "名額",
-      "fee": "費用",
-      "statuses": {
-        "planning": "籌備中",
-        "open": "現正招募",
-        "active": "進行中",
-        "completed": "已完成",
-        "archived": "已封存"
-      }
-    },
-    "partners": {
-      "eyebrow": "落地夥伴",
-      "title": "落地夥伴地圖",
-      "intro": "認識協助小組探索優先市場的公開夥伴機構。",
-      "empty": "落地夥伴將於稍後公布。",
-      "unavailable": "落地夥伴資料暫時無法載入，請稍後再試。",
-      "market": "市場",
-      "region": "地區",
-      "statuses": {
-        "prospect": "接洽中",
-        "inDiscussion": "商討中",
-        "signed": "已簽署",
-        "inactive": "暫停"
-      }
-    },
-    "funding": {
-      "eyebrow": "資助",
-      "title": "資助計劃配對工具",
-      "intro": "回答五條問題，按現行公開計劃條款取得資訊性初步配對。",
-      "formLabel": "資助計劃配對工具",
-      "instructions": "請回答每一條問題。",
-      "submit": "查看配對計劃",
-      "questions": {
-        "sector": {
-          "label": "項目的重點是甚麼？",
-          "options": {
-            "trade": "品牌、升級或市場拓展",
-            "advancedTraining": "先進科技培訓",
-            "smartProduction": "智能生產線",
-            "lifeHealth": "生命健康科技",
-            "aiDataScience": "人工智能及數據科學",
-            "advancedManufacturing": "先進製造及新能源",
-            "researchDevelopment": "應用研究及開發"
-          }
-        },
-        "stage": {
-          "label": "公司的香港登記狀況是甚麼？",
-          "options": {
-            "businessRegistered": "已商業登記並非受資助機構",
-            "incorporated": "已成立公司並非受資助機構",
-            "subvented": "已成立公司並為受資助機構"
-          }
-        },
-        "market": {
-          "label": "項目將在哪個市場推行？",
-          "options": {
-            "hongKong": "香港",
-            "coveredEconomy": "BUD 涵蓋經濟體",
-            "global": "其他市場"
-          }
-        },
-        "employees": {
-          "label": "哪項員工準備情況適用？",
-          "options": {
-            "standard": "沒有額外培訓條件",
-            "traineeHongKongPermanentResident": "先進科技受訓員工為香港永久性居民"
-          }
-        },
-        "revenue": {
-          "label": "哪個投資或開支級別適用？",
-          "options": {
-            "under100m": "企業投資少於一億港元",
-            "investment100mProject150m": "企業投資至少一億港元及項目成本至少一億五千萬港元",
-            "eligibleRdExpenditure": "合資格應用研發或合作開支"
-          }
-        }
-      },
-      "results": {
-        "heading": "資助配對結果",
-        "eligible": "可能合資格",
-        "ineligible": "請查閱計劃詳情",
-        "source": "官方資料來源",
-        "asOf": "資料日期"
-      }
-    },
-    "clinic": {
-      "label": "需要協助？",
-      "title": "需要資助或市場落地諮詢？",
-      "description": "與 WTIA 討論下一個實務步驟。"
-    },
-    "application": {
-      "title": "申請參與開放小組",
-      "cohort": "小組",
-      "market": "目標市場",
-      "readiness": "參與小組的準備程度",
-      "consent": "我同意 WTIA 使用此申請作小組評審。",
-      "submit": "提交申請",
-      "submitting": "正在提交申請",
-      "success": "已收到你的申請。",
-      "invalid": "請檢查必填欄位後再試。",
-      "unauthorized": "請以獲授權的會員帳戶登入後申請。",
-      "signIn": "登入",
-      "error": "未能提交申請，請再試一次。"
-    },
-    "clinicCta": "預約諮詢"
-  },
   "Showcase": {
-    "metaTitle": "展示頁｜WiseTech Hong Kong",
-    "metaDescription": "探索 WTIA 會員公司、產品及實用科技方案。",
+    "metaTitle": "會員展示｜香港無線科技商會 WTIA",
+    "metaDescription": "瀏覽 WTIA 會員企業已發布的科技方案。",
     "detailFallbackDescription": "WTIA 會員展示",
-    "eyebrow": "AI 展示",
-    "title": "尋找合適的 WTIA 會員夥伴",
+    "eyebrow": "會員展示",
+    "title": "會員展示",
     "description": "探索香港科技公司的實用產品及服務。",
     "introTitle": "面向實際業務需要的科技方案",
     "introDescription": "按使用場景、部署方式、語言及整合需要，比較已發布的 WTIA 會員方案。",
     "ownerCta": "管理你的展示頁",
     "resultsTitle": "探索會員方案",
     "resultsDescription": "使用篩選條件，找出切合你需要的方案。",
-    "noPublishedTitle": "尚未有公開方案",
-    "noPublishedDescription": "尚未有已發佈的方案。",
+    "noPublishedTitle": "會員展示即將推出。",
+    "noPublishedDescription": "方案內容將於會員同意並審核後陸續上架。",
+    "emptyPrimary": "如有意參與會員展示，請電郵 contact@hkwtia.org。",
+    "emptySecondary": "成為會員後可提交",
     "emptyTitle": "沒有符合的已發布展示頁",
     "emptyDescription": "請嘗試更改篩選條件或搜尋字詞。",
     "unavailableTitle": "展示名錄暫時無法顯示",
@@ -1534,7 +1609,7 @@
     "verification": {
       "label": "建議中的認證標誌定義－目前尚未頒發任何認證",
       "title": "WTIA 將如何驗證已展示的方案",
-      "copy": "WTIA 正在制訂方案展示的驗證框架。以下標誌說明框架落實後各項認證所代表的意思－目前尚未有任何方案獲頒發認證。",
+      "copy": "WTIA 正在制訂會員展示的驗證框架。以下標誌說明框架落實後各項認證所代表的意思－目前尚未有任何方案獲頒發認證。",
       "badges": {
         "verifiedDeployment": {
           "title": "已核實部署",
@@ -1551,11 +1626,11 @@
       }
     },
     "pathways": {
-      "heading": "兩種參與展示頁的方式",
+      "heading": "兩種參與會員展示的方式",
       "buyer": {
         "label": "尋找方案",
         "title": "告訴 WTIA 你的需要。",
-        "copy": "描述你要解決的業務問題，WTIA 職員將協助你聯繫合適的會員方案。",
+        "copy": "如欲尋找方案，請電郵 contact@hkwtia.org。",
         "action": "聯絡 WTIA"
       },
       "provider": {
@@ -1563,21 +1638,15 @@
         "title": "管理你自己的展示頁。",
         "copy": "WTIA 會員公司可直接提交及管理自己的展示頁。如你尚未登入，系統將先要求你登入。"
       }
-    },
-    "interest": {
-      "eyebrow": "保持參與",
-      "title": "親身認識這些方案。",
-      "copy": "WTIA 活動經常展示會員方案及其團隊。",
-      "action": "瀏覽活動"
     }
   },
   "Members": {
-    "metaTitle": "會員｜WiseTech Hong Kong",
-    "metaDescription": "WTIA 會員名錄中的香港無線及 AI+ 科技企業。",
+    "metaTitle": "會員目錄｜香港無線科技商會 WTIA",
+    "metaDescription": "WTIA 會員名錄：已發布的香港無線及科技企業簡介。",
     "eyebrow": "會員名錄",
-    "title": "WTIA 會員",
+    "title": "會員目錄",
     "description": "塑造香港無線、流動及 AI+ 產業的機構。每個專頁由會員維護並經 WTIA 審核。",
-    "breadcrumbCurrent": "會員",
+    "breadcrumbCurrent": "會員目錄",
     "filters": {
       "search": "搜尋會員",
       "tag": "行業",
@@ -1590,15 +1659,20 @@
     },
     "plans": {
       "community": "社群",
-      "startup": "初創",
+      "startup": "個人",
       "corporate": "企業",
-      "patron": "贊助人"
+      "patron": "白金",
+      "individual": "個人",
+      "platinum": "白金"
     },
     "resultsTitle": "本頁顯示 {count} 個會員",
+    "resultsHeading": "會員名錄",
     "loadMore": "查看更多會員",
     "paginationLabel": "會員名錄分頁",
-    "noPublishedTitle": "尚未有公開會員專頁",
-    "noPublishedDescription": "尚未有已發佈的會員專頁。",
+    "noPublishedTitle": "會員同意後，將於此列出。",
+    "noPublishedDescription": "會員介紹須經書面同意後才上架。",
+    "emptyPrimary": "如欲列入會員名錄，請電郵 contact@hkwtia.org。",
+    "emptySecondary": "了解會籍",
     "emptyTitle": "暫時沒有相符的會員專頁",
     "emptyDescription": "機構發布專頁後會在此顯示。請嘗試更廣泛的搜尋。",
     "unavailableTitle": "會員頁面暫時無法顯示",
@@ -1607,15 +1681,15 @@
     "view": "查看會員專頁",
     "detail": {
       "website": "網站",
-      "showcase": "WTIA 方案展示中的方案",
+      "showcase": "WTIA 會員展示中的方案",
       "events": "此會員即將舉行的活動",
       "noEvents": "暫無即將舉行的活動。",
       "joinCta": "貴機構也可在此列出",
-      "join": "查看會員計劃"
+      "join": "如有意參與會員展示，請電郵 contact@hkwtia.org。"
     }
   },
   "AiOps": {
-    "metaTitle": "公開 AI-Ops｜WiseTech Hong Kong",
+    "metaTitle": "公開 AI-Ops｜香港無線科技商會 WTIA",
     "metaDescription": "公開 WTIA AI 代理的即時、保障私隱表現、升級處理及成本指標。",
     "eyebrow": "公開 AI-Ops",
     "title": "公開量度 AI 營運",
@@ -1676,7 +1750,7 @@
     "operationsMethodology": "涵蓋智能助理結果、人工接手及重開案件。人手處理、覆核及返工分開計時；等候不計作職員工時。試點前須固定比較組。"
   },
   "Events": {
-    "metaTitle": "活動｜WiseTech Hong Kong",
+    "metaTitle": "活動｜香港無線科技商會 WTIA",
     "metaDescription": "探索 WTIA 活動及社群聚會。",
     "eyebrow": "活動",
     "title": "活動",
@@ -1730,8 +1804,7 @@
     "activityStrip": {
       "label": "相關活動",
       "openLabel": "開放活動",
-      "launchpadLabel": "創科起動",
-      "showcaseLabel": "方案展示"
+      "showcaseLabel": "會員展示"
     },
     "resultsHead": {
       "label": "{count, plural, other {個活動}}"
@@ -1751,15 +1824,15 @@
     },
     "recommendations": {
       "items": {
-        "launchpad": {
-          "title": "創科起動",
-          "copy": "為初創企業提供大灣區市場進入、落地支援及買家配對。",
-          "cta": "探索創科起動"
+        "contact": {
+          "title": "聯絡我們",
+          "copy": "如對活動或會籍有任何查詢，請電郵 contact@hkwtia.org。",
+          "cta": "與我們聯繫"
         },
         "showcase": {
-          "title": "方案展示",
-          "copy": "瀏覽已驗證會員方案，並提出洽談請求。",
-          "cta": "瀏覽方案展示"
+          "title": "會員展示",
+          "copy": "經會員同意後刊登的方案。",
+          "cta": "瀏覽會員展示"
         },
         "membership": {
           "title": "會籍",
@@ -1850,7 +1923,9 @@
       "unauthenticated": "請先登入再登記。",
       "ineligible": "需要符合資格的會籍。",
       "closed": "活動登記已截止。",
-      "error": "未能為你登記此活動，請再試一次。"
+      "error": "未能為你登記此活動，請再試一次。",
+      "cancel": "取消報名",
+      "cancelPending": "取消中…"
     }
   },
   "Ticket": {
@@ -1910,45 +1985,48 @@
       "refundPolicy": "查閱退款政策"
     }
   },
+  "Media": {
+    "metaTitle": "傳媒及新聞報道｜香港無線科技商會 WTIA",
+    "metaDescription": "WTIA 計劃與調查的傳媒報道，以及傳媒查詢聯絡。",
+    "h1": "傳媒及新聞報道",
+    "intro": "節錄有關 WTIA 計劃、獎項及業界調查的報道。",
+    "contact": "傳媒查詢，請聯絡傳媒組：contact@hkwtia.org",
+    "table": {
+      "date": "日期",
+      "outlet": "媒體",
+      "article": "報道"
+    }
+  },
   "News": {
-    "metaTitle": "消息｜WiseTech Hong Kong",
-    "metaDescription": "閱讀 WTIA 最新消息。",
+    "metaTitle": "消息與傳媒｜香港無線科技商會 WTIA",
+    "metaDescription": "香港無線科技商會（WTIA）最新消息及公告。",
     "eyebrow": "消息",
-    "title": "WTIA 最新消息",
+    "title": "消息與傳媒",
     "description": "瀏覽 WTIA 的公告及社群消息。",
     "emptyTitle": "暫未有已發布消息",
-    "emptyDescription": "消息內容確認後，會在此顯示。",
+    "emptyDescription": "只上架已核實來源的稿件與新聞。",
+    "emptyPrimary": "返回首頁",
+    "emptySecondary": "傳媒查詢",
     "unavailableTitle": "消息未能完整載入",
     "unavailableDescription": "部分內容可能未有顯示，請稍後再試。",
-    "breadcrumbCurrent": "新聞",
+    "breadcrumbCurrent": "消息與傳媒",
     "statusNews": "新聞",
-    "statusBuildLog": "開發日誌",
+    "resultsHeading": "消息",
     "quality": {
       "eyebrow": "編採標準",
       "title": "WTIA 的報道方式",
-      "body": "每篇文章均由職員撰寫、註明日期及作者。開發日誌記錄本平台已實際推出的工程工作，並連結至 AI-Ops 頁面上相應的公開實證。"
-    },
-    "subscribe": {
-      "eyebrow": "掌握動態",
-      "title": "以電郵接收 WTIA 新聞",
-      "emailLabel": "電郵地址",
-      "placeholder": "you@example.com",
-      "submit": "訂閱",
-      "success": "多謝！請查看我們為你開啟的電郵草稿。",
-      "error": "請輸入有效的電郵地址。",
-      "mailSubject": "訂閱 WTIA 新聞",
-      "mailBody": "請將 {email} 加入 WTIA 新聞訂閱名單。"
+      "body": "每篇文章均由職員撰寫、註明日期及作者。只刊登已核實來源的稿件。"
     }
   },
   "Contact": {
-    "metaTitle": "聯絡我們｜WiseTech Hong Kong",
-    "metaDescription": "聯絡香港無線科技商會。",
+    "metaTitle": "聯絡我們｜香港無線科技商會 WTIA",
+    "metaDescription": "聯絡香港無線科技商會（WTIA）。電郵 contact@hkwtia.org。網址 hkwtia.org。",
     "eyebrow": "聯絡",
     "title": "與我們聯繫",
-    "description": "歡迎透過辦公室或電郵聯絡 WTIA。",
+    "description": "歡迎以電郵或下列途徑聯絡香港無線科技商會（WTIA／Wireless）。",
     "breadcrumbCurrent": "聯絡我們",
     "channelsTitle": "直接聯絡 WTIA",
-    "address": "香港觀塘鴻圖道 73-75 號 KOHO 4 樓",
+    "address": "contact@hkwtia.org",
     "routesTitle": "選擇合適的下一步",
     "routesDescription": "前往現有的 WTIA 服務頁面，查閱最新資料或採取行動。",
     "viewLabel": "查看",
@@ -1965,17 +2043,13 @@
         "title": "會員及方案",
         "description": "探索已發布的會員科技方案。"
       },
-      "launchpad": {
-        "title": "創科起動",
-        "description": "了解現正接受申請的計劃、項目及資助指引。"
-      },
       "about": {
         "title": "關於 WTIA",
         "description": "認識協會、其領導層及各委員會。"
       },
       "news": {
         "title": "新聞",
-        "description": "閱讀職員撰寫的新聞及工程開發日誌。"
+        "description": "閱讀職員撰寫的 WTIA 消息及公告。"
       }
     },
     "emailTopics": {
@@ -2018,11 +2092,11 @@
       }
     },
     "conciergeTitle": "未確定從哪裡開始？",
-    "conciergeDescription": "透過 WTIA 現有的 Concierge 諮詢 WiseTech。",
-    "conciergeLauncher": "問 WiseTech"
+    "conciergeDescription": "向 WTIA 查詢會籍、活動及計劃。",
+    "conciergeLauncher": "問 WTIA"
   },
   "Privacy": {
-    "metaTitle": "私隱｜WiseTech Hong Kong",
+    "metaTitle": "私隱｜香港無線科技商會 WTIA",
     "metaDescription": "WTIA 平台如何收集、使用及保存你的資料。",
     "eyebrow": "私隱",
     "title": "我們如何處理你的資料",
@@ -2126,14 +2200,14 @@
       {
         "heading": "聯絡我們",
         "body": [
-          "有關個人資料的查詢、要求及投訴，可電郵至 contact@hkwtia.org，或郵寄至香港觀塘鴻圖道 73-75 號 KOHO 4 樓 WTIA。"
+          "有關個人資料的查詢、要求及投訴，可電郵至 contact@hkwtia.org。"
         ],
         "items": []
       }
     ]
   },
   "RefundPolicy": {
-    "metaTitle": "退款政策｜WiseTech Hong Kong",
+    "metaTitle": "退款政策｜香港無線科技商會 WTIA",
     "metaDescription": "WTIA 如何及何時就付費門票訂單退款，以及我們取消活動時的安排。",
     "eyebrow": "政策",
     "title": "退款政策",
@@ -2172,7 +2246,7 @@
     ]
   },
   "AiTransparency": {
-    "metaTitle": "AI 透明度｜WiseTech Hong Kong",
+    "metaTitle": "AI 透明度｜香港無線科技商會 WTIA",
     "metaDescription": "WTIA Concierge 的運作方式、能力範圍，以及何時交由真人接手。",
     "eyebrow": "AI 透明度",
     "title": "WTIA Concierge 如何運作",
@@ -2258,8 +2332,218 @@
     "retry": "再試一次"
   },
   "Portal": {
+    "checklist": {
+      "title": "入會清單",
+      "lead": "完成這些項目，以用盡會籍。個人檔案與 WhatsApp 跟你已儲存的檔案。第一個活動是現在可以開啟的連結。",
+      "kitsTitle": "迎新資料冊及協會資料冊",
+      "kitsLead": "這些是秘書處已公布的檔案。",
+      "done": "已完成",
+      "todo": "待辦",
+      "profile": "完善個人檔案",
+      "welcomeKit": "下載迎新資料冊",
+      "associationKit": "下載協會資料冊",
+      "whatsapp": "加入 WhatsApp",
+      "whatsappCommunity": "開啟 WhatsApp 社群",
+      "firstEvent": "報名第一個活動",
+      "registration": "稍後補上商業登記證（選填）"
+    },
+    "renew": {
+      "action": "續會或重新加入",
+      "rejoin": "開始新申請"
+    },
+    "firstResult": {
+      "title": "開始使用你的會員權益",
+      "event": "下一個活動",
+      "member": "認識會員社群",
+      "viewEvent": "查看活動及報名選項",
+      "viewMember": "在會員目錄尋找這位會員",
+      "empty": "暫時沒有即將舉行的活動或可見的目錄會員。你的設定已儲存，可到活動頁查看日後的機會。",
+      "unavailable": "暫時未能載入會員機會。你的設定已儲存，請稍後再試。參考編號：{reference}。",
+      "browseEvents": "瀏覽活動",
+      "retry": "重試"
+    },
+    "paging": {"cursorReset": "此分頁連結已不適用於目前搜尋，現顯示第一頁。"},
+    "myEvents": {
+      "title": "我的報名及訂單",
+      "description": "查看已記錄的活動報名及購票，包括過往活動。",
+      "passes": "參加者入場證會分別以電郵寄出，入場時請使用入場證電郵。如需協助尋回，請聯絡 WTIA。此列表顯示記錄於你帳戶的購票。",
+      "cursorReset": "此分頁連結已失效，現顯示第一頁。",
+      "empty": "你尚未有已記錄的報名或購票。",
+      "source": {
+        "rsvp": "活動報名",
+        "ticket": "購票訂單"
+      },
+      "rsvpStatus": {
+        "registered": "已報名",
+        "waitlist": "候補中",
+        "cancelled": "已取消報名",
+        "attended": "已出席",
+        "no_show": "未出席"
+      },
+      "eventCancelled": "此活動已取消。",
+      "viewOrder": "查看訂單",
+      "viewEvent": "查看活動",
+      "cancel": "取消報名",
+      "cancelPending": "取消中…",
+      "cancelResult": {
+        "cancelled": "已取消報名，名額已釋出。",
+        "already_cancelled": "這項報名已經取消。",
+        "not_registered": "沒有可取消的報名。",
+        "not_cancellable": "這項報名已不能取消。",
+        "error": "未能取消報名，請再試一次。"
+      },
+      "first": "第一頁",
+      "next": "下一頁"
+    },
+    "orders": {
+      "title": "我的門票訂單",
+      "amount": "訂單總額：{amount}",
+      "processing": "付款尚未確認。請重新整理以查看最新訂單狀態；從付款頁返回並不代表付款成功。",
+      "resume": "繼續現有付款",
+      "checking": "正在核對付款…",
+      "recoveryUnavailable": "此瀏覽器未能恢復這次付款。請使用開始購買時的瀏覽器，或向支援提供此訂單頁。",
+      "recoveryExpired": "這次付款已過期。如你認為已被扣款，請聯絡支援。",
+      "refresh": "重新整理訂單狀態",
+      "support": "聯絡支援",
+      "status": {
+        "pending": "等候付款確認",
+        "paid": "付款已確認",
+        "expired": "付款程序已過期",
+        "failed": "付款未成功",
+        "refunded": "退款已完成",
+        "refund_failed": "退款需要跟進",
+        "refund_pending": "退款處理中"
+      }
+    },
+    "formFeedback": {
+      "saving": "儲存中…",
+      "success": "你的變更已儲存。",
+      "validation_error": "請檢查已標示的資料，然後再試。",
+      "forbidden": "你的存取權限已變更。請重新載入頁面後再試。",
+      "conflict": "這些資料已變更。請重新載入頁面後再儲存。",
+      "unavailable": "未能儲存變更。你輸入的資料仍在，請再試一次。",
+      "fields": {
+        "invalid": "請檢查此項資料。",
+        "required": "如要接收更新，請輸入 WhatsApp 號碼。",
+        "invalid_number": "請輸入有效的 WhatsApp 號碼，包括國家或地區代碼。"
+      }
+    },
+    "companySelection": {
+      "choose": "選擇公司",
+      "use": "使用這家公司",
+      "changeWarning": "切換公司將捨棄尚未儲存的變更。是否繼續？",
+      "selected": "公司：{company}",
+      "unavailableTitle": "請選擇你有權存取的公司",
+      "unavailableBody": "你的帳戶目前無法使用所選公司。請選擇有權存取的公司繼續；你的變更並未提交至其他公司。"
+    },
+    "access": {
+      "needs_payment": {
+        "title": "請完成會籍付款",
+        "body": "會籍準備就緒後即可使用會員權益。請到帳單查看現有付款並繼續處理；你仍可更新本人的個人資料。"
+      },
+      "under_review": {
+        "title": "你的會籍正待審批",
+        "body": "這是人工例外處理。查詢請電郵 contact@hkwtia.org。等候期間，你仍可更新本人的個人資料及查看帳單記錄。"
+      },
+      "inactive": {
+        "title": "目前未能使用會員權益",
+        "body": "你仍可更新本人的個人資料及查看帳單記錄。請查看會籍選項，了解下一步。"
+      },
+      "no_company": {
+        "title": "你的會籍尚未連結公司",
+        "body": "公司服務需要已連結的公司及相應的公司角色。你仍可管理本人的個人資料及帳單。"
+      },
+      "unavailable": {
+        "body": "暫時未能讀取會籍狀態。你仍可開啟個人資料及帳單；會員權益會在開啟相關頁面時核實。"
+      }
+    },
+    "common": {
+      "newTab": "（在新分頁開啟）"
+    },
+    "forms": {
+      "readOnlyNote": "只有公司擁有人及管理員可以編輯這些資料。",
+      "image": {"empty": "尚未有標誌", "previewAlt": "目前標誌", "external": "外部連結圖片", "remove": "移除"},
+      "commaHelp": "以逗號分隔",
+      "tagCounter": "已選 {count} / {max}"
+    },
     "navigation": "會員平台導覽",
+    "navGroups": {"me": "我的帳戶", "company": "我的公司", "benefits": "會員權益"},
+    "shell": {"portalLabel": "會員專區", "backToSite": "返回主網站"},
+    "applications": {
+      "paging": {"label": "申請分頁", "first": "返回最新申請", "next": "較早的申請"},
+      "nav": "我的申請",
+      "title": "我的申請",
+      "description": "查看每份會籍申請的狀態、需要處理的資料及下一步。",
+      "updated": "上次更新：{date}",
+      "viewDetails": "查看申請詳情",
+      "back": "返回我的申請",
+      "emptyTitle": "暫無會籍申請",
+      "emptyCopy": "你沒有已儲存的會籍申請。你可從會員計劃開始申請。",
+      "emptyAction": "查看會員計劃",
+      "retry": "再試一次",
+      "unavailableTitle": "暫時無法讀取申請狀態",
+      "unavailableCopy": "未能載入你的申請狀態，系統沒有作出任何變更。請再試一次或返回控制台。",
+      "dashboard": "返回控制台",
+      "reference": "申請編號",
+      "createdLabel": "建立時間",
+      "updatedLabel": "上次更新",
+      "stepLabel": "已儲存步驟",
+      "missingTitle": "待補資料",
+      "missingNone": "目前不需要你補充資料。",
+      "missing": {
+        "profile": "請完成或確認你的個人資料。",
+        "company": "請完成公司資料。"
+      },
+      "nextTitle": "下一步",
+      "nextAction": {
+        "resume": {"title": "繼續已儲存的申請", "action": "繼續申請"},
+        "billing": {"title": "仍需完成付款", "action": "前往帳單"},
+        "wait": {"title": "等候 WTIA 審核", "body": "你目前毋須採取其他行動。"},
+        "complete": {"title": "申請已完成", "body": "目前毋須採取其他行動。"},
+        "new": {"title": "此申請已結束", "action": "開始新申請"}
+      },
+      "status": {
+        "draft": "草稿",
+        "pending_payment": "待付款",
+        "pending_review": "審核中",
+        "completed": "已完成",
+        "abandoned": "已結束"
+      },
+      "step": {
+        "profile": "個人資料",
+        "company": "公司資料",
+        "checkout": "付款",
+        "review": "審核",
+        "complete": "完成"
+      }
+    },
     "dashboard": "控制台",
+    "nextStep": {
+      "otherMemberships": "其他需要處理的會籍",
+      "label": "下一步",
+      "past_due": {"title": "請更新付款資料", "body": "上次付款未能完成。請更新付款資料，以保持會籍有效。", "action": "前往帳單"},
+      "pending_payment": {"title": "完成付款", "body": "完成付款後，會籍即會生效。", "action": "前往帳單"},
+      "pending_review": {"title": "你的申請正在審核", "body": "你的申請正在審核。查詢請電郵 contact@hkwtia.org。", "action": "查看申請詳情"},
+      "profile": {"title": "完善個人資料", "body": "加上職銜及聯絡偏好，方便 WTIA 與你聯絡。", "action": "前往個人資料"},
+      "company": {"title": "填寫公司資料", "body": "公司資料會用於會籍、名額及展示頁。", "action": "前往公司資料"}
+    },
+    "onboardingSteps": {"profile": "個人資料", "company": "公司"},
+    "glance": {
+      "title": "會籍概覽",
+      "plan": "計劃",
+      "renews": "續期日",
+      "ends": "結束日",
+      "seats": "名額",
+      "seatsValue": "{count} 個名額",
+      "manageSeats": "管理名額"
+    },
+    "benefits": {
+      "title": "你的會員權益",
+      "action": "前往",
+      "events": {"title": "活動", "copy": "報名 WTIA 活動及管理報名。"},
+      "directory": {"title": "會員名錄", "copy": "搜尋及聯絡其他 WTIA 會員。"},
+      "tools": {"title": "會員工具", "copy": "使用會籍包括的工具。"}
+    },
     "profile": "我的個人資料",
     "company": "公司資料",
     "signOut": "登出",
@@ -2267,24 +2551,16 @@
     "membershipUnavailableTitle": "此帳戶目前沒有可使用的會籍",
     "membershipUnavailableDescription": "你已登入，但此帳戶無法開啟會員控制台。你可以登出並使用另一個帳戶，或查看會籍選項。",
     "membershipOptions": "查看會籍選項",
-    "dashboardTitle": "你的 WTIA 控制台",
     "welcome": "歡迎回來，{name}。",
-    "membershipStatus": "會員狀態",
-    "membershipPlan": "{plan} 會員",
     "plans": {
       "community": "社群",
-      "startup": "初創",
+      "startup": "個人",
       "corporate": "企業",
-      "patron": "贊助"
+      "patron": "白金",
+      "individual": "個人",
+      "platinum": "白金"
     },
-    "onboarding": "啟用進度",
     "onboardingProgress": "已完成 {completed} / {total} 個步驟",
-    "nextAction": "下一步",
-    "actions": {
-      "complete-profile": "完成個人資料",
-      "complete-company": "完成公司資料",
-      "none": "已全部完成"
-    },
     "status": {
       "expired": {"label": "已到期", "description": "你的會籍已到期。"},
       "cancelled": {"label": "已取消", "description": "你的會籍已取消。"},
@@ -2311,12 +2587,12 @@
       "pending_review": {
         "label": "審核中",
         "title": "申請審核中",
-        "description": "WTIA 完成審核後會與你聯絡。"
+        "description": "查詢請電郵 contact@hkwtia.org。"
       }
     },
     "profileTitle": "我的個人資料",
-    "profileFeedback": {"numberRequired": "請輸入 WhatsApp 號碼以接收最新消息。", "invalidNumber": "請輸入有效的 WhatsApp 號碼（包括國家或地區代碼）。", "invalid": "請檢查此欄位。", "saved": "你的個人資料已儲存。"},
-    "profileDescription": "更新你的個人資料及目錄顯示選項。",
+    "profileDescription": "更新你的個人資料及名錄顯示選項。",
+    "profileGroups": {"contact": "聯絡資料", "whatsapp": "WhatsApp 更新", "directoryHelp": "讓其他會員在 WTIA 名錄中找到你。"},
     "whatsapp": {
       "optIn": "透過 WhatsApp 向我發送 WTIA 活動更新及提醒",
       "consent": "WTIA 可就活動、計劃及會籍事宜向此號碼發送訊息。你可隨時回覆「取消」以停止接收。",
@@ -2338,13 +2614,12 @@
       "industry": "行業",
       "sizeBand": "公司規模",
       "description": "簡介",
-      "directoryVisible": "在 WTIA 會員目錄顯示此資料"
+      "directoryVisible": "在 WTIA 會員名錄顯示此資料"
     },
-    "readOnly": "只有公司擁有人及管理員可以編輯這些資料。",
     "showcaseListing": {
       "feedbackTitle": "需要修改的內容",
       "nav": "展示頁資料",
-      "eyebrow": "AI 展示",
+      "eyebrow": "會員展示",
       "title": "發布你的公司故事",
       "description": "向 WTIA 網絡分享清晰、方便買家了解的產品資料。",
       "formTitle": "展示頁資料",
@@ -2355,13 +2630,16 @@
       "required": "提交審核前請填寫此欄。",
       "invalidField": "請檢查輸入資料的格式及長度。",
       "taken": "此網址已由另一展示頁使用。",
+      "groups": {"basics": "基本資料", "nameTagline": "名稱及標語", "descriptions": "介紹", "details": "詳細資料", "links": "連結及媒體"},
       "saveDraft": "儲存草稿",
       "submit": "提交審核",
-      "status": {
-        "draft": "草稿 — 只有公司團隊可以查看。",
-        "pending_review": "等待審核 — WTIA 職員會審閱這份提交。",
-        "published": "已發布 — 你的展示頁已在 Showcase 公開。",
-        "rejected": "需要修改 — 更新資料後再次提交。"
+      "logoHelp": "用於搜尋結果及社交媒體預覽。展示頁上顯示的標誌由 WTIA 選定。",
+      "statusLabel": {"draft": "草稿", "pending_review": "等待審核", "published": "已發布", "rejected": "需要修改"},
+      "statusNote": {
+        "draft": "只有公司團隊可以查看。",
+        "pending_review": "WTIA 職員會審閱這份提交。",
+        "published": "你的展示頁已在 Showcase 公開。",
+        "rejected": "更新資料後再次提交。"
       },
       "fields": {
         "slug": "公開網址 slug",
@@ -2372,10 +2650,10 @@
         "descriptionEn": "英文描述",
         "descriptionZhHk": "繁體中文描述",
         "category": "類別",
-        "useCases": "使用場景（以逗號分隔）",
-        "deploymentOptions": "部署方式（以逗號分隔）",
-        "supportedLanguages": "支援語言（以逗號分隔）",
-        "worksWith": "兼容系統（以逗號分隔）",
+        "useCases": "使用場景",
+        "deploymentOptions": "部署方式",
+        "supportedLanguages": "支援語言",
+        "worksWith": "兼容系統",
         "videoUrl": "影片網址（HTTPS）",
         "caseStudyUrl": "案例研究網址（HTTPS）",
         "caseStudySummaryEn": "英文案例摘要",
@@ -2389,18 +2667,26 @@
       "search": "搜尋會員",
       "empty": "找不到已選擇公開資料的會員。",
       "next": "下一頁",
-      "previous": "上一頁",
+      "first": "返回第一頁",
+      "pages": "名錄分頁",
+      "showingFor": "顯示「{query}」的搜尋結果",
+      "clear": "清除搜尋",
+      "emptyQuery": "找不到符合「{query}」的會員",
+      "emptyQueryHint": "試試輸入公司名稱或行業。",
+      "emptyNone": "會員選擇公開資料後，便會顯示在名錄中。",
+      "emptyNoneAction": "更新你的個人資料",
       "company": "公司",
       "industry": "行業",
       "sizeBand": "公司規模",
       "markets": "市場"
     },
     "events": {
+      "pages": "活動分頁",
+      "emptyTitle": "暫時沒有活動",
+      "emptyAction": "瀏覽 WTIA 活動",
       "title": "會員活動",
       "description": "供會員參加的 WTIA 活動。",
       "empty": "目前沒有即將舉行的活動。",
-      "date": "日期",
-      "venue": "地點",
       "register": "登記",
       "registering": "登記中……",
       "attended": "已記錄你的出席。",
@@ -2432,6 +2718,22 @@
       "noCompany": "發布活動需要你管理的公司。請公司擁有人將你設為管理員。",
       "quota": "本季已使用 {used} / {limit} 個經審核活動。",
       "unlimited": "不限",
+      "unavailableTitle": "暫時未能發布活動",
+      "backToEvents": "返回活動",
+      "pageAddressHelp": "活動網頁將位於 {path}",
+      "submitUnavailable": "暫時未能提交審核：貴計劃本季已沒有剩餘的經審核活動名額。",
+      "submitNotIncluded": "貴計劃不包括發布活動，此活動只可儲存為草稿。",
+      "groups": {
+        "basics": "基本資料",
+        "description": "簡介",
+        "whenWhere": "時間及地點",
+        "registration": "對象及報名",
+        "imageTags": "圖片及標籤"
+      },
+      "image": {
+        "empty": "尚未有圖片，將使用預設相片。",
+        "previewAlt": "目前主圖片"
+      },
       "submitted": "已提交。WTIA 會於三個工作天內審核會員活動。",
       "draftSaved": "草稿已儲存。",
       "rejectedWith": "WTIA 已退回：{reason}",
@@ -2447,7 +2749,7 @@
         "cancelled": "已取消"
       },
       "fields": {
-        "slug": "網址代稱",
+        "slug": "網頁地址",
         "titleEn": "標題（英文）",
         "titleZh": "標題（中文）",
         "descriptionEn": "簡介（英文）",
@@ -2461,9 +2763,9 @@
         "visibility": "可見範圍",
         "registrationMode": "報名方式",
         "externalRegistrationUrl": "外部報名連結",
-        "tags": "標籤（以逗號分隔）",
-        "heroMediaId": "主圖片編號",
-        "heroHelp": "於下方上載圖片以取得編號，或留空以使用預設相片。"
+        "tags": "標籤",
+        "heroImage": "主圖片",
+        "heroHelp": "留空即使用預設相片。"
       },
       "formats": {
         "in_person": "實體",
@@ -2479,7 +2781,7 @@
         "alt": "描述此圖片",
         "upload": "上載",
         "uploading": "上載中…",
-        "done": "已上載 — 編號已填入上方。",
+        "done": "已上載，儲存後即生效。",
         "failed": "上載失敗。請檢查檔案類型及大小。"
       },
       "registrationModes": {
@@ -2488,21 +2790,24 @@
       },
       "errors": {
         "INVALID": "請檢查必填欄位、日期及連結，然後再試。",
-        "EVENT_SLUG_TAKEN": "此網址代稱已被另一活動使用。",
+        "EVENT_SLUG_TAKEN": "此網頁地址已被另一活動使用。",
         "EVENT_QUOTA_EXCEEDED": "貴計劃本季的經審核活動名額已用完。請儲存為草稿或升級計劃。",
-        "EVENT_PUBLISHING_NOT_INCLUDED": "社群會籍不包括發布活動。",
+        "EVENT_PUBLISHING_NOT_INCLUDED": "此會籍不包括發布活動。",
         "EVENT_NOT_EDITABLE": "此活動已發布；如需修改，請聯絡 WTIA。",
-        "EVENT_HERO_MEDIA_INVALID": "此圖片編號並非你上載的圖片。",
+        "EVENT_HERO_MEDIA_INVALID": "此圖片並非你上載的圖片。",
         "NO_MANAGED_COMPANY": "發布活動需要你管理的公司。",
         "NO_MEMBERSHIP_FOR_COMPANY": "貴公司沒有生效的會籍。",
         "FORBIDDEN": "你只可編輯貴機構提交的活動。"
       }
     },
     "companyProfile": {
-      "title": "公開會員專頁",
-      "description": "選擇貴機構在 WTIA 會員名錄專頁上顯示的內容。專頁經 WTIA 簡短審核後上線。",
       "reviewNotice": "編輯已上線的專頁（在此或上方的公司資料）會令專頁重新進入 WTIA 審核，在職員再次批准前不會在名錄顯示。",
-      "statusLabel": "狀態",
+      "statusLabel": {
+        "hidden": "未公開",
+        "pending_review": "審核中",
+        "published": "已上線",
+        "rejected": "需要修改"
+      },
       "fields": {
         "slug": "專頁網址（hkwtia.org/members/…）",
         "taglineEn": "標語（英文）",
@@ -2510,27 +2815,26 @@
         "descriptionZhHk": "簡介（中文）",
         "website": "網站",
         "tags": "行業標籤（最多 8 個）",
-        "logoMediaId": "商標圖片編號"
+        "logo": "標誌"
+      },
+      "groups": {
+        "address": "頁面網址及連結",
+        "tagline": "標語",
+        "description": "簡介"
       },
       "logo": {
-        "choose": "選擇商標（PNG、JPEG 或 WebP，最大 4 MB）",
+        "choose": "選擇標誌（PNG、JPEG 或 WebP，最大 4 MB）",
         "upload": "上載",
         "uploading": "上載中…",
-        "done": "已上載 — 編號已填入上方。",
+        "done": "已上載，儲存後即生效。",
         "failed": "上載失敗。請檢查檔案類型及大小。",
-        "alt": "描述此商標"
+        "alt": "描述此標誌"
       },
-      "save": "儲存",
-      "publish": "發布我的專頁",
       "saved": "已儲存。",
       "submitted": "已提交審核。",
-      "status": {
-        "hidden": "未發布",
-        "pending_review": "等待 WTIA 審核",
-        "published": "已於 /members 上線",
-        "rejected": "WTIA 已退回"
-      },
       "rejectedWith": "WTIA 已退回：{reason}",
+      "saveSendsForReview": "儲存後，你的修改會交由 WTIA 審核。",
+      "needsAddress": "請先填寫專頁網址，才可提交審核。",
       "viewPublic": "查看公開專頁",
       "errors": {
         "INVALID": "請檢查專頁網址、標籤及連結。",
@@ -2538,31 +2842,49 @@
         "NO_MANAGED_COMPANY": "你尚未管理任何公司。",
         "INVALID_PROFILE_TRANSITION": "請先填寫專頁網址，然後發布。",
         "COMPANY_SLUG_TAKEN": "此專頁網址已被使用。",
-        "COMPANY_LOGO_INVALID": "此圖片編號並非你上載的圖片。"
+        "COMPANY_LOGO_INVALID": "未能使用此標誌，請重新上載。"
+      }
+    },
+    "companySections": {
+      "details": {
+        "title": "登記資料",
+        "purpose": "用於會籍及席位。",
+        "directoryVisible": "在會員名錄中列出本公司團隊",
+        "directoryHelp": "同事亦須在個人資料中選擇公開，才會出現在會員入口的會員名錄。此設定不影響貴公司的公開會員頁面。"
+      },
+      "public": {
+        "title": "公開會員頁",
+        "purpose": "此頁面在會員名錄上線前會經 WTIA 審核。"
       }
     },
     "documents": {
       "title": "文件及收據",
-      "description": "查閱及下載會籍付款收據。",
-      "empty": "暫時沒有付款收據。",
+      "description": "查閱 WTIA 已批准資源及你的付款收據。",
+      "empty": "目前沒有可用文件。",
+      "emptyLine": "首次付款後，收據會顯示在這裡。",
+      "emptyAction": "前往帳單",
+      "receiptsHeading": "收據",
+      "receiptTitle": "收據 — {amount}",
+      "receiptTitleNoAmount": "會籍收據",
+      "resourcesHeading": "WTIA 資源",
+      "openReceipt": "開啟收據",
+      "openDocument": "開啟文件",
       "latest": "最新收據",
-      "older": "{plan} 的較早收據",
-      "receipt": "收據",
-      "open": "開啟收據",
-      "resource": "資源"
+      "older": "{plan} 的較早收據"
     },
     "tools": {
-      "eyebrow": "會員工具",
       "title": "你的會員工具",
       "description": "包含於你的會籍計劃的工具。",
       "open": "開啟工具",
       "lockedTitle": "你的計劃未包含此工具",
-      "lockedDescription": "此工具適用於 Startup、Corporate 及 Patron 會籍。",
-      "upgrade": "查看會籍計劃",
+      "includedWith": "包含於{plans}計劃",
+      "viewPlans": "查看會籍選項",
+      "back": "所有工具",
       "unavailableTitle": "暫時無法使用",
       "unavailableDescription": "此工具暫時無法載入，請稍後再試。",
       "contentCalendar": {
-        "title": "內容日曆"
+        "title": "內容日曆",
+        "description": "透過 WTIA 共用的內容日曆，規劃及排程貴公司的帖文。"
       }
     },
     "billing": {
@@ -2575,7 +2897,15 @@
       "history": "查看帳單記錄",
       "support": "聯絡會籍支援",
       "supportMessage": "請聯絡 WTIA 核對續會或付款記錄。查看帳單不會恢復會籍權益。",
-      "providerUnavailable": "暫時無法核對付款服務，請先聯絡支援，勿再次付款。"
+      "providerUnavailable": "暫時無法核對付款服務，請先聯絡支援，勿再次付款。",
+      "renewsOn": "{date}續會",
+      "endsOn": "{date}屆滿",
+      "seats": "{count} 個席位",
+      "planHeading": "{plan}會籍",
+      "manageHelp": "會開啟 Stripe 的安全頁面，讓你更新信用卡、下載發票或取消會籍。",
+      "pastDue": "你上一次付款未能完成。請更新付款方式，以保持會籍有效。",
+      "emptyCopy": "取得會籍後，帳單資料會顯示在這裡。",
+      "emptyAction": "查看會籍選項"
     },
     "seats": {
       "title": "公司席位",
@@ -2596,6 +2926,11 @@
       "member": "成員",
       "pendingMembership": "公司會籍生效後即可使用席位。",
       "noPending": "沒有待接受邀請。",
+      "full": "所有席位已用完。移除一位成員或一個待處理邀請後，便可再邀請。",
+      "acceptBack": "返回會員主頁",
+      "acceptTitle": "接受公司邀請",
+      "acceptErrorTitle": "此邀請無法使用",
+      "actionsColumn": "操作",
       "errors": {
         "generic": "未能更新公司席位，請再試一次。",
         "invitationNotFound": "找不到此邀請。請檢查連結，或聯絡你的公司管理員重新發送邀請。",
@@ -2604,17 +2939,90 @@
         "invitationExpired": "此邀請已過期。請聯絡你的公司管理員重新發送邀請。",
         "invitationEmailMismatch": "此邀請是發送至另一個電郵地址。請使用該帳戶登入，或聯絡你的公司管理員改為邀請此帳戶。",
         "membershipExists": "你已經是此公司的成員。",
-        "seatLimitReached": "此公司的席位已達上限。請聯絡你的公司管理員騰出席位。"
-      }
+        "seatLimitReached": "此公司的席位已達上限。請聯絡你的公司管理員騰出席位。",
+        "invalidInput": "請檢查電郵地址、公司及角色，然後再試。",
+        "forbidden": "你的權限已變更。請重新載入並選擇你可管理的公司。",
+        "lastOwner": "公司須保留至少一位擁有人，請先委任另一位擁有人。",
+        "rolePolicy": "只有擁有人可授予或變更擁有人權限。",
+        "notFound": "此席位或邀請已變更，請重新載入列表。",
+        "alreadyPending": "此電郵地址已有待接受邀請，未有另發電郵。",
+        "alreadyMember": "此人已持有這家公司的席位。",
+        "deliveryUncertain": "邀請已儲存，但未能確認電郵是否送達。請勿重寄；請聯絡 WTIA 核對結果。"
+      },
+      "saving": "更新中…",
+      "saved": "席位變更已儲存。",
+      "details": "技術資料",
+      "unknownName": "未有姓名",
+      "revokeConfirm": "要撤銷 {member} 的存取權嗎？",
+      "invitationConfirm": "要取消寄給 {email} 的邀請嗎？",
+      "bulk": {
+        "title": "批量邀請成員",
+        "help": "每行貼上一個電郵地址，最多 50 行。可在逗號後填寫 member、admin 或 owner 指定角色；預設為一般成員。寄出前請預覽及選取收件人。",
+        "rows": "待邀請名單",
+        "preview": "預覽邀請",
+        "commit": "確認所選邀請",
+        "continue": "繼續待處理邀請",
+        "retry": "重試可重試的失敗項目",
+        "refresh": "更新結果",
+        "pending": "處理中…",
+        "selection": "請選取要邀請的人，逐項核對角色及問題。",
+        "capacity": "目前可用席位：{count}",
+        "confirmElevated": "我已核對以上選取的管理員或擁有人角色。",
+        "reference": "批次參考編號：{id}",
+        "creatorOnly": "只有仍具管理權限的原邀請人可操作此批次。已過期的預覽須重新建立。",
+        "uncertainty": "部分邀請未能確認是否送達，請勿重寄。請向 WTIA 提供此批次參考編號以核對結果。",
+        "support": "取得邀請支援",
+        "roles": {
+          "member": "一般成員",
+          "admin": "管理員",
+          "owner": "擁有人"
+        },
+        "states": {
+          "preview": "可供選取",
+          "blocked": "需要修正",
+          "pending": "等候預留席位",
+          "delivery_pending": "邀請已儲存，等候寄出",
+          "sending": "正在寄出",
+          "succeeded": "登入服務已接受邀請電郵",
+          "skipped": "未有寄出",
+          "failed": "未能預留席位",
+          "uncertain": "送達結果未確認"
+        },
+        "codes": {
+          "INVALID_EMAIL": "請檢查電郵地址。",
+          "INVALID_ROLE": "請填寫 member、admin 或 owner。",
+          "DUPLICATE": "此名單內有重複電郵地址。",
+          "ROLE_POLICY": "只有擁有人可邀請另一位擁有人。",
+          "MEMBERSHIP_EXISTS": "此人已持有公司席位。",
+          "ALREADY_PENDING": "已有待接受邀請，未有另發電郵。",
+          "SEAT_LIMIT_REACHED": "目前沒有可用席位，請釋出容量後再試此項目。",
+          "NOT_SELECTED": "未有在確認的預覽中選取。",
+          "INVITATION_UNAVAILABLE": "寄出前邀請或權限已變更。",
+          "DELIVERY_UNCERTAIN": "請先向 WTIA 核對結果，再作下一步處理。",
+          "CANCELLED_BEFORE_SEND": "已於寄出前取消。"
+        },
+        "errors": {
+          "invalid": "請檢查貼上的名單及所選收件人，每批最多 50 行。",
+          "forbidden": "你的管理權限已變更，請重新載入此頁。",
+          "expired": "此預覽不存在或已過期，請重新預覽。",
+          "capacity": "所選人數超過可用席位，請減少選取人數或釋出容量。",
+          "confirmation": "請確認已核對較高權限的角色。",
+          "unavailable": "未能完成此要求。請先更新已儲存的批次結果，再繼續。"
+        },
+        "cancel": "取消未開始的邀請",
+        "cancelConfirm": "要取消尚未開始寄出的邀請嗎？正在寄出的邀請仍可能完成。",
+        "recent": "最近 10 個已確認的邀請批次"
+      },
+      "unavailableForCompany": "此公司暫時未能存取席位，請查看會籍狀態或選擇你可存取的公司。"
     }
   },
   "Concierge": {
     "_review": true,
-    "launcher": "問 WiseTech",
+    "launcher": "問 WTIA",
     "transparency": "了解智能助理運作方式",
     "prompts": {
-      "home": ["WiseTech 如何幫助我的機構？", "顯示 AI+ 產業路徑"],
-      "membership": ["哪種會籍適合我的機構？", "初創企業可獲得甚麼權益？"],
+      "home": ["WTIA 如何幫助我的機構？", "顯示 AI+ 產業路徑"],
+      "membership": ["哪種會籍適合我的機構？", "企業會籍包括甚麼？"],
       "showcase": ["尋找服務中小企的供應商", "引薦流程如何運作？"],
       "events": ["哪些活動適合零售業？", "顯示粵語活動"]
     },
@@ -2708,13 +3116,15 @@
         "admin-batches": "後台批次處理",
         "membership-grant-expiry": "有限期權益到期",
         "rate-limit-cleanup": "流量限制清理",
-        "member-import-retention": "匯入資料保留"
+        "member-import-retention": "匯入資料保留",
+        "lead-reminders": "潛在會員跟進摘要"
       }
     },
     "applicationCase": {
       "title": "入會申請個案",
       "followUp": "跟進此申請",
       "description": "指派負責人、列明指定缺件及記錄下一步。跟進操作不會批准會籍或確認收款。",
+      "descriptionFor": "核對 {name} 的申請資料並記錄下一步跟進。此操作不會批准會籍或確認收款。",
       "owner": "個案負責人",
       "unassigned": "未指派",
       "due": "跟進期限（香港時間）",
@@ -2724,8 +3134,14 @@
       "save": "儲存跟進",
       "saving": "儲存中…",
       "saved": "已儲存跟進。",
-      "conflict": "其他職員已更新此個案。你的修改尚未儲存，請重新載入最新版本後再決定。",
+      "conflict": "個案版本已變更，此次請求已被拒絕。請重新載入最新版本，比對保留的欄位後再決定。",
       "error": "暫時無法儲存跟進。請檢查欄位後重試。",
+      "unknown": "暫時未能確認儲存結果。欄位已保留，請先核對儲存結果，再決定下一步。",
+      "checkResult": "核對儲存結果",
+      "checking": "正在核對儲存結果…",
+      "changed": "個案有較新版本。再次儲存前，請重新載入並比對保留的欄位。",
+      "savedRefreshRequired": "已儲存，但未能更新個案畫面。請重新載入核對最新記錄。",
+      "reference": "儲存參考編號",
       "refresh": "重新載入個案",
       "back": "返回申請佇列",
       "timeline": "個案時間線",
@@ -2734,6 +3150,27 @@
       "independent": "申請審批、付款及會籍是三項獨立事實。跟進不會把付款標為已付，亦不會啟用會籍。",
       "applicationCompleted": "已完成",
       "applicationAbandoned": "已放棄",
+      "applicantDetails": "申請人資料",
+      "companyDetails": "公司資料",
+      "name": "申請人姓名",
+      "email": "電郵",
+      "phone": "電話",
+      "jobTitle": "職位",
+      "preferredLanguage": "偏好語言",
+      "onboardingState": "設定進度",
+      "companyDisplayName": "顯示名稱",
+      "companyLegalName": "法定名稱",
+      "companyWebsite": "網站",
+      "companyIndustry": "行業",
+      "companySize": "公司規模",
+      "companyDescription": "業務介紹",
+      "companyNotCreated": "此申請尚未建立公司記錄。",
+      "notProvided": "未提供",
+      "missingData": "缺漏資料",
+      "missingNone": "目前未識別到缺漏資料。",
+      "applicationCreated": "申請建立時間",
+      "applicationUpdated": "申請更新時間",
+      "performedBy": "操作者",
       "missingFields": {
         "displayName": "申請人姓名",
         "phone": "聯絡電話",
@@ -2946,7 +3383,91 @@
       "duplicates": "有 {count} 筆記錄使用此電郵",
       "empty": "沒有符合條件的潛在客戶。",
       "error": "無法載入潛在客戶流程。",
-      "saved": "已更新潛在客戶。"
+      "saved": "已更新潛在客戶。",
+      "board": {
+        "view": {"label": "檢視", "list": "清單", "board": "看板"},
+        "filters": {"owner": "負責人", "anyone": "所有人", "mine": "我的", "source": "來源", "anySource": "所有來源", "overdueOnly": "只顯示逾期的下一步", "includeClosed": "顯示已結案", "apply": "套用"},
+        "columnCount": "此階段共 {count} 位",
+        "emptyColumn": "此階段沒有人。",
+        "unnamed": "未命名聯絡人",
+        "unassigned": "未指派",
+        "ownedBy": "負責人：{name}",
+        "dueOn": "到期日 {date}",
+        "noNextStep": "尚無下一步",
+        "overdue": "已逾期",
+        "inviteOpened": "已開啟入會連結",
+        "applied": "已申請",
+        "moveTo": "移至階段",
+        "move": "移動",
+        "error": "無法載入流程看板。"
+      },
+      "lead": {
+        "back": "所有潛在客戶",
+        "unnamed": "未命名聯絡人",
+        "organisation": "機構",
+        "owner": "負責人",
+        "source": "來源",
+        "stage": "階段",
+        "consent": "WhatsApp 同意",
+        "saved": "已儲存。",
+        "nextStep": {
+          "title": "下一步",
+          "label": "下一步行動",
+          "due": "到期日",
+          "save": "儲存下一步",
+          "overdue": "已逾期",
+          "none": "尚未設定下一步。"
+        },
+        "notes": {
+          "title": "新增備註",
+          "label": "備註",
+          "add": "新增備註"
+        },
+        "invite": {
+          "title": "專屬入會連結",
+          "plan": "會籍計劃",
+          "plans": {"community": "社群", "startup": "個人", "corporate": "企業", "individual": "個人", "platinum": "白金"},
+          "create": "建立入會連結",
+          "linkLabel": "入會連結（只顯示一次）",
+          "copy": "複製連結",
+          "copied": "已複製。",
+          "messageLabel": "個人訊息（選填）",
+          "email": "以電郵發送",
+          "whatsapp": "在 WhatsApp 開啟",
+          "sent": "電郵已發送。",
+          "failed": "電郵未能送達。連結仍然有效，可改用 WhatsApp 或複製連結。",
+          "noEmail": "此聯絡人沒有電郵地址。",
+          "noPhone": "此聯絡人沒有電話號碼。",
+          "error": "未能建立連結。",
+          "supersedeWarning": "此聯絡人已有一條仍然有效的連結。建立新連結後，舊連結將會失效；如對方已開啟舊連結，將失去預填資料，其申請亦不會歸屬於該連結。",
+          "supersedeConfirm": "我明白舊連結將會失效",
+          "latest": "最新連結：{state}",
+          "none": "尚未建立連結。",
+          "state": {"live": "尚未開啟", "opened": "已開啟", "consumed": "已使用", "expired": "已過期", "superseded": "已被新連結取代"}
+        },
+        "timeline": {
+          "title": "時間線",
+          "empty": "暫無記錄。",
+          "system": "系統",
+          "by": "由 {name}",
+          "note": "備註",
+          "stage_change": "階段由 {from} 移至 {to}",
+          "owner_change": "負責人已更改",
+          "next_step": "已設定下一步",
+          "invite_sent": "已發送入會邀請",
+          "invite_opened": "已開啟入會邀請",
+          "applied": "已申請入會",
+          "became_member": "已成為會員"
+        },
+        "related": {
+          "title": "相關資料",
+          "events": "曾以嘉賓身份參加的活動",
+          "intros": "展示平台引薦",
+          "membership": "會籍",
+          "membershipLine": "{plan}（{status}）",
+          "conversation": "WhatsApp 對話"
+        }
+      }
     },
     "campaigns": {
       "reviewContent": "訊息內容",
@@ -3314,7 +3835,7 @@
         "rejected": "已拒絕"
       }
     },
-    "applicationQueue": {"title":"入會申請及付款","description":"每列代表一份申請。相關會籍及最新付款嘗試分開顯示，方便跟進未完成申請及核對付款。","caption":"入會申請工作清單","applicant":"申請人","application":"申請","step":"已儲存步驟","membership":"相關會籍","billing":"最新付款嘗試","updated":"更新時間（香港時間）","none":"未有記錄","empty":"此清單沒有符合條件的申請。","back":"返回會員","views":"申請工作清單","viewsLabels":{"draft":"待完成入會","pending_payment":"待付款","pending_review":"待審批"},"search":"姓名、電郵、機構或申請 ID","invalid":"清單篩選或分頁資料無效。請清除篩選後重試。","unavailable":"暫時無法載入申請清單，請稍後重試。","loading":"正在載入申請…","draft":"草稿","steps":{"profile":"個人資料","company":"機構資料","checkout":"付款","complete":"完成","review":"審批"},"billingStates":{"active":"進行中的付款嘗試","completed":"已完成付款嘗試","abandoned":"已放棄付款嘗試","expired":"已到期付款嘗試"}},
+    "applicationQueue": {"title":"入會申請及付款","description":"每列代表一份申請。相關會籍及最新付款嘗試分開顯示，方便跟進未完成申請及核對付款。","caption":"入會申請工作清單","applicant":"申請人","application":"申請","step":"已儲存步驟","membership":"相關會籍","billing":"最新付款嘗試","updated":"更新時間（香港時間）","none":"未有記錄","empty":"此清單沒有符合條件的申請。","back":"返回會員","views":"申請工作清單","viewsLabels":{"submitted":"已提交","draft":"待完成入會","pending_payment":"待付款","pending_review":"待審批"},"search":"姓名、電郵、機構或申請 ID","sort":"排序","sortNewest":"最近更新","sortOldest":"最早更新","pageSize":"每頁列數","totalMatching":"目前搜尋及狀態共有 {count} 份申請。","invalid":"清單篩選或分頁資料無效。請清除篩選後重試。","unavailable":"暫時無法載入申請清單，請稍後重試。","loading":"正在載入申請…","draft":"草稿","steps":{"profile":"個人資料","company":"機構資料","checkout":"付款","complete":"完成","review":"審批"},"billingStates":{"active":"進行中的付款嘗試","completed":"已完成付款嘗試","abandoned":"已放棄付款嘗試","expired":"已到期付款嘗試"}},
     "batchGrants": {"title":"贈送會籍","formTitle":"準備有限期贈送會籍","description":"選擇明確對象、日期及理由。提交前請檢查每個對象及衝突；此操作不會記錄付款。","back":"返回會員","plan":"會籍計劃","start":"生效時間（香港時間）","expiry":"到期時間（香港時間）","reason":"贈送理由","preview":"預覽贈送會籍","kind":"對象類型","profile":"個人會員檔案","company":"機構","ids":"對象 ID","help":"每行輸入一個可信會員檔案或機構 ID，最多 5000 個。預覽會顯示名稱、計劃名額及衝突。日期適用於所有對象。","disabled":"此環境尚未啟用批量贈送會籍。","success":"已準備贈送會籍。","invalid":"請檢查對象 ID、計劃、日期及理由。","duplicate":"對象已有尚未結束的會籍。","error":"無法準備贈送會籍。請檢查權限後重試。"},
     "imports": {
   "title": "匯入會員資料",
@@ -3336,6 +3857,12 @@
     "displayName": "姓名",
     "email": "電郵",
     "locale": "偏好語言",
+    "tier": "會籍級別",
+    "membershipStatus": "會籍狀態",
+    "expiryAt": "到期日",
+    "renewAt": "續會日",
+    "joinedAt": "入會日",
+    "legacyMemberId": "舊會員編號（不是會員檔案）",
     "planCode": "會籍計劃建議",
     "renewalAt": "續會日期建議",
     "tags": "營運標籤",
@@ -3360,9 +3887,15 @@
   "invalid": "無效",
   "duplicate": "重複",
   "unchanged": "未變更",
+  "wouldCreateMembership": "將建立會籍",
+  "wouldSetExpired": "將標為已過期",
+  "contactOnly": "只建聯絡人",
+  "skipped": "略過",
   "limits": "CSV 或單一工作表 XLSX，最多 10 MiB 及 5000 列。新聯絡人不是已啟用會員；會籍建議不會自動授予權益。",
+  "limitsMembership": "CSV 或單一工作表 XLSX，最多 10 MiB 及 5000 列。在此環境，有效列可建立會籍，已失效列會記為已過期。Associate 列會略過。不會發送電郵，亦不會收款。",
   "downloadErrors": "下載待修正列清單",
   "identityBoundary": "匯入電郵不等於已驗證登入身份，亦不會啟用會籍或取得推廣同意。資料更新邀請須依現有審批流程。",
+  "identityBoundaryMembership": "在此環境，有效及已失效列可寫入會籍紀錄。不會建立登入、不會發送電郵，亦不會收款。舊 IN 會員編號不是會員檔案 ID。",
   "unknownReason": "請對照原有檔案核對此列。",
   "reasons": {
     "PROFILE_ID_INVALID": "會員編號無效。",
@@ -3377,11 +3910,25 @@
     "OWNER_INVALID": "負責職員編號無效。",
     "OWNER_NOT_STAFF": "負責人必須是現有職員。",
     "EMAIL_CANDIDATE_REVIEW": "此電郵符合現有身份或聯絡人。請核對，勿自行合併身份。",
+    "IMPORT_ALREADY_APPLIED": "此列與先前匯入建立的聯絡人相同，不會再寫入。",
     "PROFILE_ID_NOT_MEMBER": "此編號不屬於現有會員檔案。",
     "EMAIL_IDENTITY_CONFLICT": "電郵與此會員編號不符。請核對原有紀錄。",
     "NAME_REQUIRES_REVIEW": "姓名修改須在會員檔案核對；此匯入不能修改身份資料。",
     "RECOMMENDATION_ONLY": "會籍計劃及續費日期只作建議，不會改變權益。",
-    "NO_ALLOWED_CHANGE": "沒有可修改欄位的變更。"
+    "NO_ALLOWED_CHANGE": "沒有可修改欄位的變更。",
+    "LEGACY_MEMBER_ID_NOT_PROFILE": "此舊會員編號不是會員檔案 ID。請對應到舊會員編號，而不是可信會員 ID。",
+    "LEGACY_MEMBER_ID_INVALID": "舊會員編號過長。",
+    "TIER_PLAN_MISMATCH": "會籍級別與計劃建議不符。",
+    "ASSOCIATE_SKIPPED": "Associate 列會略過，不會建立聯絡人或會籍。",
+    "TIER_UNSUPPORTED": "此級別不能寫入會籍。請使用個人、公司或白金。",
+    "STATUS_UNSUPPORTED": "未能辨識此會籍狀態。",
+    "FORMER": "前會員只會匯入為聯絡人。",
+    "NO_AUTH": "未有登入帳戶的舊會員只會匯入為聯絡人。",
+    "STATUS_ABSENT": "未對應會籍狀態，此列只會成為聯絡人。",
+    "MEMBERSHIP_WRITE_PRODUCTION_FORBIDDEN": "正式環境拒絕匯入會籍。",
+    "MEMBERSHIP_WRITE_DISABLED": "此環境尚未啟用會籍匯入。",
+    "MEMBERSHIP_DECISION_INVALID": "已暫存的會籍決定與資料列不符。",
+    "MEMBERSHIP_PLAN_NOT_FOUND": "此資料庫沒有該會籍計劃。"
   }
 },
 "before": "現有",
@@ -3450,7 +3997,7 @@
         "companyChoose": "請從已登記公司中選擇，或清空搜尋。",
         "companySearching": "正在搜尋公司…"},
       "view": "查看",
-      "planCodes": {"community": "社群", "startup": "初創", "corporate": "企業", "patron": "贊助人"},
+      "planCodes": {"community": "社群", "startup": "個人", "corporate": "企業", "patron": "白金", "individual": "個人", "platinum": "白金"},
       "statusCodes": {"active": "有效", "past_due": "逾期未付", "cancel_at_period_end": "期末終止", "pending_review": "待審批", "pending_payment": "待付款", "cancelled": "已取消", "expired": "已過期"},
       "title": "會員",
       "description": "搜尋會員檔案、公司、會籍及參與分數。",
@@ -3497,9 +4044,11 @@
       "nameEn": "名稱（英文）",
       "nameZh": "名稱（繁體中文）",
       "corporate": "企業",
-      "startup": "初創",
+      "startup": "初創（舊有）",
       "community": "社群",
-      "patron": "贊助",
+      "patron": "贊助人（舊有）",
+      "individual": "個人",
+      "platinum": "白金",
       "active": "有效",
       "pastDue": "逾期未付款",
       "pendingReview": "待審核",
@@ -3575,9 +4124,11 @@
       "campaign": "建立推廣活動",
       "plans": {
         "community": "社群",
-        "startup": "初創",
+        "startup": "個人",
         "corporate": "企業",
-        "patron": "贊助"
+        "patron": "白金",
+        "individual": "個人",
+        "platinum": "白金"
       },
       "statuses": {
         "active": "生效",
@@ -3654,6 +4205,11 @@
       "guestIneligible": "這位訪客無法簽到。請檢查報名或活動狀態。",
       "attendeeSearch": "搜尋姓名、電郵或門票編號",
       "attendeeNoMatches": "沒有符合搜尋條件的參加者。",
+      "attendeeTotal": "符合條件的參加者：{count}",
+      "searchEvents": "按標題、slug 或地點搜尋活動",
+      "clearSearch": "清除搜尋",
+      "eventNoMatches": "沒有符合搜尋條件的活動。",
+      "manageAttendees": "管理參加者",
       "resendPass": "重發門票",
       "resending": "正在傳送門票……",
       "resendSuccess": "門票電郵已發送。",
@@ -4120,7 +4676,55 @@
           "at_risk_count": "需跟進會員"
         }
       },
-      "boardDraftLegacyLanguage": "這份歷史報告只有英文正文。"
+      "boardDraftLegacyLanguage": "這份歷史報告只有英文正文。",
+      "leadReportLink": "潛在會員轉化報告",
+      "leadReportLinkDescription": "按來源劃分的漏斗、各負責人成績及邀請轉化為會員的情況。",
+      "leads": {
+        "eyebrow": "管理報告",
+        "title": "潛在會員轉化報告",
+        "description": "查看潛在會員由首次接觸到付費入會的進展（按來源及負責人），以及邀請的轉化成效。",
+        "back": "返回報告",
+        "windowLabel": "報告期間",
+        "window": {"30": "過去 30 日", "90": "過去 90 日", "180": "過去 180 日", "all": "全部時間"},
+        "windowNote": "潛在會員按建立日期計算，邀請按發出日期計算。",
+        "unavailable": "暫時未能載入潛在會員報告。為免零數字造成誤導，以下內容不予顯示，請稍後再試。",
+        "funnelHeading": "按來源劃分的漏斗",
+        "funnelCaption": "期間內建立的潛在會員，按來源及現時階段",
+        "sourceColumn": "來源",
+        "totalColumn": "潛在會員",
+        "memberRate": "成為會員",
+        "emptyFunnel": "此期間沒有潛在會員。",
+        "stage": {"new": "新增", "contacted": "已聯絡", "qualified": "已評估", "applied": "已申請", "member": "已入會", "closed": "已結束"},
+        "source": {"whatsapp": "WhatsApp", "event_guest": "活動賓客", "showcase_intro": "方案展示查詢", "join_abandoned": "未完成入會", "interest_form": "興趣表格", "import": "匯入"},
+        "ownersHeading": "各負責人成績",
+        "ownersCaption": "每位負責人的潛在會員、邀請及轉化",
+        "ownerColumn": "負責人",
+        "unassigned": "未分配",
+        "invitesSentColumn": "已發邀請",
+        "invitesOpenedColumn": "已開啟",
+        "applicationsColumn": "申請",
+        "membersColumn": "會員",
+        "emptyOwners": "此期間沒有負責人資料。",
+        "invitesHeading": "邀請成效",
+        "sent": "已發出",
+        "opened": "已開啟",
+        "applied": "已申請",
+        "paid": "已付費",
+        "joinedFree": "已加入（免費）",
+        "ofSent": "佔已發出的 {percent}",
+        "median": "邀請至付款的中位時間",
+        "medianValue": "{hours} 小時",
+        "noMedian": "暫無",
+        "invitedVsJoinedHeading": "受邀方案與實際加入方案",
+        "invitedColumn": "受邀方案",
+        "joinedColumn": "實際加入",
+        "countColumn": "會員",
+        "emptyPlans": "此期間沒有已付費的邀請。",
+        "plan": {"community": "社群", "startup": "個人", "corporate": "企業", "patron": "白金", "individual": "個人", "platinum": "白金"},
+        "estimateHeading": "歸因首年會費",
+        "estimateLabel": "估算",
+        "estimateNote": "按已加入方案的首年年費標價計算，未與 Stripe 對賬，請勿視為已入賬收入。"
+      }
     },
     "automations": {
       "eyebrow": "自動化營運",
@@ -4365,7 +4969,7 @@
     }
   },
   "MarketingExtras": {
-    "footerTagline": "Technology + Wisdom. Hong Kong + The World."
+    "footerTagline": "科技 + 智慧。香港 + 世界。"
   },
   "OperationsTiming": {
     "heading": "行政工作計時",
@@ -4728,5 +5332,20 @@
     "invalid": "請求無效。",
     "dirty": "目前有未儲存修改。複製已批准草稿前，請先儲存或保留修改。",
     "noHistory": "這個語言未有已儲存草稿。"
+  },
+  "Supplement": {
+    "preview": "發布預覽",
+    "visible": "申請人可見",
+    "publish": "發布補件要求",
+    "respond": "提交回覆",
+    "text": "回覆",
+    "url": "HTTPS 網址",
+    "due": "期限",
+    "saved": "已儲存",
+    "validation": "請檢查回覆，輸入已保留。",
+    "forbidden": "你無權處理此要求。",
+    "conflict": "要求已變更，請重新載入。",
+    "unknown": "結果未明，重試前請查核操作收據。",
+    "receipt": "操作收據"
   }
 }

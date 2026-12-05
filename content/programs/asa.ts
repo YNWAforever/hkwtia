@@ -144,12 +144,14 @@ export const asa: AsaProgram = asaProgramSchema.parse({
       regions: {kind: 'attended', count: 15},
       // The presentation ceremony page says, verbatim, "Full list of Award
       // Winners will be uploaded: https://contest2020.bestasiaapp.hk/" — a bare
-      // url the archive itself writes, and an explicit statement that the
-      // results live there. The microsite was not captured. The 2021-11-23
-      // kick-off page does name four ASA 2020 winners in prose (Visionaries
-      // 777, Pokeguide, SOCIF, InnoSpire Technology) as returning panellists,
-      // with no apps and no categories; `listed` would assert a completeness
-      // that partial set does not have, and the schema cannot qualify it.
+      // url the archive itself writes. The microsite was not captured, and that
+      // host now 301-redirects to an unrelated site, so the page prints the URL
+      // as text and does not link it. Do not substitute another URL. The
+      // 2021-11-23 kick-off page does name four ASA 2020 winners in prose
+      // (Visionaries 777, Pokeguide, SOCIF, InnoSpire Technology) as returning
+      // panellists, with no apps and no categories; `listed` would assert a
+      // completeness that partial set does not have, and the schema cannot
+      // qualify it.
       winners: {kind: 'off-site', url: 'https://contest2020.bestasiaapp.hk/'},
       images: []
     },
@@ -328,8 +330,8 @@ export const asa: AsaProgram = asaProgramSchema.parse({
           // funder: "Organiser WTIA / Sponsor CCIDAHK", beside the HKSAR
           // government mark and a "Government-funded programme" badge.
           src: '/images/programs/ASA24_9.jpg',
-          altEn: 'Eight guests on stage at the 2024 Asia Smart App Awards ceremony, holding award boards and a tenth-anniversary sign.',
-          altZh: '二零二四年亞洲智能應用程式大獎頒獎典禮上，八位嘉賓在台上手持獎項牌及十週年紀念牌。'
+          altEn: 'Eight guests on stage at the Asia Smart App Awards ceremony, holding logo boards and a tenth-anniversary sign.',
+          altZh: '亞洲智能應用程式大獎頒獎典禮上，八位嘉賓在台上手持標誌牌及十週年紀念牌。'
         }
       ]
     },

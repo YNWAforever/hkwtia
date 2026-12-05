@@ -55,15 +55,43 @@ describe("ArchiveStories", () => {
   // records separated by "\n\n", and inside a <p> those breaks collapse to spaces, so
   // the card rendered as one run-on block. It now shows the lead paragraph only, which
   // is what app/[locale]/(public)/about/history/[slug] already uses as its hero lead.
+  // With four cards the lead spans the row and the rest pair up 2 + 1: the fourth sat alone at
+  // half width beside an empty column. It now closes the grid as a mirrored, full-width feature.
+  it("closes an even-count grid with a full-width mirrored card instead of an orphan", async () => {
+    const {ArchiveStories} = await import("@/components/home/archive-stories");
+    render(await ArchiveStories({locale: "en"}));
+
+    const cards = [...document.querySelectorAll(".archive-photo-card")];
+    expect(cards[0]).toHaveClass("archive-photo-feature");
+    expect(cards[0]).not.toHaveClass("archive-photo-feature-reverse");
+    for (const card of cards.slice(1, -1)) expect(card).not.toHaveClass("archive-photo-feature");
+    const last = cards.at(-1)!;
+    if (cards.length % 2 === 0) {
+      expect(last).toHaveClass("archive-photo-feature", "archive-photo-feature-reverse");
+      expect(last.querySelector("img")).toHaveAttribute("sizes", "(min-width: 1121px) 71vw, 100vw");
+    } else {
+      expect(last).not.toHaveClass("archive-photo-feature-reverse");
+    }
+  });
+
   it("renders only the lead paragraph of a multi-paragraph body", async () => {
     const {ArchiveStories} = await import("@/components/home/archive-stories");
     render(await ArchiveStories({locale: "en"}));
 
-    const multiParagraph = featuredOnly(milestones)
+    const shown = featuredOnly(milestones)
       .filter((milestone) => milestone.images.length > 0)
-      .slice(0, 4)
-      .filter((milestone) => milestone.bodyEn.includes("\n\n"));
-    expect(multiParagraph.length).toBeGreaterThan(0);
+      .slice(0, 4);
+    const multiParagraph = shown.filter((milestone) => milestone.bodyEn.includes("\n\n"));
+    // Willy's three highlights are single paragraphs. The lead-only split is still
+    // the card's rule whenever a featured body has a break; with none, each card
+    // shows that single paragraph and nothing is left to spill.
+    if (multiParagraph.length === 0) {
+      expect(shown.length).toBeGreaterThan(0);
+      for (const milestone of shown) {
+        expect(screen.getByText(milestone.bodyEn), milestone.slug).toBeInTheDocument();
+      }
+      return;
+    }
 
     for (const milestone of multiParagraph) {
       const [lead, ...rest] = milestone.bodyEn.split("\n\n");

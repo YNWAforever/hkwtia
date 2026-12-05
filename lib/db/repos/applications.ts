@@ -1,4 +1,5 @@
 import "server-only";
+import {createOwnedApplicationsRepository} from "@/lib/db/repos/owned-applications";
 
 import { randomUUID, createHash } from "node:crypto";
 import { deriveApplicationTriage } from "@/lib/ai/application-triage";
@@ -22,6 +23,7 @@ import {
   type MembershipApplication,
 } from "@/lib/db/server-schema";
 import { forbidden, getDb, requireMember } from "@/lib/db/repos/common";
+import {ensureOpsMembershipPlan} from "@/lib/db/repos/membership-plans";
 
 export type ApplicationInput = Pick<MembershipApplication, "planCode"> &
   Partial<Pick<MembershipApplication, "companyId" | "currentStep" | "status">>;
@@ -58,9 +60,11 @@ function applicationScope(actor: Actor, applicationId: string) {
 const applicationCases = createApplicationCasesRepository();
 
 export const applicationsRepository = {
+  ...createOwnedApplicationsRepository(),
   getApplicationCase: applicationCases.getApplicationCase,
   getApplicationTriage: applicationCases.getApplicationTriage,
   updateApplicationCase: applicationCases.updateApplicationCase,
+  getApplicationCaseSaveResult: applicationCases.getApplicationCaseSaveResult,
   /** Applicant-owned applications only; company access never grants join-resume authority. */
   async listOwned(
     actor: Actor,
@@ -139,6 +143,7 @@ export const applicationsRepository = {
           .limit(1);
         if (existing[0]) return existing[0];
       }
+      await ensureOpsMembershipPlan(tx, input.planCode);
       const created = await tx
         .insert(membershipApplicationsTable)
         .values({
@@ -211,11 +216,52 @@ export const applicationsRepository = {
   ): Promise<MembershipApplication> {
     requireMember(actor);
     const db = await getDb();
+    await ensureOpsMembershipPlan(db, input.planCode);
     const rows = await db
       .insert(membershipApplicationsTable)
       .values({ ...input, applicantUserId: actor.profileId })
       .returning();
     return rows[0];
+  },
+
+  /**
+   * First-touch campaign fields are written once. A later "how did you hear
+   * about us" answer fills `heard_about` only while that column is still empty.
+   * Requires migration 0070. Do not deploy the join form until it is applied.
+   */
+  async recordSignupAttribution(
+    actor: Actor,
+    applicationId: string,
+    attribution: Readonly<{
+      utmSource: string | null;
+      utmMedium: string | null;
+      utmCampaign: string | null;
+      utmTerm: string | null;
+      utmContent: string | null;
+      referralCode: string | null;
+      referrerHost: string | null;
+      landingPath: string | null;
+      heardAbout: string | null;
+    }>,
+  ): Promise<void> {
+    requireMember(actor);
+    const id = z.string().uuid().parse(applicationId);
+    const db = await getDb();
+    await db.execute(sql`
+      UPDATE ${membershipApplicationsTable}
+      SET utm_source = CASE WHEN attribution_captured_at IS NULL THEN COALESCE(utm_source, ${attribution.utmSource}) ELSE utm_source END,
+          utm_medium = CASE WHEN attribution_captured_at IS NULL THEN COALESCE(utm_medium, ${attribution.utmMedium}) ELSE utm_medium END,
+          utm_campaign = CASE WHEN attribution_captured_at IS NULL THEN COALESCE(utm_campaign, ${attribution.utmCampaign}) ELSE utm_campaign END,
+          utm_term = CASE WHEN attribution_captured_at IS NULL THEN COALESCE(utm_term, ${attribution.utmTerm}) ELSE utm_term END,
+          utm_content = CASE WHEN attribution_captured_at IS NULL THEN COALESCE(utm_content, ${attribution.utmContent}) ELSE utm_content END,
+          referral_code = CASE WHEN attribution_captured_at IS NULL THEN COALESCE(referral_code, ${attribution.referralCode}) ELSE referral_code END,
+          referrer_host = CASE WHEN attribution_captured_at IS NULL THEN COALESCE(referrer_host, ${attribution.referrerHost}) ELSE referrer_host END,
+          landing_path = CASE WHEN attribution_captured_at IS NULL THEN COALESCE(landing_path, ${attribution.landingPath}) ELSE landing_path END,
+          heard_about = COALESCE(heard_about, ${attribution.heardAbout}),
+          attribution_captured_at = COALESCE(attribution_captured_at, now()),
+          updated_at = now()
+      WHERE id = ${id} AND applicant_user_id = ${actor.profileId}
+    `);
   },
 
   async update(
@@ -283,8 +329,12 @@ export function createApplicationCasesRepository(
     const applicationId = z.string().uuid().parse(id);
     const db = await load();
     const result = await db.execute(sql`
-      SELECT app.id, app.applicant_user_id, p.display_name, app.company_id,
-        c.display_name AS company_name, app.plan_code, app.status, app.current_step,
+      SELECT app.id, app.applicant_user_id, p.display_name, p.email, p.phone,
+        p.job_title, p.locale, p.onboarding_state, app.company_id,
+        c.display_name AS company_name, c.legal_name AS company_legal_name,
+        c.website AS company_website, c.industry AS company_industry,
+        c.size_band AS company_size_band, c.description AS company_description,
+        app.plan_code, app.status, app.current_step, app.created_at, app.updated_at,
         m.id AS membership_id, m.status AS membership_status,
         attempt.id AS attempt_id, attempt.state AS attempt_state, task.context
       FROM membership_applications app JOIN profiles p ON p.id=app.applicant_user_id
@@ -302,10 +352,44 @@ export function createApplicationCasesRepository(
     if (context && context.applicationId !== applicationId)
       throw Error("APPLICATION_CASE_CONTEXT_INVALID");
     const audits =
-      await db.execute(sql`SELECT id,created_at,actor_type,metadata FROM audit_events
-      WHERE target_type='membership_application' AND target_id=${applicationId}
-        AND action='membership.application.case.updated' ORDER BY created_at DESC,id DESC LIMIT 50`);
+      await db.execute(sql`SELECT audit.id,audit.created_at,audit.actor_type,audit.actor_user_id,
+        actor.display_name AS actor_name,audit.metadata
+      FROM audit_events audit LEFT JOIN profiles actor ON actor.id=audit.actor_user_id
+      WHERE audit.target_type='membership_application' AND audit.target_id=${applicationId}
+        AND audit.action='membership.application.case.updated'
+      ORDER BY audit.created_at DESC,audit.id DESC LIMIT 50`);
     return {
+      profile: {
+        email: row.email === null ? null : String(row.email),
+        phone: row.phone === null ? null : String(row.phone),
+        jobTitle: row.job_title === null ? null : String(row.job_title),
+        locale: String(row.locale),
+        onboardingState: String(row.onboarding_state),
+      },
+      company:
+        row.company_id === null
+          ? null
+          : {
+              id: String(row.company_id),
+              legalName: String(row.company_legal_name),
+              displayName: String(row.company_name),
+              website:
+                row.company_website === null
+                  ? null
+                  : String(row.company_website),
+              industry:
+                row.company_industry === null
+                  ? null
+                  : String(row.company_industry),
+              sizeBand:
+                row.company_size_band === null
+                  ? null
+                  : String(row.company_size_band),
+              description:
+                row.company_description === null
+                  ? null
+                  : String(row.company_description),
+            },
       application: {
         id: applicationId,
         profileId: String(row.applicant_user_id),
@@ -316,6 +400,8 @@ export function createApplicationCasesRepository(
         planCode: String(row.plan_code),
         status: String(row.status),
         step: String(row.current_step),
+        createdAt: new Date(String(row.created_at)).toISOString(),
+        updatedAt: new Date(String(row.updated_at)).toISOString(),
       },
       membership: row.membership_id
         ? {
@@ -345,6 +431,10 @@ export function createApplicationCasesRepository(
           id: String(audit.id),
           at: new Date(String(audit.created_at)).toISOString(),
           actorType: String(audit.actor_type),
+          actorUserId:
+            audit.actor_user_id === null ? null : String(audit.actor_user_id),
+          actorName:
+            audit.actor_name === null ? null : String(audit.actor_name),
           note: metadata.note,
           case: metadata.case,
         };
@@ -362,7 +452,13 @@ export function createApplicationCasesRepository(
       updateApplicationCaseInTransaction(actor, id, patch, tx),
     );
   }
-  return { getApplicationCase, updateApplicationCase, getApplicationTriage };
+  async function getApplicationCaseSaveResult(actor: Actor, id: string, requestId: string) {
+    requireAdmin(actor);
+    const db = await load();
+    const receipt = await readCaseSaveReceipt(actor, z.string().uuid().parse(id), z.string().uuid().parse(requestId), db);
+    return receipt ? { version: receipt.version } : null;
+  }
+  return { getApplicationCase, updateApplicationCase, getApplicationTriage, getApplicationCaseSaveResult };
 }
 
 export type ApplicationFactsExecutor = Readonly<{
@@ -378,6 +474,34 @@ function applicationFactRows(result: unknown): Record<string, unknown>[] {
   )
     return result.rows as Record<string, unknown>[];
   throw Error("APPLICATION_FACT_SQL_RESULT_INVALID");
+}
+async function readCaseSaveReceipt(actor: Actor, id: string, requestId: string, tx: ApplicationFactsExecutor) {
+  requireAdmin(actor);
+  const row = applicationFactRows(await tx.execute(sql`
+    SELECT metadata FROM audit_events
+    WHERE target_type='membership_application' AND target_id=${id}
+      AND action='membership.application.case.updated' AND actor_user_id=${actor.profileId}
+      AND metadata->>'requestId'=${requestId}
+    LIMIT 1
+  `))[0];
+  if (!row) return null;
+  const receipt = z.object({
+    requestHash: z.string().regex(/^[a-f0-9]{64}$/),
+    case: applicationCaseContextSchema,
+  }).parse(row.metadata);
+  if (receipt.case.applicationId !== id) throw Error("APPLICATION_CASE_CONTEXT_INVALID");
+  return { version: receipt.case.caseVersion, hash: receipt.requestHash };
+}
+
+function caseRequestHash(patch: ApplicationCasePatch) {
+  return createHash("sha256").update(JSON.stringify({
+    expectedVersion: patch.expectedVersion,
+    ownerProfileId: patch.ownerProfileId,
+    dueAt: patch.dueAt,
+    missingFields: patch.missingFields?.slice().sort(),
+    nextActionCode: patch.nextActionCode,
+    note: patch.note,
+  })).digest("hex");
 }
 /** Reads the same application case in its caller's transaction. Only minimal states, field decisions and hashes leave this boundary. */
 export async function readApplicationTriageSource(
@@ -515,6 +639,16 @@ export async function updateApplicationCaseInTransaction(
     ),
   )[0];
   if (!app) throw Error("APPLICATION_NOT_FOUND");
+  // Serialize receipts under the same application lock as the case CAS.
+  // An exact replay acknowledges its original commit; another tab still uses CAS.
+  const requestHash = parsed.requestId ? caseRequestHash(parsed) : undefined;
+  if (parsed.requestId) {
+    const receipt = await readCaseSaveReceipt(actor, applicationId, parsed.requestId, tx);
+    if (receipt) {
+      if (receipt.hash !== requestHash) throw Error("APPLICATION_CASE_REQUEST_MISMATCH");
+      return { version: receipt.version };
+    }
+  }
   const key = "membership-application:" + applicationId;
   const task = applicationFactRows(
     await tx.execute(
@@ -563,6 +697,6 @@ export async function updateApplicationCaseInTransaction(
       sql`INSERT INTO staff_tasks(profile_id,kind,dedupe_key,summary_code,context,status,resolved_at,resolved_by_profile_id) VALUES(${app.applicant_user_id},'membership_application',${key},${context.nextActionCode},${encoded}::jsonb,CASE WHEN ${context.nextActionCode}='follow_up_complete' THEN 'resolved'::staff_task_status ELSE 'open'::staff_task_status END,CASE WHEN ${context.nextActionCode}='follow_up_complete' THEN now() ELSE NULL END,CASE WHEN ${context.nextActionCode}='follow_up_complete' THEN ${actor.profileId} ELSE NULL END)`,
     );
   await tx.execute(sql`INSERT INTO audit_events(actor_type,actor_user_id,action,target_type,target_id,metadata)
-        VALUES(${actor.kind},${actor.profileId},'membership.application.case.updated','membership_application',${applicationId},${JSON.stringify({ previousVersion: parsed.expectedVersion, case: context, note: parsed.note ?? null })}::jsonb)`);
+        VALUES(${actor.kind},${actor.profileId},'membership.application.case.updated','membership_application',${applicationId},${JSON.stringify({ previousVersion: parsed.expectedVersion, case: context, note: parsed.note ?? null, ...(parsed.requestId ? { requestId: parsed.requestId, requestHash } : {}) })}::jsonb)`);
   return { version: context.caseVersion };
 }

@@ -432,8 +432,78 @@
     {
       "idx": 62,
       "version": "7",
-      "when": 1791112074669,
-      "tag": "0062_complete_paid_applications",
+      "when": 1791461390167,
+      "tag": "0062_company_directory_visible_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1791646018042,
+      "tag": "0063_lead_pipeline",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1791654376312,
+      "tag": "0064_lead_reminders_job",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1792002705463,
+      "tag": "0065_portal_seat_batches",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1792995522216,
+      "tag": "0066_application_supplements",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1792996785920,
+      "tag": "0067_owned_application_paging",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1793308800000,
+      "tag": "0068_organisation_application_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1793312400000,
+      "tag": "0069_ops_plan_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1793480000000,
+      "tag": "0070_signup_attribution",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1793908075729,
+      "tag": "0071_media_and_press_route",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1793908075730,
+      "tag": "0072_complete_paid_applications",
       "breakpoints": true
     }
   ]

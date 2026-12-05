@@ -19,15 +19,12 @@ describe("buildOrganizationData", () => {
     // production return type, so callers still get the honest, broader schema-dts type.
     const data = buildOrganizationData() as WithContext<Exclude<Organization, string>>;
 
-    expect(data.alternateName).toEqual(["WiseTech Hong Kong", "HKWTA", "WTIA"]);
+    expect(data.alternateName).toEqual(["WTIA", "香港無線科技商會", "HKWTIA"]);
+    expect(data.alternateName).not.toContain("WiseTech Hong Kong");
+    expect(JSON.stringify(data)).not.toMatch(/\bHKWTA\b/);
     expect(data.email).toBe(siteConfig.contact.email);
-    expect(data.telephone).toBe(siteConfig.contact.phone);
-    expect(data.address).toMatchObject({
-      "@type": "PostalAddress",
-      streetAddress: siteConfig.contact.addressLines.slice(0, -1).join(", "),
-      addressLocality: siteConfig.contact.addressLines.at(-1),
-      addressCountry: "HK",
-    });
+    expect(data.telephone).toBeUndefined();
+    expect(data.address).toBeUndefined();
   });
 });
 

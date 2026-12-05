@@ -11,7 +11,7 @@ import {industryTagLabel} from "@/config/industry-tags";
 import type {AppLocale} from "@/i18n/routing";
 import {companyProfilesRepository} from "@/lib/db/repos/company-profiles";
 import {formatEventDate} from "@/lib/home/format-event-date";
-import {isPrivateMediaDeliveryUrl} from "@/lib/media/url";
+import {isPrivateMediaDeliveryUrl, mediaDeliverySrc} from "@/lib/media/url";
 import {localeText} from "@/lib/members/public";
 import type {MembershipPlanCode} from "@/lib/membership/constants";
 import {brandedTitle, buildPageMetadata} from "@/lib/metadata";
@@ -31,15 +31,15 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   if (!profile) {
     // Unknown, unpublished or malformed slug: the page 404s, but the metadata still renders, so
     // it reads the directory's own branded pair rather than naming a company we will not show.
-    return buildPageMetadata({locale, pathname: `/members/${slug}`, title: t("metaTitle"), description: t("metaDescription"), image: ogImagePath({kind: "member", title: t("metaTitle"), eyebrow: t("eyebrow"), imageUrl: null})});
+    return buildPageMetadata({locale, pathname: `/members/${slug}`, title: t("metaTitle"), description: t("metaDescription"), image: ogImagePath({kind: "member", title: t("metaTitle"), eyebrow: t("eyebrow"), imageUrl: null, locale})});
   }
   return buildPageMetadata({
     locale,
     pathname: `/members/${profile.slug}`,
     title: brandedTitle(locale, profile.name),
     description: localeText(profile.tagline, locale) ?? localeText(profile.description, locale) ?? t("metaDescription"),
-    // The member's logo, contained on a light ground rather than cropped under a scrim.
-    image: ogImagePath({kind: "member", title: profile.name, eyebrow: t("eyebrow"), imageUrl: profile.logoUrl ?? null}),
+    // Share cards are the navy wordmark. The member logo is not painted on them.
+    image: ogImagePath({kind: "member", title: profile.name, eyebrow: t("eyebrow"), imageUrl: profile.logoUrl ?? null, locale}),
   });
 }
 
@@ -77,7 +77,7 @@ export default async function MemberDetailPage({params}: Props) {
       <h2 className="sr-only" id="member-profile-title">{profile.name}</h2>
       {profile.logoUrl ? (
         <div className="partner-record-logo">
-          <Image alt={profile.name} height={202} src={profile.logoUrl} unoptimized={isPrivateMediaDeliveryUrl(profile.logoUrl)} width={320} />
+          <Image alt={profile.name} height={202} src={mediaDeliverySrc(profile.logoUrl, 640)} unoptimized={isPrivateMediaDeliveryUrl(profile.logoUrl)} width={320} />
         </div>
       ) : null}
       <div className="flex flex-wrap gap-2">

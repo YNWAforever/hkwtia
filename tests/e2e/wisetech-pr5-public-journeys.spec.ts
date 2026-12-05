@@ -93,24 +93,21 @@ test("keeps the bilingual Membership catalog honest without repository credentia
       // was a bare `<p role="status">{t("unavailable")}</p>` with no second sentence, which is
       // what this string used to assert; it now has to match the concatenated text content of
       // both nodes, in source order.
-      unavailable: "Membership is currently unavailableAvailable fees and billing options reflect the current membership catalog.",
+      unavailable: "Membership is currently unavailableAnnual fees: Individual HK$500, Corporate HK$1,800, Platinum HK$4,800.",
       faq: "Membership FAQ",
     },
     {
       path: "/zh/membership",
       title: "會員級別",
-      unavailable: "會員計劃暫時未能提供現行會費及付款週期以目前會員目錄為準。",
+      unavailable: "會員計劃暫時未能提供年費：個人 HK$500、企業 HK$1,800、白金 HK$4,800。",
       faq: "會員常見問題",
     },
   ] as const) {
     const response = await page.goto(membershipCase.path);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", {name: membershipCase.title})).toBeVisible();
-    // Scoped to the page's own landmark: the WP-2 footer newsletter island mounts a second,
-    // idle `role="status"` region on every public route and never unmounts it, deliberately --
-    // a live region the reader's software first meets when its text arrives may never announce
-    // that text (components/layout/footer-newsletter.tsx:86-94). The shell's region is not this
-    // case's subject; the catalog's own unavailable notice is.
+    // Scoped to the page's own landmark. The shell's region is not this case's subject;
+    // the catalog's own unavailable notice is.
     await expect(page.locator("main#main-content").getByRole("status")).toHaveText(membershipCase.unavailable);
     await expect(page.getByRole("heading", {name: membershipCase.faq})).toBeVisible();
   }
@@ -127,7 +124,7 @@ test("opens Contact Concierge, focuses the message, and restores the launcher af
   // The subject is the contact page's own ContactConciergeLauncher, not the shell's fixed
   // launcher: this case belongs to the /contact journey, and before WP-2 the role query named
   // only that button because `Concierge.launcher` still read "Ask WTIA". Task 1 renamed it to
-  // match `Contact.conciergeLauncher`, so two controls now answer to "Ask WiseTech" on this
+  // match `Contact.conciergeLauncher`, so two controls now answer to "Ask WTIA" on this
   // route. That duplicate accessible name is intentional -- one name for one action, repeated
   // by the shell -- so the fix is to scope the query to the page's own landmark, the same way
   // the Membership case above does, and not to rename either control.
@@ -135,7 +132,7 @@ test("opens Contact Concierge, focuses the message, and restores the launcher af
   // Scoping is not about focus return: both controls restore focus after Escape, because
   // ContactConciergeLauncher focuses itself before opening the panel
   // (components/marketing/contact-concierge-launcher.tsx:9).
-  const launcher = page.locator("main#main-content").getByRole("button", {name: "Ask WiseTech"});
+  const launcher = page.locator("main#main-content").getByRole("button", {name: "Ask WTIA"});
   await launcher.click();
 
   await expect(page.getByRole("dialog", {name: "WTIA Concierge"})).toBeVisible();

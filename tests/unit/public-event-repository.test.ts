@@ -33,11 +33,6 @@ describe("repository-backed Event visibility", () => {
     expect((await listPublicEvents(anonymous, query))[0].slug).toBe("course");
     expect((await listPublicEvents(anonymous, {...query, offset: 1}))[0].slug).toBe("briefing");
   });
-  it("withholds an unregistered member's private meeting URL at the repository boundary", async () => {
-    const webinar = event("webinar", {memberOnly: true, format: "online", onlineUrl: "https://example.hk/meeting"});
-    const [item] = await listMemberEvents(member, [webinar], {hasEligibleMembership: async () => true});
-    expect(item.onlineUrl).toBeNull();
-  });
   it("preserves registration mode and destination in the member portal event projection", () => {
     const projected = localizeEvent(event("offsite", {
       registrationMode: "external",

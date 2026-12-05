@@ -19,18 +19,21 @@ export function buildOrganizationData(): WithContext<Organization> {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: siteConfig.name,
-    alternateName: ['WiseTech Hong Kong', 'HKWTA', 'WTIA'],
+    // Willy Approve t341s1501: drop WiseTech, correct HKWTA → HKWTIA, this order only.
+    alternateName: ['WTIA', '香港無線科技商會', 'HKWTIA'],
     description: siteConfig.defaultDescription,
     url: absoluteUrl('/'),
     logo: absoluteUrl(siteConfig.defaultImage),
     email: contact.email,
     ...(contact.phone ? {telephone: contact.phone} : {}),
-    address: {
-      '@type': 'PostalAddress',
+    // Address stays out of JSON-LD while Q11 is unconfirmed. An empty list must not
+    // emit a postal address built from nothing.
+    ...(contact.addressLines.length > 0 ? {address: {
+      '@type': 'PostalAddress' as const,
       streetAddress: contact.addressLines.slice(0, -1).join(', '),
       addressLocality: contact.addressLines.at(-1),
       addressCountry: 'HK',
-    },
+    }} : {}),
   };
 }
 

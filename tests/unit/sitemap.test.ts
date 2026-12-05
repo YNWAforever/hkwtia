@@ -1,4 +1,8 @@
+import {readFileSync} from "node:fs";
+
 import {beforeEach, describe, expect, it, vi} from "vitest";
+
+import {fileMtime} from "@/lib/seo/sitemap-lastmod";
 
 const publicPosts = vi.hoisted(() => ({
   listPublishedBuildLogs: vi.fn(),
@@ -40,7 +44,7 @@ describe("published build logs in the sitemap", () => {
     companyProfiles.listPublishedSlugs.mockResolvedValue([]);
   });
 
-  it("adds both localized URLs for each published build-log slug", async () => {
+  it("does not add build-log slugs to the sitemap", async () => {
     publicPosts.listPublishedBuildLogs.mockResolvedValue([
       {
         slug: "static-update",
@@ -60,23 +64,18 @@ describe("published build logs in the sitemap", () => {
 
     const urls = (await sitemap()).map((entry) => entry.url);
 
-    expect(urls).toEqual(expect.arrayContaining([
+    expect(urls).not.toEqual(expect.arrayContaining([
       "http://localhost:3000/news/m4-ai-ops-dashboard",
       "http://localhost:3000/zh/news/m4-ai-ops-dashboard",
     ]));
-    expect(
-      urls.filter((url) => url === "http://localhost:3000/news/static-update"),
-    ).toHaveLength(1);
-    expect(
-      urls.filter(
-        (url) => url === "http://localhost:3000/zh/news/static-update",
-      ),
-    ).toHaveLength(1);
+    expect(urls.filter((url) => url.includes("static-update"))).toHaveLength(0);
   });
 
-  it("reports a dynamic-source outage instead of publishing a partial 200 sitemap", async () => {
+  it("does not publish build logs, and a build-log read failure cannot blank the sitemap", async () => {
     publicPosts.listPublishedBuildLogs.mockRejectedValue(new Error("TRANSIENT_DATABASE_READ"));
-    await expect(sitemap()).rejects.toThrow("TRANSIENT_DATABASE_READ");
+    const urls = (await sitemap()).map((entry) => entry.url);
+    expect(urls.some((url) => url.includes("/news/m4-ai-ops-dashboard"))).toBe(false);
+    expect(publicPosts.listPublishedBuildLogs).not.toHaveBeenCalled();
   });
 
   it("adds both localized URLs for each published showcase slug", async () => {
@@ -113,6 +112,22 @@ describe("published build logs in the sitemap", () => {
         expect(entry.alternates.languages["x-default"]).toBe(entry.alternates.languages.en);
       }
     }
+  });
+
+  it("sets lastmod from file mtime or a content timestamp, never a handwritten date", async () => {
+    publicPosts.listPublishedBuildLogs.mockResolvedValue([]);
+    publicPosts.listPublishedNews.mockResolvedValue([
+      {slug: "harbour-note", title: "Harbour note", publishedAt: new Date("2026-08-01T00:00:00.000Z"), author: "WTIA"},
+    ]);
+    const entries = await sitemap();
+    const home = entries.find((entry) => entry.url === "http://localhost:3000/")!;
+    const news = entries.find((entry) => entry.url === "http://localhost:3000/news/harbour-note")!;
+    expect(home.lastModified).toEqual(fileMtime("app/[locale]/(public)/page.tsx"));
+    expect(news.lastModified).toEqual(new Date("2026-08-01T00:00:00.000Z"));
+    expect(entries.every((entry) => entry.lastModified instanceof Date)).toBe(true);
+    const source = readFileSync("app/sitemap.ts", "utf8");
+    expect(source).not.toMatch(/lastModified:\s*["']20\d{2}-/);
+    expect(source).not.toMatch(/new Date\(\s*["']20/);
   });
 });
 

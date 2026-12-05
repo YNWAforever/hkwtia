@@ -1,7 +1,7 @@
 import {Suspense} from "react";
 import {getTranslations} from "next-intl/server";
 
-import {DesktopMegaNavigation} from "@/components/layout/desktop-mega-navigation";
+import {DesktopNavGate} from "@/components/layout/desktop-nav-gate";
 import {DualBrandLockup} from "@/components/layout/dual-brand-lockup";
 import {HeaderShell} from "@/components/layout/header-shell";
 import {LocaleSwitcher} from "@/components/layout/locale-switcher";
@@ -53,9 +53,14 @@ export async function SiteHeader({locale, hasAnnouncement = false, navigationPen
   return (
     <HeaderShell hasAnnouncement={hasAnnouncement}>
       <div className="header-inner" inert={navigationPending} aria-hidden={navigationPending || undefined}>
+        {/* V20: the header mark preloads. Next 16 uses `preload` (`priority` is
+            deprecated). An earlier homepage trace (run 40850403806) left this lazy
+            because the hero photograph was the LCP element. The hero still sets
+            its own fetchpriority. The footer and the closed mobile sheet stay lazy. */}
         <DualBrandLockup labels={brand} priority />
         <Suspense fallback={<div aria-hidden="true" className="desktop-nav" />}>
-          {navigationPending ? <div aria-hidden="true" className="desktop-nav" /> : <DesktopMegaNavigation
+          {navigationPending ? <div aria-hidden="true" className="desktop-nav" /> : <DesktopNavGate
+            locale={locale}
             groups={navigation.groups}
             primaryLabel={t("primaryLabel")}
             exploreLabel={t("explore")}
@@ -64,8 +69,10 @@ export async function SiteHeader({locale, hasAnnouncement = false, navigationPen
         </Suspense>
         <div className="header-actions">
           {/* No search surface exists yet (spec §4.4 SearchPage row); the icon opens the
-              showcase, which is the only place a reader can look records up today. */}
-          <Link className="search-link" href="/showcase" aria-label={t("search")}>
+              showcase, which is the only place a reader can look records up today.
+              prefetch is off on these in-viewport links: the homepage trace prefetched
+              /join and /member-login while the hero was still loading. */}
+          <Link className="search-link" href="/showcase" aria-label={t("search")} prefetch={false}>
             <span aria-hidden="true">⌕</span>
           </Link>
           <LocaleSwitcher
@@ -77,11 +84,11 @@ export async function SiteHeader({locale, hasAnnouncement = false, navigationPen
             switchToChineseLabel={mobileLabels.switchToChinese}
           />
           <WhatsAppLink className="signin-link" label={tWhatsApp("chat")} locale={locale} prefill={tWhatsApp("prefill.header")} source="header" />
-          <Link className="signin-link member-login-link" href={navigation.memberPortal.href}>
+          <Link className="signin-link member-login-link" href={navigation.memberPortal.href} prefetch={false}>
             {navigation.memberPortal.label}
           </Link>
           {/* Plain Link, not ActionLink: the donor's header button carries no arrow (errata E-16). */}
-          <Link className="button button-small" href={navigation.actions.join.href}>
+          <Link className="button button-small" href={navigation.actions.join.href} prefetch={false}>
             {navigation.actions.join.label}
           </Link>
           <Suspense fallback={<div aria-hidden="true" className="mobile-trigger" />}>

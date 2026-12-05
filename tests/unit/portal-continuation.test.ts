@@ -7,9 +7,10 @@ import {
 } from "@/lib/portal/continuation";
 
 describe("PORTAL_CONTINUATIONS", () => {
-  it("lists the static portal pages and configured member tools", () => {
+  it("lists exactly the Portal's 12 static destinations", () => {
     expect(PORTAL_CONTINUATIONS).toEqual([
       "/portal",
+      "/portal/applications",
       "/portal/profile",
       "/portal/company",
       "/portal/company/listing",
@@ -17,9 +18,9 @@ describe("PORTAL_CONTINUATIONS", () => {
       "/portal/billing",
       "/portal/documents",
       "/portal/events",
+      "/portal/events/my",
       "/portal/directory",
       "/portal/tools",
-      "/portal/tools/content-calendar",
     ]);
   });
 
@@ -29,6 +30,17 @@ describe("PORTAL_CONTINUATIONS", () => {
 });
 
 describe("isPortalContinuation", () => {
+  it("preserves only validated company and seat-batch context across sign-in", () => {
+    const company = "11111111-1111-4111-8111-111111111111", batch = "22222222-2222-4222-8222-222222222222";
+    for (const path of ["/portal/company", "/portal/company/listing", "/portal/company/seats"]) {
+      expect(parsePortalContinuation(`${path}?companyId=${company}`)).toBe(`${path}?companyId=${company}`);
+    }
+    const target = `/portal/company/seats?companyId=${company}&batchId=${batch}`;
+    expect(parsePortalContinuation(target)).toBe(target);
+    for (const invalid of [`${target}&next=/admin`, `${target}&companyId=${company}`, `/portal/profile?companyId=${company}`, `/portal/company?companyId=${company}&batchId=${batch}`, "/portal/company?companyId=https://evil.test"]) {
+      expect(parsePortalContinuation(invalid)).toBe("/portal");
+    }
+  });
   it("accepts every listed destination", () => {
     for (const path of PORTAL_CONTINUATIONS) {
       expect(isPortalContinuation(path)).toBe(true);
@@ -79,17 +91,38 @@ describe("member event deep links", () => {
   it("returns to the chosen event editor or private checkout after sign-in", () => {
     expect(parsePortalContinuation("/portal/events/new")).toBe("/portal/events/new");
     expect(parsePortalContinuation(`/portal/events/${EVENT}/edit`)).toBe(`/portal/events/${EVENT}/edit`);
-    expect(parsePortalContinuation(`/portal/events/${EVENT}/tickets`)).toBe(`/portal/events/${EVENT}/tickets`);
+    expect(parsePortalContinuation(`/portal/events/${EVENT}`)).toBe(`/portal/events/${EVENT}`);
     expect(isPortalContinuation(`/portal/events/${EVENT.toUpperCase()}/edit`)).toBe(true);
   });
 
-  it("rejects malformed event destinations", () => {
+  it("preserves private event and own-order destinations while rejecting unrelated query strings", () => {
+    expect(isPortalContinuation(`/portal/events/${EVENT}`)).toBe(true);
+    expect(isPortalContinuation(`/portal/orders/${EVENT}`)).toBe(true);
+    expect(isPortalContinuation(`/portal/orders/${EVENT}?ticket=received`)).toBe(false);
+    expect(isPortalContinuation("/portal/orders/https://evil.test")).toBe(false);
+  });
+  it("rejects malformed member event destinations", () => {
     expect(parsePortalContinuation("/portal/events/not-a-uuid/edit")).toBe("/portal");
-    expect(isPortalContinuation(`/portal/events/${EVENT}`)).toBe(false);
     expect(isPortalContinuation(`/portal/events/${EVENT}/edit/`)).toBe(false);
     expect(isPortalContinuation(`/portal/events/${EVENT}/edit?x=1`)).toBe(false);
     expect(isPortalContinuation("/portal/events/new/../../admin")).toBe(false);
     // Version nibble must be 4: a uuid-shaped but non-v4 id is not one of ours.
     expect(isPortalContinuation("/portal/events/22222222-2222-1222-8222-222222222222/edit")).toBe(false);
+  });
+});
+
+describe("member application deep links", () => {
+  const APPLICATION = "33333333-3333-4333-8333-333333333333";
+
+  it("returns a signed-out member to the exact application detail they requested", () => {
+    expect(parsePortalContinuation(`/portal/applications/${APPLICATION}`)).toBe(`/portal/applications/${APPLICATION}`);
+    expect(isPortalContinuation(`/portal/applications/${APPLICATION.toUpperCase()}`)).toBe(true);
+  });
+
+  it("rejects malformed or non-v4 application destinations", () => {
+    expect(parsePortalContinuation("/portal/applications/not-a-uuid")).toBe("/portal");
+    expect(isPortalContinuation("/portal/applications/33333333-3333-1333-8333-333333333333")).toBe(false);
+    expect(isPortalContinuation(`/portal/applications/${APPLICATION}/edit`)).toBe(false);
+    expect(isPortalContinuation(`/portal/applications/${APPLICATION}?next=/admin`)).toBe(false);
   });
 });

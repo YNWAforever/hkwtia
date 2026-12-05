@@ -79,8 +79,6 @@ const publicJourneyKeys = [
   'Contact.routes.membership.description',
   'Contact.routes.showcase.title',
   'Contact.routes.showcase.description',
-  'Contact.routes.launchpad.title',
-  'Contact.routes.launchpad.description',
   'Contact.conciergeTitle',
   'Contact.conciergeDescription',
   'Contact.conciergeLauncher',
@@ -140,12 +138,12 @@ describe('message bundles', () => {
     });
     expect(en.Navigation.actions).toEqual({
       findEvent: "Find an event",
-      join: "Join WiseTech",
+      join: "Join WTIA",
       memberSignIn: "Member sign in",
     });
     expect(zh.Navigation.actions).toEqual({
       findEvent: "尋找活動",
-      join: "加入 WiseTech",
+      join: "加入 WTIA",
       memberSignIn: "會員登入",
     });
   });

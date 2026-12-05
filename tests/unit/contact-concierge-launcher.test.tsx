@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 
 import {fireEvent, render, screen} from "@testing-library/react";
-import {NextIntlClientProvider} from "next-intl";
+import type {ReactNode} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {describe, expect, it, vi} from "vitest";
 
@@ -17,14 +17,19 @@ vi.mock("next-intl/server", () => ({
   setRequestLocale: () => undefined,
   getTranslations: async () => (key: string) => key,
 }));
+// Task 19: the rewritten Contact page's PageHero and InnerCardGrid render the real
+// @/i18n/navigation Link, which reads useLocale() from a next-intl context this suite's plain
+// renderToStaticMarkup call provides no NextIntlClientProvider for. Same situation and same
+// fix as Task 17's m6-launchpad-page.test.tsx and launchpad-partner-cutover.test.tsx: project
+// to a plain <a>, which is all this suite's own assertions (on rendered href values) need.
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({children, href, ...props}: {children: ReactNode; href: string}) => <a href={href} {...props}>{children}</a>,
+}));
 
 async function renderContact(locale: "en" | "zh-HK"): Promise<string> {
-  const page = await ContactPage({params: Promise.resolve({locale})});
-  return renderToStaticMarkup(
-    <NextIntlClientProvider locale={locale} messages={{}} timeZone="Asia/Hong_Kong">
-      {page}
-    </NextIntlClientProvider>,
-  );
+  return renderToStaticMarkup(await ContactPage({
+    params: Promise.resolve({locale}),
+  }));
 }
 
 describe("Contact durable journeys and Concierge launcher", () => {
@@ -33,22 +38,23 @@ describe("Contact durable journeys and Concierge launcher", () => {
     const zh = await renderContact("zh-HK");
 
     expect(en).toContain('href="mailto:contact@hkwtia.org"');
-    expect(siteConfig.contact.phone).toBeDefined();
-    expect(en).toContain(`href="tel:${siteConfig.contact.phone!.replace(/\s/g, "")}"`);
-    expect(en).toContain(siteConfig.contact.phone!);
-    // Config-derived assertions above would still pass if config/site.ts itself carried a typo
-    // (e.g. a transposed digit) — this literal is the one check that would catch that.
-    expect(en).toContain('+852 2989 9164');
+    expect(siteConfig.contact.phone).toBeUndefined();
+    expect(en).not.toContain('href="tel:');
+    expect(en).not.toContain("+852 2989 9164");
+    expect(en).not.toContain("KOHO");
     expect(en).toContain('href="/events"');
     expect(en).toContain('href="/membership"');
     expect(en).toContain('href="/showcase"');
-    expect(en).toContain('href="/launchpad"');
+    expect(en).not.toContain('href="/launchpad"');
     expect(en).not.toMatch(/<form\b/);
 
-    expect(zh).toContain('href="/zh/events"');
-    expect(zh).toContain('href="/zh/membership"');
-    expect(zh).toContain('href="/zh/showcase"');
-    expect(zh).toContain('href="/zh/launchpad"');
+    // The Link is mocked to a plain <a>, so these are the hrefs handed to it. The real Link adds
+    // /zh itself; these assertions once pinned "/zh/events", and production served /zh/zh/events.
+    expect(zh).toContain('href="/events"');
+    expect(zh).toContain('href="/membership"');
+    expect(zh).toContain('href="/showcase"');
+    expect(zh).not.toContain('href="/launchpad"');
+    expect(zh).not.toContain('href="/zh/zh/');
     expect(zh).not.toMatch(/<form\b/);
   });
 
@@ -125,28 +131,26 @@ describe("Contact durable journeys and Concierge launcher", () => {
     const zh = JSON.parse(readFileSync("messages/zh-HK.json", "utf8")).Contact;
 
     expect(en).toMatchObject({
-      address: "4/F, KOHO, 73-75 Hung To Road, Kwun Tong, Hong Kong",
+      address: "contact@hkwtia.org",
       routesTitle: "Choose the right next step",
       routes: {
         events: {title: "Events and activities"},
         membership: {title: "Membership"},
         showcase: {title: "Members and solutions"},
-        launchpad: {title: "Launch Pad"},
       },
-      conciergeLauncher: "Ask WiseTech",
+      conciergeLauncher: "Ask WTIA",
     });
     expect(zh).toMatchObject({
-      address: "香港觀塘鴻圖道 73-75 號 KOHO 4 樓",
+      address: "contact@hkwtia.org",
       routesTitle: "選擇合適的下一步",
       routes: {
         events: {title: "活動及交流"},
         membership: {title: "會員計劃"},
         showcase: {title: "會員及方案"},
-        launchpad: {title: "創科起動"},
       },
       // Unified with Concierge.launcher in 4158b40: the shell launcher and this page's
       // launcher are the same control to a reader, so they carry one label.
-      conciergeLauncher: "問 WiseTech",
+      conciergeLauncher: "問 WTIA",
     });
   });
 });

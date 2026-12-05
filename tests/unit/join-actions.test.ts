@@ -1,13 +1,15 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
 const authState = vi.hoisted(() => ({input: null as null | {email: string; callbackURL?: string}}));
-const redirectState = vi.hoisted(() => ({url: null as string | null}));
+const redirectState = vi.hoisted(() => ({url: null as string | null, order: [] as string[], attributed: [] as unknown[][]}));
+const brState = vi.hoisted(() => ({staged: [] as unknown[][], read: [] as unknown[][], saved: [] as unknown[][], cleaned: 0}));
 const billingState = vi.hoisted(() => ({scoped: true, calls: [] as unknown[][], sessionCalls: [] as unknown[][]}));
 const repoState = vi.hoisted(() => ({
   application: {id: "application-a", applicantUserId: "user-a", companyId: null as string | null, planCode: "startup", currentStep: "company", status: "draft"},
   company: {id: "company-a", legalName: "Acme Limited", displayName: "Acme"},
   profile: {id: "user-a", displayName: "Member A", phone: null, jobTitle: null, locale: "en", email: "member-a@example.test"},
   linkedContactInput: null as null | Record<string, unknown>,
+  profileWrite: null as null | Record<string, unknown>,
   createdCompanyInput: null as null | Record<string, unknown>,
   updatedCompanyInput: null as null | Record<string, unknown>,
   completedInput: null as null | Record<string, unknown>,
@@ -26,7 +28,7 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({"x-vercel-forwarded-for": "203.0.113.9"}),
 }));
 vi.mock("next/navigation", () => ({
-  redirect: (url: string) => { redirectState.url = url; throw new Error("NEXT_REDIRECT"); },
+  redirect: (url: string) => { redirectState.url = url; redirectState.order.push("redirect"); throw new Error("NEXT_REDIRECT"); },
 }));
 vi.mock("@/lib/auth/server", () => ({
   auth: {signIn: {magicLink: async (input: {email: string; callbackURL?: string}) => {
@@ -37,12 +39,24 @@ vi.mock("@/lib/auth/server", () => ({
 vi.mock("@/lib/auth/actor", () => ({requireActor: async () => ({kind: "member", userId: "user-a", profileId: "user-a"}), getActor: vi.fn()}));
 vi.mock("@/lib/db/repos/applications", () => ({applicationsRepository: {getById: async () => repoState.application, update: async () => repoState.application}}));
 vi.mock("@/lib/db/repos/memberships", () => ({membershipsRepository: {getByApplicationId: async () => ({id: "membership-a"})}}));
+vi.mock("@/lib/db/repos/organisation-applications", () => ({saveOrganisationApplication: async (...args: unknown[]) => {brState.saved.push(args);}}));
+vi.mock("@/lib/membership/br-parts", async (original) => {
+  const actual = await original<typeof import("@/lib/membership/br-parts")>();
+  return {...actual,
+    stageBusinessRegistrationPart: async (...args: unknown[]) => {brState.staged.push(args);},
+    readBusinessRegistrationParts: async (...args: unknown[]) => {brState.read.push(args); return {bytes: new Uint8Array([0x25, 0x50, 0x44, 0x46]), cleanup: async () => {brState.cleaned += 1;}};},
+  };
+});
+vi.mock("@/lib/membership/br-document", () => ({
+  storeBusinessRegistration: async () => ({status: "pending_provider", key: null, sha256: "ab".repeat(32), byteSize: 8, contentType: "application/pdf", fileName: "br.pdf"}),
+  BrDocumentError: class BrDocumentError extends Error { code: string; constructor(code: string) { super(code); this.code = code; this.name = "BrDocumentError"; } },
+}));
 vi.mock("@/lib/db/repos/companies", () => ({companiesRepository: {
   createForApplication: async (_actor: unknown, _applicationId: string, input: Record<string, unknown>) => {repoState.createdCompanyInput = input; return repoState.company;},
   getById: async () => repoState.company,
   update: async (_actor: unknown, _companyId: string, input: Record<string, unknown>) => {repoState.updatedCompanyInput = input; return repoState.company;},
 }}));
-vi.mock("@/lib/db/repos/profiles", () => ({profilesRepository: {getById: async () => repoState.profile, update: async () => repoState.profile, ensure: async () => repoState.profile}}));
+vi.mock("@/lib/db/repos/profiles", () => ({profilesRepository: {getById: async () => repoState.profile, update: async (_actor: unknown, _id: string, input: Record<string, unknown>) => {repoState.profileWrite = input; return repoState.profile;}, ensure: async () => repoState.profile}}));
 // Phase C2 Task 5. The join profile step is one of the two writes that can
 // change a member's matchable identity (S-16), so it now fires the contact
 // merge. Mocked rather than left to the real repository: the merge is
@@ -72,19 +86,30 @@ vi.mock("@/lib/membership/join-service", () => ({
   },
 }));
 
+vi.mock("@/lib/membership/join-invite-attribution", () => ({
+  attributeJoinInvite: async (...args: unknown[]) => { redirectState.order.push("attribute"); redirectState.attributed.push(args); },
+}));
+vi.mock("@/lib/membership/signup-attribution", () => ({
+  persistSignupAttribution: async () => null,
+}));
+
 import {beginMembershipCheckoutAction, requestMagicLink, resumeJoinAction, saveCompany, saveProfile} from "@/app/[locale]/(join)/join/actions";
 
 describe("join Server Actions", () => {
   beforeEach(() => {
+    brState.staged = []; brState.read = []; brState.saved = []; brState.cleaned = 0;
     limiterState.sends = 0;
     authState.input = null;
     redirectState.url = null;
+    redirectState.order = [];
+    redirectState.attributed = [];
     billingState.scoped = true;
     billingState.calls = [];
     billingState.sessionCalls = [];
     repoState.createdCompanyInput = null;
     repoState.updatedCompanyInput = null;
     repoState.linkedContactInput = null;
+    repoState.profileWrite = null;
     repoState.completedInput = null;
     repoState.startInput = null;
     repoState.startResult = {applicationId: "application-a", next: "profile"};
@@ -184,6 +209,38 @@ describe("join Server Actions", () => {
     });
     expect(redirectState.url).toBe("/join/checkout?membership_id=membership-a");
   });
+  it("completes a corporate company step without a Business Registration and opens checkout", async () => {
+    repoState.application.planCode = "corporate";
+    const form = new FormData();
+    form.set("legalName", "Acme Limited");
+    form.set("brTooLarge", "1");
+    await expect(saveCompany("en", "corporate", "application-a", {}, form)).rejects.toThrow("NEXT_REDIRECT");
+    expect(brState.staged).toHaveLength(0);
+    expect(brState.read).toHaveLength(0);
+    expect(brState.saved).toHaveLength(0);
+    expect(repoState.completedInput).toMatchObject({plan: "corporate", billingInterval: "annual"});
+    expect(redirectState.url).toBe("/join/checkout?membership_id=membership-a");
+  });
+
+  it.each([null, "", "   "])("uses the legal name when an optional company display name is %s", async (name) => {
+    const form = new FormData();
+    form.set("legalName", "  Acme Limited  ");
+    if (name !== null) form.set("companyDisplayName", name);
+    await expect(saveCompany("en", "startup", "application-a", {}, form)).rejects.toThrow("NEXT_REDIRECT");
+    expect(repoState.createdCompanyInput).toMatchObject({legalName: "Acme Limited", displayName: "Acme Limited"});
+    expect(repoState.completedInput).toMatchObject({company: {displayName: "Acme Limited"}});
+  });
+
+  it("still rejects an empty legal name when the optional display name is absent", async () => {
+    const form = new FormData();
+    form.set("legalName", "  ");
+    await expect(saveCompany("en", "startup", "application-a", {}, form)).resolves.toMatchObject({
+      fieldErrors: {legalName: "localized:errors.required"},
+    });
+    expect(repoState.createdCompanyInput).toBeNull();
+    expect(repoState.completedInput).toBeNull();
+  });
+
   it("denies a non-applicant company member before mutating an existing company", async () => {
     repoState.application = {
       ...repoState.application,
@@ -220,6 +277,30 @@ describe("join Server Actions", () => {
       applicationId: "application-a",
       company: {id: "company-a", legalName: "Acme Updated Limited", displayName: "Acme Updated"},
     });
+  });
+
+  it.each(["community", "startup", "corporate", "patron"] as const)("marks the validated profile step complete for %s without requiring optional contact details", async (plan) => {
+    const form = new FormData();
+    form.set("displayName", "New member");
+    await expect(saveProfile("en", plan, null, {}, form)).rejects.toThrow("NEXT_REDIRECT");
+    expect(repoState.profileWrite).toMatchObject({displayName: "New member", onboardingState: "complete", whatsappOptIn: false});
+  });
+
+  it("attributes the invite after the application is saved and before the redirect (saveProfile)", async () => {
+    const form = new FormData();
+    form.set("displayName", "Member A");
+    await expect(saveProfile("en", "community", null, {}, form)).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirectState.order).toEqual(["attribute", "redirect"]);
+    expect(redirectState.attributed).toEqual([[{kind: "member", userId: "user-a", profileId: "user-a"}, "application-a"]]);
+  });
+
+  it("attributes the invite after the application is saved and before the redirect (saveCompany)", async () => {
+    const form = new FormData();
+    form.set("legalName", "Acme Limited");
+    form.set("companyDisplayName", "Acme");
+    await expect(saveCompany("en", "startup", "application-a", {}, form)).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirectState.order).toEqual(["attribute", "redirect"]);
+    expect(redirectState.attributed).toEqual([[{kind: "member", userId: "user-a", profileId: "user-a"}, "application-a"]]);
   });
 
   /**

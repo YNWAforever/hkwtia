@@ -39,7 +39,7 @@ type Props = Readonly<{
 const anonymous = { kind: "anonymous", userId: null } as const;
 // Group A / Decision (design spec §2): 3 static links, not the donor's unported `/activities/*`.
 const RECOMMENDATIONS = [
-  { key: "launchpad", href: "/launchpad" },
+  { key: "contact", href: "/contact" },
   { key: "showcase", href: "/showcase" },
   { key: "membership", href: "/membership" },
 ] as const;
@@ -212,9 +212,8 @@ export default async function EventsPage({ params, searchParams }: Props) {
           aria-label={t("activityStrip.label")}
           className="activity-type-strip"
         >
-          <Link href="/events?status=open">{t("activityStrip.openLabel")}</Link>
-          <Link href="/launchpad">{t("activityStrip.launchpadLabel")}</Link>
-          <Link href="/showcase">{t("activityStrip.showcaseLabel")}</Link>
+          <Link href="/events?status=open" prefetch={false}>{t("activityStrip.openLabel")}</Link>
+          <Link href="/showcase" prefetch={false}>{t("activityStrip.showcaseLabel")}</Link>
         </nav>
         <EventFilterPanel
           filters={filters}
@@ -327,7 +326,7 @@ export default async function EventsPage({ params, searchParams }: Props) {
         </Suspense>
         <div className="inner-card-grid">
           {RECOMMENDATIONS.map((item, index) => (
-            <Link className="inner-card" href={item.href} key={item.key}>
+            <Link className="inner-card" href={item.href} key={item.key} prefetch={false}>
               <span className="inner-card-index">
                 {String(index + 1).padStart(2, "0")}
               </span>

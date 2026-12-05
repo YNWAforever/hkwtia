@@ -8,7 +8,7 @@ import {beforeEach, describe, expect, it, vi} from "vitest";
 
 import {MilestoneTimeline} from "@/components/marketing/milestone-timeline";
 import type {MilestoneRecord} from "@/content/schemas";
-import {byYearDescending, featuredOnly, milestonesOnly} from "@/lib/history/milestones";
+import {byYearDescending, featuredOnly, findBySlug, milestonesOnly} from "@/lib/history/milestones";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-HK.json";
 
@@ -16,18 +16,18 @@ type Locale = "en" | "zh-HK";
 
 const approvedHistory = {
   en: {
-    metaTitle: "History | WiseTech Hong Kong",
-    metaDescription: "Twenty-five years of the Hong Kong Wireless Technology Industry Association, 2001 to 2025.",
+    metaTitle: "History｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    metaDescription: "Twenty-five years of WTIA milestones—from 2001 founding through wireless, mobile and AI+ programmes.",
     eyebrow: "Since 2001",
     title: "Our history",
-    intro: "Milestones from twenty-five years of building Hong Kong's wireless and technology industry.",
+    intro: "Milestones from twenty-six years of building Hong Kong's wireless and technology industry.",
   },
   "zh-HK": {
-    metaTitle: "歷史｜WiseTech Hong Kong",
-    metaDescription: "香港無線科技商會二十五年歷程，由2001年至2025年。",
+    metaTitle: "歷史｜香港無線科技商會 WTIA",
+    metaDescription: "香港無線科技商會二十五年歷程：自2001年成立至今的無線、流動及創科里程碑。",
     eyebrow: "自2001年",
     title: "我們的歷史",
-    intro: "回顧香港無線及科技產業二十五年來的發展里程碑。",
+    intro: "回顧香港無線及科技產業二十六年來的發展里程碑。",
   },
 } as const;
 
@@ -107,6 +107,40 @@ describe("milestone timeline", () => {
     expect(document.querySelector('a[href^="/zh/zh"]')).not.toBeInTheDocument();
   });
 
+  // The full bodies inline made /about/history 36,000px on a phone (two records run 6,500 and
+  // 9,300 characters). A long or multi-paragraph record previews its lead and links on.
+  it("previews a long non-featured body with its lead only and a locale-aware link", () => {
+    const lead = "A".repeat(200);
+    const rest = "Second paragraph that belongs on the record page.";
+    renderWithIntl("zh-HK",
+      <MilestoneTimeline locale="zh-HK" readMoreLabel="閱讀更多" milestones={[
+        milestone({slug: "multi", bodyZh: `${lead}\n\n${rest}`}),
+        milestone({slug: "one-long", bodyZh: "B".repeat(400)}),
+      ]} />,
+    );
+
+    expect(screen.getByText(lead)).toHaveClass("line-clamp-3");
+    expect(screen.queryByText(rest)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", {name: "閱讀更多"}).map((a) => a.getAttribute("href")))
+      .toEqual(["/zh/about/history/multi", "/zh/about/history/one-long"]);
+  });
+
+  it("weighs Chinese characters by their width and skips a lead that only repeats the title", () => {
+    const echo = "Pandemic Deals Heavy Blow to IT SMEs";
+    const substance = "The industry asked for direct funding and a meeting with the Bureau.";
+    renderWithIntl("zh-HK",
+      <MilestoneTimeline locale="zh-HK" readMoreLabel="閱讀更多" milestones={[
+        // 150 CJK characters: under a raw-length limit, but ten lines on a phone.
+        milestone({slug: "dense", bodyZh: "會".repeat(150)}),
+        milestone({slug: "echo", titleZh: `[Press Release] ${echo}`, bodyZh: `[PRESS RELEASE]\n\n${echo}\n\n${substance}`}),
+      ]} />,
+    );
+
+    expect(document.querySelector('a[href="/zh/about/history/dense"]')).toBeInTheDocument();
+    expect(screen.getByText(substance)).toHaveClass("line-clamp-3");
+    expect(screen.queryByText(echo)).not.toBeInTheDocument();
+  });
+
   it("renders year headings newest first without empty years", () => {
     renderWithIntl("en",
       <MilestoneTimeline locale="en" readMoreLabel="Read more" milestones={[
@@ -121,24 +155,96 @@ describe("milestone timeline", () => {
     expect(screen.queryByRole("heading", {level: 2, name: "2004"})).not.toBeInTheDocument();
   });
 
-  it("pins the current factual count, year order, and six featured destinations", async () => {
+  // Round 24 (owner decision 2026-10-10): 68 milestones over 17 years made /about/history the
+  // longest page on a phone (17,454px). The three newest years stay open; each older year is one
+  // native <details> row — year and count — whose entries stay in the HTML for search and find.
+  it("keeps the three newest years open and folds each older year behind its year and count", () => {
+    renderWithIntl("en",
+      <MilestoneTimeline locale="en" readMoreLabel="Read more" countLabel={(count) => `${count} milestones`} milestones={[
+        milestone({slug: "y25", year: 2025, titleEn: "In 2025"}), milestone({slug: "y22", year: 2022, titleEn: "In 2022"}),
+        milestone({slug: "y21", year: 2021, titleEn: "In 2021"}), milestone({slug: "y20a", year: 2020, titleEn: "In 2020 A"}),
+        milestone({slug: "y20b", year: 2020, titleEn: "In 2020 B"}), milestone({slug: "y05", year: 2005, titleEn: "In 2005"}),
+      ]} />,
+    );
+
+    for (const year of ["2025", "2022", "2021"]) {
+      expect(screen.getByRole("heading", {level: 2, name: year}).closest("details")).toBeNull();
+    }
+    const folded = [...document.querySelectorAll("details")];
+    expect(folded).toHaveLength(2);
+    expect(folded.every((details) => !details.open)).toBe(true);
+    expect(folded[0].querySelector("summary")?.textContent).toContain("2020");
+    expect(folded[0].querySelector("summary")?.textContent).toContain("2 milestones");
+    expect(folded[1].querySelector("summary")?.textContent).toContain("1 milestones");
+    expect(screen.getByRole("heading", {level: 2, name: "2020"}).closest("summary")).not.toBeNull();
+    for (const title of ["In 2020 A", "In 2020 B", "In 2005"]) expect(screen.getByText(title)).toBeInTheDocument();
+  });
+
+  it("pins the current factual count, year order, and three featured destinations", async () => {
     const actual = await vi.importActual<typeof import("@/content/milestones")>("@/content/milestones");
     const history = milestonesOnly(actual.milestones);
 
-    expect(actual.milestones).toHaveLength(61);
-    expect(history).toHaveLength(51);
+    // Archive milestones plus Alice's SHIP additions (ASA 2021, 2022/23 Awards,
+    // Tech to Connect 4.0, 2024 ICT Startup, 2026 kick-off and workshops, and two 2020–21 forums).
+    expect(actual.milestones).toHaveLength(69);
+    expect(history).toHaveLength(59);
     expect(byYearDescending(history).map(({year}) => year)).toEqual([
-      2025, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015,
+      2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015,
       2014, 2013, 2007, 2006, 2005, 2003, 2002, 2001,
     ]);
+    // Willy 2026-10-31: these three only, in content order. Each has a photo.
     expect(featuredOnly(history).map(({slug}) => slug)).toEqual([
+      "2023-asia-smart-app-awards-2022-23",
+      "asia-smart-innovation-awards-2025",
+      "2026-tech-to-connect-2026-kick-off",
+    ]);
+    for (const slug of featuredOnly(history).map(({slug: featuredSlug}) => featuredSlug)) {
+      expect(findBySlug(history, slug)?.images.length, slug).toBeGreaterThan(0);
+    }
+
+    const notFeatured = [
       "2001-establishment-of-wtia",
       "2014-wi-fi-hk",
       "the-strategies-for-expanding-global-internet-of-things-iot-markets",
       "new-term-of-executive-committee-2022-2024",
       "wtia-21st-anniversary-celebration-and-inauguration-gala-dinner",
-      "asia-smart-innovation-awards-2025",
-    ]);
+      "2021-asia-smart-app-awards-8th",
+      "2026-tech-to-connect-2026-workshop-series",
+    ];
+    for (const slug of notFeatured) {
+      expect(findBySlug(history, slug)?.featured, slug).toBe(false);
+    }
+    expect(history.some((milestone) => milestone.year === 2026 && /chair|主席|會長/i.test(`${milestone.slug} ${milestone.titleEn} ${milestone.titleZh}`))).toBe(false);
+
+    const asa2021 = findBySlug(history, "2021-asia-smart-app-awards-8th");
+    expect(asa2021).toMatchObject({
+      year: 2022,
+      month: "06",
+      titleEn: "Asia Smart App Awards 2021",
+      titleZh: "亞洲智能應用程式大獎 2021",
+      featured: false,
+      legacyPath: null,
+    });
+    expect(asa2021?.bodyEn).toContain("over 16 regional partners");
+    expect(asa2021?.bodyEn).toContain("over 100 applications");
+    expect(asa2021?.bodyEn).toContain("23 June 2022 at Cyberport 3 Function Room 1–3");
+    expect(asa2021?.bodyZh).toContain("2022 年 6 月 23 日");
+    expect(asa2021?.bodyZh).toContain("Function Room 1–3");
+
+    const awards = findBySlug(history, "2023-asia-smart-app-awards-2022-23");
+    expect(awards).toMatchObject({year: 2023, month: "06", featured: true});
+    expect(awards?.bodyEn).toContain("29 June 2023");
+    expect(`${awards?.bodyEn} ${awards?.bodyZh}`).not.toContain("待核實");
+    expect(awards?.bodyEn).not.toMatch(/\b(Eight|Nine|Ten|\d+)\s+teams\b/);
+
+    const asia = findBySlug(history, "asia-smart-innovation-awards-2025");
+    expect(asia?.bodyEn).toContain("then-Chairman (now Honorary Chairman) Mr Keith Li");
+    expect(asia?.bodyZh).toContain("時任主席（現任榮譽主席）李勁華先生");
+    expect(asia?.bodyEn).not.toContain("historic high");
+    expect(asia?.bodyZh).not.toContain("規模創下歷年之最");
+    expect(asia?.images.map(({src}) => src)).not.toContain(
+      "/images/history/562333706_1252562953570355_3640544314971024985_n-3-1.jpg",
+    );
   });
 });
 

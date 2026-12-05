@@ -16,6 +16,10 @@ import {
 } from "@/lib/i18n/page-copy-scope";
 
 describe("page copy scope", () => {
+  it.each(["selfService.title", "selfService.copy", "selfService.billing", "selfService.support"])("keeps structural membership recovery guidance out of CMS: %s", (keyPath) => {
+    expect(pageCopyCatalog("Membership").some(leaf => leaf.keyPath === keyPath)).toBe(false);
+    expect(pageCopyEnglishRejection({namespace: "Membership", keyPath, value: "Unsupported account promise"})).toBe("KEY_PATH_UNKNOWN");
+  });
   it.each(["openNow.loading", "openNow.unavailable.title", "openNow.unavailable.copy"])("keeps runtime recovery copy out of CMS: %s", (keyPath) => {
     expect(pageCopyCatalog("Home").some(leaf => leaf.keyPath === keyPath)).toBe(false);
     expect(pageCopyEnglishRejection({namespace:"Home",keyPath,value:"False success"})).toBe("KEY_PATH_UNKNOWN");
@@ -131,36 +135,64 @@ describe("page copy scope", () => {
       // (pathways.legend/routeEyebrow/routeLead/primaryLabel = 4, plus label/copy for each of the
       // 8 destinations = 16), hero.actions.findRoute (1) and openNow.recordLabel (1) --
       // 166 + 22 = 188.
-      Home: 188,
+      // Preview batch D removed four Home leaves no public route reads:
+      // pathways.destinations.launchpad label/copy (2) and gbaGateway
+      // openCohortAction/exploreAction (2). The gateway still reads eyebrow/title/copy.
+      // 188 - 4 = 184.
+      // P0 trust flagship strip added 20 Home.flagships leaves: eyebrow/title/intro,
+      // plus label/blurb/primaryLabel on five cards, and secondaryLabel on HKICT and TCT.
+      // 184 + 20 = 204.
+      Home: 204,
       About: 19,
       Chairman: 8,
-      Committees: 12,
+      // The ExCo roster added Committees.roster: name and bio for 12 members (24),
+      // a title line for the 10 members whose source has one, and an organisation
+      // line for Alex, Jess, and Nelson. 12 + 24 + 10 + 3 = 49.
+      // Owner pass added English wtiaRole for five members, name-only Donald and
+      // Jimmy, and emptyBiography. 49 + 5 + 2 + 1 = 57.
+      // Larry's profile link adds linkedInLabel and roster.larry-lam.linkedIn. 57 + 2 = 59.
+      Committees: 59,
       // PR5 added 14 editable labels for the Contact concierge journeys. WP-4 Task 19 added 29
       // more: breadcrumbCurrent, viewLabel, routes.about/routes.news (2 fields each, 4), and the
       // new PreparedEmailForm's emailTopics (topicLabel/composeAction, plus label/subject/body
       // for each of the 7 topics: 2 + 21 = 23) -- 8 + 21 = 29, so 20 + 29 = 49.
-      Contact: 49,
+      // Preview batch D removed Contact.routes.launchpad title/description. The contact
+      // page does not render that card. 49 - 2 = 47.
+      Contact: 47,
       // 12 for the four programmes' title/description/status, plus the 17
       // `programs.record` keys the programme records migration and PR3
       // presentation added, plus 3 more for the WP-4 Task 15 `audience` field
       // added to asa/hkict/tct, plus 9 more `programs.record` keys (eyebrow
       // type labels, compass labels, the mailto ask, and the editions/
       // credential facts) that Task 15's ProgrammeRecordPage header reads,
-      // plus 1 more for the WP-4 Task 16 `audience` field added to cpai --
-      // 29 + 3 + 9 + 1 = 42. Those are page furniture -- headings, and
+      // plus 1 more for the WP-4 Task 16 `audience` field added to cpai,
+      // plus 1 for winnersOffSiteArchived, the plain-text label that
+      // replaces the retired 2020 microsite URL --
+      // 29 + 3 + 9 + 1 + 1 = 43. Those are page furniture -- headings, and
       // sentences with {agency}/{count}/{programme} placeholders -- so staff
       // can reword them. The facts they frame come from content/programs/*.ts
       // and lib/home/programme-summaries.ts, which /admin/page-copy cannot reach.
-      programs: 42,
+      programs: 43,
       // WP-4 Task 9 rewrote /membership to the donor's plan-grid/dimensions grammar, adding 50
       // editable fields: actions.discuss (1), the sme.* pathway card (4: label/title/copy/
       // action), pricing.* readiness note (4: ready/fallback label+copy), 12 membership
       // dimensions x title/copy (24), first90.* (12: eyebrow/heading plus title/copy for each
       // of 5 steps), and closing.* (5: eyebrow/title/copy/join/contact) -- 32 + 50 = 82.
       // Phase A Task 1 (programme D-5) added tierBenefits.* -- the per-tier benefit
-      // lists rendered on the plan grid (community 3 + startup 4 + corporate 5 +
-      // patron 4 = 16 array elements) -- 82 + 16 = 98.
-      Membership: 113,
+      // lists rendered on the plan grid (community 4 + startup 4 + corporate 5 +
+      // patron 4 = 17 array elements) -- 82 + 17 = 99.
+      // Experience round 12 (2026-10-07) added breadcrumbCurrent: the breadcrumb had shown the
+      // full hero sentence ("Find your place in Hong Kong's technology community.") -- 113 + 1.
+      // Onboarding journey added 10 public leaves: actions.apply, tracks (6), renew (3) -- 114 + 10.
+      // Ops tiers added individual and platinum name/description (4) and tierBenefits (8) -- 124 + 12.
+      // Community was offered again with one extra benefit line (event submissions are not included
+      // and member tools are not included replaced a single updates line, net +1) -- 136 + 1.
+      // The published-fee restore put the homepage first-90 point back (Home 188)
+      // and added Membership.actions.payOnline (131). P2 benefit bullets stay removed.
+      // WhatsApp support lines were removed from the five paid tier benefit lists (-5).
+      // Preview Corporate + Platinum lists grow corporate 2→6 and platinum 1→5 (+8).
+      // Individual, community, startup, and patron lists stay the same length.
+      Membership: 134,
       // WP-4 Task 20 added the breadcrumbCurrent field for the shared PageHero's breadcrumb.
       // Phase A Task 13 (programme D-6/D-7) added the "WhatsApp messages and enquiries"
       // section: heading + 2 body paragraphs = 3 leaves -- 47 + 3 = 50.
@@ -173,16 +205,33 @@ describe("page copy scope", () => {
       // WP-4 Task 20 added the breadcrumbCurrent field for the shared PageHero's breadcrumb.
       AiTransparency: 31,
       // WP-7 Task 3: the /programmes index copy.
-      Programmes: 33,
-      // WP-7 Task 5: the /partners page copy.
-      Partners: 38,
+      // Preview batch D removed Programmes.groupings.launchpad and the four
+      // Programmes.launchpad leaves. The index renders catalogue and history only.
+      // 33 - 5 = 28.
+      Programmes: 28,
+      // WP-7 Task 5: the /partners page copy. Round 18 (logo tiles) removed record.badge,
+      // relationship, website, status, since and window and added tileSince/tileWindow:
+      // 38 - 6 + 2 = 34. Production had no overrides on any Partners.record key.
+      Partners: 34,
       // WP-5 added one editable field: the footer tagline, moved out of the
       // deliberately-excluded structural Footer namespace into this new,
       // narrowly-scoped one so it alone (not the rest of Footer) is staff-editable.
       MarketingExtras: 1,
     });
-    // 577 + the 22 Home strings of the 2026-10 experience pass (see Home above) = 599.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(599);
+    // 577 + the 22 Home strings of the 2026-10 experience pass (see Home above) = 599,
+    // + Membership.breadcrumbCurrent (experience round 12) = 600, - 4 Partners keys (round 18) = 596,
+    // + 10 Membership onboarding leaves (actions.apply, tracks, renew) = 606,
+    // + 12 ops-tier leaves (individual/platinum names, descriptions, benefits) = 618,
+    // + 1 Community benefit line when the free tier was offered again = 619.
+    // Preview batch D removed 11 unused Launch Pad page-copy leaves (Home 4, Contact 2,
+    // Programmes 5). 608 - 11 = 597.
+    // P0 trust flagship strip added 20 Home.flagships leaves. 597 + 20 = 617.
+    // Corporate + Platinum benefit lists added 8 Membership leaves. 617 + 8 = 625.
+    // The ExCo roster added 37 Committees.roster leaves. 625 + 37 = 662.
+    // Five WTIA roles, two placeholder names, and emptyBiography. 662 + 8 = 670.
+    // Larry's profile link adds two Committees leaves. 670 + 2 = 672.
+    // winnersOffSiteArchived added one programs.record leaf. 672 + 1 = 673.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(673);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

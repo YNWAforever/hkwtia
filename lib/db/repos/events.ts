@@ -1,4 +1,6 @@
+import {partialUpdate} from "@/lib/validation/partial-update";
 import "server-only";
+import {memberUpcomingPredicate} from "@/lib/db/repos/portal-paging";
 
 import {and, asc, count, desc, eq, gte, inArray, isNull, lt, notInArray, or, sql, type SQL} from "drizzle-orm";
 import {z} from "zod";
@@ -10,11 +12,13 @@ import {getDb, type Database} from "@/lib/db/repos/common";
 import type {AutomationDatabase, AutomationDatabaseLoader} from "@/lib/db/repos/journeys";
 import {membershipsRepository} from "@/lib/db/repos/memberships";
 import {membershipGrantValiditySql} from "@/lib/db/repos/membership-grant-sql";
+import {memberBenefitScopeSql} from "@/lib/db/repos/member-benefit-sql";
 import {portalContentRepository} from "@/lib/db/repos/portal-content";
 import {auditEvents, companies, companyMembers, eventCancellationIntents, eventCancellationNotifications, eventGuestRegistrations, eventOrderSeats, eventOrders, eventRegistrations, events, media, memberships, profiles, type Event, type EventStatus, type EventVisibility, type PublicProfileStatus} from "@/lib/db/server-schema";
 import {assertCanSubmitEvent} from "@/lib/events/entitlement-core";
 import {EMPTY_EVENT_FILTERS, hongKongMonthBounds, normaliseEventTag, type EventFilters} from "@/lib/events/filters";
 import {eventBoundary, PUBLIC_EVENT_PAGE_SIZE, type PublicEventProjection, type PublicEventStatus} from "@/lib/events/public";
+import {deliverMemberRsvpNotice, type MemberRsvpNoticeKind} from "@/lib/events/member-rsvp-mail";
 import {enrollEventReminder, type EventReminderEnrollmentInput} from "@/lib/events/reminder-enrollment";
 import {canTransitionEvent, derivedEventFlags, hongKongQuarterBounds} from "@/lib/events/status";
 import {isPrivateMediaDeliveryUrl, isRegistrableMediaUrl} from "@/lib/media/url";
@@ -27,6 +31,8 @@ const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const publicReadLimitSchema = z.number().int().min(1).max(PUBLIC_EVENT_PAGE_SIZE);
 // Rendered as anchors on the public page: `z.url()` alone admits javascript: and data: schemes.
 const httpUrlSchema = z.string().trim().url().max(500).refine((value) => /^https?:\/\//i.test(value), {message: "must be an http(s) URL"});
+const eventTagsSchema = z.array(z.string().max(200)).max(10)
+  .transform((tags) => [...new Set(tags.map(normaliseEventTag).filter((tag): tag is string => tag !== null))]);
 const eventInputObjectSchema = z.object({
   slug: slugSchema,
   titleEn: z.string().trim().min(1).max(200),
@@ -53,8 +59,7 @@ const eventInputObjectSchema = z.object({
   // is `tags @> ARRAY['ai']`, so a row tagged "AI" or "Machine Learning" was unreachable.
   // Admin-authored and member-authored tags alike land as `ai` / `machine-learning`;
   // anything that normalises to nothing (punctuation only, over 40 chars) is dropped.
-  tags: z.array(z.string().max(200)).max(10).default([])
-    .transform((tags) => [...new Set(tags.map(normaliseEventTag).filter((tag): tag is string => tag !== null))]),
+  tags: eventTagsSchema.default([]),
 }).strict();
 // Mirrors the `events_online_url_check` and `events_external_registration_check`
 // constraints so a bad form fails validation instead of a transaction.
@@ -94,7 +99,9 @@ function assertSupportedTicketVisibility(mode: string, visibility: EventVisibili
   }
 }
 const eventInputSchema = eventInputObjectSchema.superRefine(addEventShapeIssues);
-const eventUpdateSchema = eventInputObjectSchema.partial().superRefine((input, context) => {
+// Zod 4 applies defaults inside optional fields. `partialUpdate` drops omitted
+// create-time defaults so a patch cannot rewrite columns the caller left out.
+const eventUpdateSchema = partialUpdate(eventInputObjectSchema).superRefine((input, context) => {
   if (Object.keys(input).length === 0) context.addIssue({code: z.ZodIssueCode.custom, message: "event update is empty"});
   addEventShapeIssues(input, context);
 });
@@ -154,7 +161,7 @@ export type EventMutationDependencies = Readonly<{transaction: <T>(work: (transa
 }>) => Promise<T>) => Promise<T>}>;
 export type RegistrationStatus = "registered" | "waitlist" | "cancelled" | "attended" | "no_show";
 export type EventRegistrationDependencies = Readonly<{transaction: <T>(work: (transaction: Readonly<{
-  lockEvent: (eventId: string) => Promise<Readonly<{id: string; slug?: string; capacity: number | null; published: boolean; registrationMode: Event["registrationMode"]; visibility: Event["visibility"]; startsAt: Date; endsAt: Date | null}> | null>;
+  lockEvent: (eventId: string) => Promise<Readonly<{id: string; slug?: string; titleEn?: string; titleZh?: string | null; capacity: number | null; published: boolean; registrationMode: Event["registrationMode"]; visibility: Event["visibility"]; startsAt: Date; endsAt: Date | null}> | null>;
   hasEligibleMembership: (profileId: string) => Promise<boolean>;
   getRegistration: (eventId: string, profileId: string) => Promise<Readonly<{status: RegistrationStatus}> | null>;
   countRegistered: (eventId: string) => Promise<number>;
@@ -162,11 +169,10 @@ export type EventRegistrationDependencies = Readonly<{transaction: <T>(work: (tr
   insertAudit: (input: EventAudit) => Promise<void>;
 }>) => Promise<T>) => Promise<T>; now?: () => Date; enrollReminder?: (input: EventReminderEnrollmentInput) => Promise<void>}>;
 
-type EventWithRegistration = Event & {ownRegistrationStatus?: RegistrationStatus | null};
-
 export type LocalizedEvent = Readonly<{
   id: string; slug: string; title: string; description: string; startsAt: string; endsAt: string | null;
-  format: Event["format"]; onlineUrl: string | null; ownRegistrationStatus: RegistrationStatus | null;
+  // The meeting link travels to the server-rendered portal list, which shows it only to a registered member.
+  format: Event["format"] | null; onlineUrl: string | null;
   venue: string | null; capacity: number | null; memberOnly: boolean; published: boolean; registrationMode: Event["registrationMode"]; visibility: Event["visibility"]; externalRegistrationUrl: string | null;
 }>;
 
@@ -376,45 +382,35 @@ export async function listFeaturedPublicEvents(
 const eligibleStatuses = ["active", "past_due", "cancel_at_period_end"] as const;
 const defaultMemberEligibility: MemberEventEligibility = {hasEligibleMembership: async (actor) => (await membershipsRepository.list(actor)).some((membership) => (eligibleStatuses as readonly string[]).includes(membership.status))};
 
-function memberEventWithRegistration(event: Event, ownRegistrationStatus: RegistrationStatus | null): EventWithRegistration {
-  const canJoin = ownRegistrationStatus === "registered" || ownRegistrationStatus === "attended";
-  return {...event, ownRegistrationStatus, onlineUrl: canJoin ? event.onlineUrl : null};
-}
-
-export async function listMemberEvents(actor: Actor, source?: EventRows, eligibility: MemberEventEligibility = defaultMemberEligibility): Promise<EventWithRegistration[]> {
+export async function listMemberEvents(actor: Actor, source?: EventRows, eligibility: MemberEventEligibility = defaultMemberEligibility): Promise<Event[]> {
   requireMember(actor);
   if (!await eligibility.hasEligibleMembership(actor)) throw new Error("MEMBERSHIP_INACTIVE");
-  if (source) return sorted((await rowsFrom(source)).filter(isMemberVisible)).map(event => memberEventWithRegistration(event, null));
+  if (source) return sorted((await rowsFrom(source)).filter(isMemberVisible));
   const db = await getDb();
-  const rows = await db.select({event: events, ownRegistrationStatus: eventRegistrations.status}).from(events)
-    .leftJoin(eventRegistrations, and(eq(eventRegistrations.eventId, events.id), eq(eventRegistrations.profileId, actor.profileId)))
-    .where(and(eq(events.status, "published"), notInArray(events.visibility, ["invite_only"]), notInArray(events.slug, [...AUDIT_DEMO_EVENT_SLUGS])))
-    .orderBy(asc(events.startsAt), asc(events.slug));
-  return rows.map(({event, ownRegistrationStatus}) => memberEventWithRegistration(event, ownRegistrationStatus));
+  return (await db.select().from(events).where(memberUpcomingPredicate(actor.profileId))
+    .orderBy(asc(events.startsAt), asc(events.id)).limit(21)).slice(0, 20);
 }
 
-export async function getMemberTicketEvent(actor: Actor, id: string, locale: string) {
+/** A protected detail read: current entitlement and event visibility are both SQL predicates. */
+export async function getMemberEventById(actor: Actor, eventId: string): Promise<Event | null> {
   requireMember(actor);
-  if (!eventIdSchema.safeParse(id).success) return null;
-  if (!await defaultMemberEligibility.hasEligibleMembership(actor)) throw new Error("MEMBERSHIP_INACTIVE");
+  if (!eventIdSchema.safeParse(eventId).success) return null;
   const db = await getDb();
-  const [event] = await db.select({id: events.id, titleEn: events.titleEn, titleZh: events.titleZh,
-    startsAt: events.startsAt, status: events.status, ticketPriceHkdCents: events.ticketPriceHkdCents}).from(events).where(and(
-    eq(events.id, id), or(and(eq(events.status, "published"), eq(events.published, true)), eq(events.status, "cancelled")), eq(events.registrationMode, "ticketed"),
-    notInArray(events.slug, [...AUDIT_DEMO_EVENT_SLUGS]),
-    or(eq(events.visibility, "members_only"), and(eq(events.visibility, "public"), eq(events.memberOnly, true))),
+  const rows = await db.select().from(events).where(and(
+    eq(events.id, eventId), eq(events.status, "published"), eq(events.published, true),
+    inArray(events.visibility, ["public", "members_only"]),
+    notInArray(events.slug, [...AUDIT_DEMO_EVENT_SLUGS]), memberBenefitScopeSql(actor.profileId),
   )).limit(1);
-  if (!event || event.ticketPriceHkdCents === null) return null;
-  return {id: event.id, title: locale === "zh-HK" && event.titleZh ? event.titleZh : event.titleEn,
-    startsAt: event.startsAt.toISOString(), cancelled: event.status === "cancelled", ticketPriceHkdCents: event.ticketPriceHkdCents};
+  return rows[0] ?? null;
 }
 
-// Keep the in-memory visibility rule aligned with the member list query.
+// Members see every published event that is not invite-only. The default
+// compatibility source is test-only; runtime upcoming reads are SQL-bounded.
 function isMemberVisible(event: Pick<Event, "status" | "visibility" | "slug">): boolean {
   return event.status === "published" && event.visibility !== "invite_only" && !isAuditDemoEventSlug(event.slug);
 }
 
-export function localizeEvent(event: EventWithRegistration, locale: string): LocalizedEvent {
+export function localizeEvent(event: Pick<Event, "id" | "slug" | "titleEn" | "titleZh" | "descriptionEn" | "descriptionZh" | "startsAt" | "endsAt" | "venue" | "capacity" | "memberOnly" | "published" | "registrationMode" | "visibility" | "externalRegistrationUrl"> & Readonly<{format?: Event["format"] | null; onlineUrl?: string | null}>, locale: string): LocalizedEvent {
   const useChinese = locale === "zh-HK";
   return {
     id: event.id,
@@ -425,9 +421,8 @@ export function localizeEvent(event: EventWithRegistration, locale: string): Loc
     endsAt: event.endsAt?.toISOString() ?? null,
     venue: event.venue,
     capacity: event.capacity,
-    format: event.format,
-    ownRegistrationStatus: event.ownRegistrationStatus ?? null,
-    onlineUrl: event.ownRegistrationStatus === "registered" || event.ownRegistrationStatus === "attended" ? event.onlineUrl : null,
+    format: event.format ?? null,
+    onlineUrl: event.onlineUrl ?? null,
     memberOnly: event.memberOnly,
     published: event.published,
     registrationMode: event.registrationMode,
@@ -532,16 +527,10 @@ async function readEventRegistration(db: Pick<Database, "select">, eventId: stri
   return row ?? null;
 }
 
-async function getOwnRegistrationStatus(actor: Actor, eventId: string): Promise<RegistrationStatus | null> {
-  requireMember(actor);
-  const registration = await readEventRegistration(await getDb(), eventId, actor.profileId);
-  return registration?.status ?? null;
-}
-
 async function defaultRegistrationDependencies(): Promise<EventRegistrationDependencies> {
   const db = await getDb();
   return {transaction: (work) => db.transaction(async (tx) => work({
-    lockEvent: async (eventId) => (await tx.select({id: events.id, capacity: events.capacity, published: events.published, registrationMode: events.registrationMode, visibility: events.visibility, startsAt: events.startsAt, endsAt: events.endsAt}).from(events).where(eq(events.id, eventId)).for("update"))[0] ?? null,
+    lockEvent: async (eventId) => (await tx.select({id: events.id, slug: events.slug, titleEn: events.titleEn, titleZh: events.titleZh, capacity: events.capacity, published: events.published, registrationMode: events.registrationMode, visibility: events.visibility, startsAt: events.startsAt, endsAt: events.endsAt}).from(events).where(eq(events.id, eventId)).for("update"))[0] ?? null,
     hasEligibleMembership: async (profileId) => Boolean((await tx.select({id: memberships.id}).from(memberships)
       .leftJoin(companyMembers, and(eq(companyMembers.companyId, memberships.companyId), eq(companyMembers.userId, profileId), isNull(companyMembers.revokedAt)))
       .where(and(or(eq(memberships.ownerUserId, profileId), eq(companyMembers.userId, profileId)), inArray(memberships.status, eligibleStatuses), membershipGrantValiditySql())).limit(1))[0]),
@@ -564,7 +553,7 @@ export async function registerForEvent(actor: Actor, input: unknown, dependencie
   requireMember(actor);
   const {eventId} = registrationInputSchema.parse(input);
   const resolved = dependencies ?? await defaultRegistrationDependencies();
-  const outcome = await resolved.transaction<Readonly<{disposition: "registered" | "waitlist" | "already_registered" | "already_waitlisted"; startsAt?: Date}>>(async (transaction) => {
+  const outcome = await resolved.transaction<Readonly<{disposition: "registered" | "waitlist" | "already_registered" | "already_waitlisted"; startsAt?: Date; slug?: string; titleEn?: string; titleZh?: string | null}>>(async (transaction) => {
     const event = await transaction.lockEvent(eventId);
     if (!event || !event.published || event.visibility === "invite_only" || isAuditDemoEventSlug(event.slug)) throw new Error("EVENT_NOT_FOUND");
     if (event.registrationMode !== "rsvp") throw new Error("EVENT_REGISTRATION_NOT_RSVP");
@@ -576,7 +565,7 @@ export async function registerForEvent(actor: Actor, input: unknown, dependencie
     const disposition = event.capacity !== null && await transaction.countRegistered(eventId) >= event.capacity ? "waitlist" : "registered";
     await transaction.upsertRegistration(eventId, actor.profileId, disposition);
     await transaction.insertAudit({actorUserId: actor.profileId, actorType: "member", action: "event.registration.created", targetType: "event", targetId: eventId, metadata: {disposition}});
-    return {disposition, startsAt: event.startsAt};
+    return {disposition, startsAt: event.startsAt, slug: event.slug, titleEn: event.titleEn, titleZh: event.titleZh ?? null};
   });
   if (outcome.disposition === "registered" && outcome.startsAt) {
     // Programme B-5 (S-2): the 24-hour reminder is enrolled after the seat has
@@ -587,6 +576,75 @@ export async function registerForEvent(actor: Actor, input: unknown, dependencie
     // registration into an error the member retries into a duplicate.
     await (resolved.enrollReminder ?? enrollEventReminder)({profileId: actor.profileId, eventId, startsAt: outcome.startsAt})
       .catch((error: unknown) => { console.error("event-reminder-enrolment", {profileId: actor.profileId, eventId, error}); });
+  }
+  if (!dependencies && (outcome.disposition === "registered" || outcome.disposition === "waitlist") && outcome.slug && outcome.titleEn) {
+    await notifyMemberRsvp({
+      profileId: actor.profileId, eventId, kind: outcome.disposition, slug: outcome.slug,
+      titleEn: outcome.titleEn, titleZh: outcome.titleZh ?? null,
+    }).catch((error: unknown) => { console.error("member-rsvp-confirmation", {profileId: actor.profileId, eventId, error}); });
+  }
+  return {disposition: outcome.disposition};
+}
+
+export type MemberCancelDisposition = "cancelled" | "already_cancelled" | "not_registered" | "not_cancellable";
+
+type MemberCancelDependencies = Readonly<{
+  transaction: <T>(work: (transaction: Readonly<{
+    lockEvent: (eventId: string) => Promise<Readonly<{slug: string; titleEn: string; titleZh: string | null}> | null>;
+    lockRegistration: (eventId: string, profileId: string) => Promise<Readonly<{status: string}> | null>;
+    markCancelled: (eventId: string, profileId: string) => Promise<void>;
+    insertAudit: (input: Readonly<{actorUserId: string; actorType: "member"; action: "event.registration.cancelled"; targetType: "event"; targetId: string; metadata: Record<string, unknown>}>) => Promise<void>;
+  }>) => Promise<T>) => Promise<T>;
+}>;
+
+async function defaultCancelDependencies(): Promise<MemberCancelDependencies> {
+  const db = await getDb();
+  return {transaction: (work) => db.transaction(async (tx) => work({
+    lockEvent: async (eventId) => (await tx.select({slug: events.slug, titleEn: events.titleEn, titleZh: events.titleZh}).from(events).where(eq(events.id, eventId)).for("update"))[0] ?? null,
+    lockRegistration: async (eventId, profileId) => (await tx.select({status: eventRegistrations.status}).from(eventRegistrations).where(and(eq(eventRegistrations.eventId, eventId), eq(eventRegistrations.profileId, profileId))).for("update"))[0] ?? null,
+    markCancelled: async (eventId, profileId) => { await tx.update(eventRegistrations).set({status: "cancelled", checkedInAt: null}).where(and(eq(eventRegistrations.eventId, eventId), eq(eventRegistrations.profileId, profileId))); },
+    insertAudit: async (input) => { await tx.insert(auditEvents).values(input); },
+  }))};
+}
+
+async function notifyMemberRsvp(input: Readonly<{profileId: string; eventId: string; kind: MemberRsvpNoticeKind; slug: string; titleEn: string; titleZh: string | null}>): Promise<void> {
+  const db = await getDb();
+  const [profile] = await db.select({email: profiles.email, displayName: profiles.displayName, locale: profiles.locale}).from(profiles).where(eq(profiles.id, input.profileId)).limit(1);
+  if (!profile?.email) return;
+  const locale = profile.locale === "zh-HK" ? "zh-HK" : "en";
+  const eventTitle = locale === "zh-HK" && input.titleZh ? input.titleZh : input.titleEn;
+  await deliverMemberRsvpNotice({
+    to: profile.email, recipientName: profile.displayName, locale, kind: input.kind,
+    eventId: input.eventId, profileId: input.profileId, eventTitle, slug: input.slug,
+  });
+}
+
+/**
+ * A signed-in member releases their own seat. Waitlisted members are not promoted:
+ * that would admit someone who has not confirmed they can still attend.
+ */
+export async function cancelOwnEventRegistration(actor: Actor, input: unknown, dependencies?: MemberCancelDependencies): Promise<Readonly<{disposition: MemberCancelDisposition}>> {
+  requireMember(actor);
+  const {eventId} = registrationInputSchema.parse(input);
+  const resolved = dependencies ?? await defaultCancelDependencies();
+  const outcome = await resolved.transaction(async (transaction) => {
+    const event = await transaction.lockEvent(eventId);
+    const registration = await transaction.lockRegistration(eventId, actor.profileId);
+    if (!event || !registration) return {disposition: "not_registered" as const};
+    if (registration.status === "cancelled") return {disposition: "already_cancelled" as const};
+    if (registration.status !== "registered" && registration.status !== "waitlist") return {disposition: "not_cancellable" as const};
+    await transaction.markCancelled(eventId, actor.profileId);
+    await transaction.insertAudit({
+      actorUserId: actor.profileId, actorType: "member", action: "event.registration.cancelled",
+      targetType: "event", targetId: eventId, metadata: {previousStatus: registration.status},
+    });
+    return {disposition: "cancelled" as const, slug: event.slug, titleEn: event.titleEn, titleZh: event.titleZh};
+  });
+  if (!dependencies && outcome.disposition === "cancelled" && outcome.slug && outcome.titleEn) {
+    await notifyMemberRsvp({
+      profileId: actor.profileId, eventId, kind: "withdrawn", slug: outcome.slug,
+      titleEn: outcome.titleEn, titleZh: outcome.titleZh ?? null,
+    }).catch((error: unknown) => { console.error("member-rsvp-withdrawn", {profileId: actor.profileId, eventId, error}); });
   }
   return {disposition: outcome.disposition};
 }
@@ -653,6 +711,62 @@ const attendeeRowSchema = z.object({
   status: z.string(),
   checked_in_at: z.coerce.date().nullable(),
 });
+const attendeeSearchSchema = z.string().trim().max(120).default("");
+
+/** The page and both CSV paths must use one literal, case-insensitive filter. */
+function attendeeSearchPredicate(raw: string): SQL {
+  const search = raw.toLocaleLowerCase("en");
+  return search
+    ? sql`(position(${search} in lower(display_name)) > 0 OR position(${search} in lower(coalesce(email, ''))) > 0 OR position(${search} in lower(coalesce(organisation, ''))) > 0 OR position(${search} in coalesce(order_id::text, '')) > 0 OR position(${search} in coalesce(seat_id::text, '')) > 0)`
+    : sql`TRUE`;
+}
+
+function attendeeRowsCte(eventId: string): SQL {
+  return sql`
+    WITH attendee_rows AS (
+      SELECT 'member'::text AS kind, ${eventRegistrations.profileId} AS profile_id,
+        NULL::uuid AS guest_id, NULL::uuid AS seat_id, NULL::uuid AS order_id,
+        ${profiles.displayName} AS display_name, ${profiles.email} AS email,
+        NULL::text AS organisation, ${eventRegistrations.status}::text AS status,
+        ${eventRegistrations.checkedInAt} AS checked_in_at,
+        ${eventRegistrations.profileId}::text AS item_id
+      FROM ${eventRegistrations}
+      JOIN ${profiles} ON ${profiles.id} = ${eventRegistrations.profileId}
+      WHERE ${eventRegistrations.eventId} = ${eventId}
+      UNION ALL
+      SELECT 'guest'::text, NULL::text, ${eventGuestRegistrations.id}, NULL::uuid,
+        NULL::uuid, ${eventGuestRegistrations.name}, ${eventGuestRegistrations.email},
+        ${eventGuestRegistrations.organisation}, ${eventGuestRegistrations.status}::text,
+        ${eventGuestRegistrations.checkedInAt}, ${eventGuestRegistrations.id}::text
+      FROM ${eventGuestRegistrations}
+      WHERE ${eventGuestRegistrations.eventId} = ${eventId}
+      UNION ALL
+      SELECT 'ticket'::text, NULL::text, NULL::uuid, ${eventOrderSeats.id},
+        ${eventOrders.id}, ${eventOrderSeats.attendeeName},
+        ${eventOrderSeats.attendeeEmail}, NULL::text, ${eventOrders.status}::text,
+        ${eventOrderSeats.checkedInAt}, ${eventOrderSeats.id}::text
+      FROM ${eventOrderSeats}
+      JOIN ${eventOrders} ON ${eventOrders.id} = ${eventOrderSeats.orderId}
+      WHERE ${eventOrders.eventId} = ${eventId} AND ${eventOrders.status} = 'paid'
+    )
+  `;
+}
+
+function toEventAttendee(row: unknown): EventAttendee {
+  const parsed = attendeeRowSchema.parse(row);
+  return {
+    kind: parsed.kind,
+    profileId: parsed.profile_id,
+    guestId: parsed.guest_id,
+    seatId: parsed.seat_id,
+    orderId: parsed.order_id,
+    displayName: parsed.display_name,
+    email: parsed.email,
+    organisation: parsed.organisation,
+    status: parsed.status,
+    checkedInAt: parsed.checked_in_at,
+  };
+}
 
 /**
  * `null` means the event id doesn't exist, so the CSV export
@@ -660,49 +774,36 @@ const attendeeRowSchema = z.object({
  * nonexistent target.
  */
 export async function listEventAttendees(actor: Actor, eventIdInput: unknown, deps: MemberEventDependencies = {}): Promise<EventAttendee[] | null> {
+  return listEventAttendeesMatching(actor, eventIdInput, "", deps);
+}
+
+/** CSV export uses the same filter as the visible door list. */
+export async function listEventAttendeesForExport(actor: Actor, eventIdInput: unknown, searchInput: unknown, deps: MemberEventDependencies = {}): Promise<EventAttendee[] | null> {
+  return listEventAttendeesMatching(actor, eventIdInput, searchInput, deps);
+}
+
+async function listEventAttendeesMatching(actor: Actor, eventIdInput: unknown, searchInput: unknown, deps: MemberEventDependencies): Promise<EventAttendee[] | null> {
   requireAdmin(actor);
   const eventId = eventIdSchema.parse(eventIdInput);
+  const search = attendeeSearchSchema.parse(searchInput);
   const database = await memberDatabase(deps);
   const existing = executedRows(await database.execute(sql`SELECT ${events.id} AS id FROM ${events} WHERE ${events.id} = ${eventId}`));
   if (existing.length === 0) return null;
-  // A UNION rather than three reads so the list arrives in one stable order and
-  // the CSV export (lib/admin/event-attendees.ts) sees exactly what the page
-  // shows. `profile_id` is text and the ids uuid, hence the typed NULLs.
   const rows = executedRows(await database.execute(sql`
-    SELECT 'member' AS kind, ${eventRegistrations.profileId} AS profile_id, NULL::uuid AS guest_id, NULL::uuid AS seat_id, NULL::uuid AS order_id, ${profiles.displayName} AS display_name, ${profiles.email} AS email, NULL::text AS organisation, ${eventRegistrations.status}::text AS status, ${eventRegistrations.checkedInAt} AS checked_in_at
-    FROM ${eventRegistrations} JOIN ${profiles} ON ${profiles.id} = ${eventRegistrations.profileId}
-    WHERE ${eventRegistrations.eventId} = ${eventId}
-    UNION ALL
-    SELECT 'guest', NULL::text, ${eventGuestRegistrations.id}, NULL::uuid, NULL::uuid, ${eventGuestRegistrations.name}, ${eventGuestRegistrations.email}, ${eventGuestRegistrations.organisation}, ${eventGuestRegistrations.status}::text, ${eventGuestRegistrations.checkedInAt}
-    FROM ${eventGuestRegistrations}
-    WHERE ${eventGuestRegistrations.eventId} = ${eventId}
-    UNION ALL
-    -- Only a paid order is on the door list; a refunded order's seats are not
-    -- admitted and must not appear here.
-    SELECT 'ticket', NULL::text, NULL::uuid, ${eventOrderSeats.id}, ${eventOrders.id}, ${eventOrderSeats.attendeeName}, ${eventOrderSeats.attendeeEmail}, NULL::text, ${eventOrders.status}::text, ${eventOrderSeats.checkedInAt}
-    FROM ${eventOrderSeats} JOIN ${eventOrders} ON ${eventOrders.id} = ${eventOrderSeats.orderId}
-    WHERE ${eventOrders.eventId} = ${eventId} AND ${eventOrders.status} = 'paid'
-    ORDER BY display_name ASC, kind ASC, profile_id ASC NULLS LAST, guest_id ASC NULLS LAST, seat_id ASC NULLS LAST
+    ${attendeeRowsCte(eventId)}
+    SELECT * FROM attendee_rows
+    WHERE ${attendeeSearchPredicate(search)}
+    ORDER BY lower(display_name) ASC, kind ASC, item_id ASC
   `));
-  return rows.map((row) => {
-    const parsed = attendeeRowSchema.parse(row);
-    return {
-      kind: parsed.kind,
-      profileId: parsed.profile_id,
-      guestId: parsed.guest_id,
-      seatId: parsed.seat_id,
-      orderId: parsed.order_id,
-      displayName: parsed.display_name,
-      email: parsed.email,
-      organisation: parsed.organisation,
-      status: parsed.status,
-      checkedInAt: parsed.checked_in_at,
-    };
-  });
+  return rows.map(toEventAttendee);
 }
 
-/** Bounded door list; CSV export keeps its independent full-stream contract. */
-export async function listEventAttendeePage(actor: Actor, eventIdInput: unknown, queryInput: unknown, deps: MemberEventDependencies = {}): Promise<CursorPage<EventAttendee> | null> {
+export type EventAttendeePage = CursorPage<EventAttendee> & Readonly<{
+  totalMatching: number;
+}>;
+
+/** Bounded door list with a total computed from the same search predicate. */
+export async function listEventAttendeePage(actor: Actor, eventIdInput: unknown, queryInput: unknown, deps: MemberEventDependencies = {}): Promise<EventAttendeePage | null> {
   requireAdmin(actor);
   const eventId = eventIdSchema.parse(eventIdInput);
   const query = parsePageQuery(queryInput);
@@ -712,34 +813,33 @@ export async function listEventAttendeePage(actor: Actor, eventIdInput: unknown,
   const database = await memberDatabase(deps);
   const existing = executedRows(await database.execute(sql`SELECT ${events.id} AS id FROM ${events} WHERE ${events.id} = ${eventId}`));
   if (existing.length === 0) return null;
+  const totalMatching = z.coerce.number().int().nonnegative().parse(
+    executedRows(await database.execute(sql`
+      ${attendeeRowsCte(eventId)}
+      SELECT count(*)::int AS total_matching
+      FROM attendee_rows
+      WHERE ${attendeeSearchPredicate(query.search)}
+    `))[0]?.total_matching,
+  );
   const rows = executedRows(await database.execute(sql`
-    WITH attendee_rows AS (
-      SELECT 'member'::text AS kind, ${eventRegistrations.profileId} AS profile_id, NULL::uuid AS guest_id, NULL::uuid AS seat_id, NULL::uuid AS order_id, ${profiles.displayName} AS display_name, ${profiles.email} AS email, NULL::text AS organisation, ${eventRegistrations.status}::text AS status, ${eventRegistrations.checkedInAt} AS checked_in_at, ${eventRegistrations.profileId}::text AS item_id
-      FROM ${eventRegistrations} JOIN ${profiles} ON ${profiles.id} = ${eventRegistrations.profileId}
-      WHERE ${eventRegistrations.eventId} = ${eventId}
-      UNION ALL
-      SELECT 'guest'::text, NULL::text, ${eventGuestRegistrations.id}, NULL::uuid, NULL::uuid, ${eventGuestRegistrations.name}, ${eventGuestRegistrations.email}, ${eventGuestRegistrations.organisation}, ${eventGuestRegistrations.status}::text, ${eventGuestRegistrations.checkedInAt}, ${eventGuestRegistrations.id}::text
-      FROM ${eventGuestRegistrations} WHERE ${eventGuestRegistrations.eventId} = ${eventId}
-      UNION ALL
-      SELECT 'ticket'::text, NULL::text, NULL::uuid, ${eventOrderSeats.id}, ${eventOrders.id}, ${eventOrderSeats.attendeeName}, ${eventOrderSeats.attendeeEmail}, NULL::text, ${eventOrders.status}::text, ${eventOrderSeats.checkedInAt}, ${eventOrderSeats.id}::text
-      FROM ${eventOrderSeats} JOIN ${eventOrders} ON ${eventOrders.id} = ${eventOrderSeats.orderId}
-      WHERE ${eventOrders.eventId} = ${eventId} AND ${eventOrders.status} = 'paid'
+    ${attendeeRowsCte(eventId)},
+    filtered_attendees AS (
+      SELECT attendee_rows.*, lower(display_name) AS sort_name
+      FROM attendee_rows
+      WHERE ${attendeeSearchPredicate(query.search)}
     )
-    SELECT attendee_rows.*, lower(display_name) AS sort_name FROM attendee_rows
-    WHERE ${search ? sql`(position(${search} in lower(display_name)) > 0 OR position(${search} in lower(coalesce(email, ''))) > 0 OR position(${search} in lower(coalesce(organisation, ''))) > 0 OR position(${search} in coalesce(order_id::text, '')) > 0 OR position(${search} in coalesce(seat_id::text, '')) > 0)` : sql`TRUE`}
+    SELECT * FROM filtered_attendees
+    WHERE TRUE
       AND ${cursor ? sql`(lower(display_name), kind, item_id) > (${cursor[0]}, ${cursor[1]}, ${cursor[2]})` : sql`TRUE`}
     ORDER BY lower(display_name) ASC, kind ASC, item_id ASC
     LIMIT ${query.limit + 1}
   `));
   const hasNext = rows.length > query.limit;
   const pageRows = rows.slice(0, query.limit);
-  const items = pageRows.map((row) => {
-    const parsed = attendeeRowSchema.parse(row);
-    return {kind: parsed.kind, profileId: parsed.profile_id, guestId: parsed.guest_id, seatId: parsed.seat_id, orderId: parsed.order_id, displayName: parsed.display_name, email: parsed.email, organisation: parsed.organisation, status: parsed.status, checkedInAt: parsed.checked_in_at};
-  });
+  const items = pageRows.map(toEventAttendee);
   const last = pageRows.at(-1);
   const nextCursor = hasNext && last ? encodeScopedCursor(scope, [String(last.sort_name), String(last.kind), String(last.item_id)]) : null;
-  return {items, nextCursor};
+  return {items, nextCursor, totalMatching};
 }
 
 // ---------------------------------------------------------------------------
@@ -1205,9 +1305,9 @@ export const eventsRepository = {
   getForAdmin: getAdminEventById,
   create: createEvent,
   update: updateEvent,
-  getOwnRegistrationStatus,
   register: registerForEvent,
   listAttendees: listEventAttendees,
+  listAttendeesForExport: listEventAttendeesForExport,
   listAttendeePage: listEventAttendeePage,
   saveMemberDraft: saveMemberEventDraft,
   submitMember: submitMemberEvent,

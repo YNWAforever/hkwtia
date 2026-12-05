@@ -29,6 +29,15 @@ describe("milestone schema", () => {
 
   // The CSP is `img-src 'self' data:` and next.config.ts declares no remote
   // hosts, so a remote image would silently fail to render in the browser.
+  // C6: ICT-StartUp.png and the duplicate commemorative-book frame stay in
+  // the gallery with an empty alt. The title, or the previous image, describes them.
+  it("accepts a decorative history image with an empty alt", () => {
+    expect(milestoneSchema.parse({
+      ...valid,
+      images: [{src: "/images/history/ICT-StartUp.png", altEn: "", altZh: ""}],
+    }).images[0]).toMatchObject({altEn: "", altZh: ""});
+  });
+
   it("rejects an image that is not own-origin under /images/history/", () => {
     for (const src of ["https://hkwtia.org/a.jpg", "/images/a.jpg", "images/history/a.jpg"]) {
       expect(() => milestoneSchema.parse({
@@ -41,6 +50,18 @@ describe("milestone schema", () => {
     for (const legacyPath of ["/about", "/2001/establishment/", "2001/01/x/"]) {
       expect(() => milestoneSchema.parse({...valid, legacyPath}), legacyPath).toThrow();
     }
+  });
+
+  // Records added after the WordPress archive have no permalink to redirect.
+  // Null is that absence. A missing field is still an unfinished entry.
+  it("accepts a record with no WordPress legacy path", () => {
+    expect(milestoneSchema.parse({...valid, legacyPath: null}).legacyPath).toBeNull();
+  });
+
+  it("rejects a missing legacy path", () => {
+    const withoutPath: Record<string, unknown> = {...valid};
+    delete withoutPath.legacyPath;
+    expect(() => milestoneSchema.parse(withoutPath)).toThrow();
   });
 
   // WordPress falls back to a percent-encoded slug when a post's title is

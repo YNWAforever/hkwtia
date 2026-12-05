@@ -45,7 +45,7 @@ vi.mock("next-intl/server", () => ({
 
 const listPublished = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db/repos/partners", () => ({partnersRepository: {listPublished}}));
-vi.mock("@/lib/media/url", () => ({isPrivateMediaDeliveryUrl: () => false}));
+vi.mock("@/lib/media/url", () => ({isPrivateMediaDeliveryUrl: () => false, mediaDeliverySrc: (url: string) => url}));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({children, href, ...props}: {children: ReactNode; href: string}) => <a href={href} {...props}>{children}</a>,
 }));
@@ -83,8 +83,18 @@ describe("PartnersPage", () => {
     expect(first.textContent).toContain("2019");
     expect(first.textContent).not.toMatch(/unconfirmed/i);
 
+    // Round 18: what every record in a group shares is said once, under the group heading, and
+    // each tile carries only what is its own (logo, name, years, website). On phones the page was
+    // 30,016px tall because 79 cards each repeated badge, relationship and status.
     const second = screen.getByRole("heading", {name: "Partner 2"}).closest("article")!;
-    expect(second.textContent).toContain(bundles.en.Partners.record.confirmed);
+    expect(second.textContent).not.toContain("Published record");
+    expect(second.textContent).not.toContain(bundles.en.Partners.record.confirmed);
+    expect(second.textContent).not.toContain(bundles.en.Partners.record.relationshipCopy.supporting);
+    expect(document.querySelectorAll(".partner-tile")).toHaveLength(3);
+    const supporting = document.getElementById("partners-supporting")!;
+    const shared = supporting.textContent!;
+    expect(shared.split(bundles.en.Partners.record.relationshipCopy.supporting)).toHaveLength(2);
+    expect(shared.split(bundles.en.Partners.record.confirmed)).toHaveLength(2);
 
     const third = screen.getByRole("heading", {name: "Partner 3"}).closest("article")!;
     expect(third.textContent).toContain("2021");
@@ -93,6 +103,16 @@ describe("PartnersPage", () => {
 
     expect(screen.getByRole("link", {name: new RegExp(bundles.en.Partners.update.action)})).toHaveAttribute("href", "/contact");
     expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  // Round 19: joining the two sentences with a literal space left a visible 「。 」 gap in Chinese.
+  it("joins the group's shared sentences without a space after full-width punctuation in Chinese", async () => {
+    listPublished.mockResolvedValue([row("1", "supporting")]);
+    const {default: PartnersPage} = await import("@/app/[locale]/(public)/partners/page");
+    render(await PartnersPage({params: Promise.resolve({locale: "zh-HK"})}));
+    const zh = bundles["zh-HK"].Partners.record;
+    const shared = document.querySelector("#partners-supporting .partner-record-summary p:last-child")!;
+    expect(shared.textContent).toBe(`${zh.relationshipCopy.supporting}${zh.confirmed}`);
   });
 
   it("renders the honest empty state, and no category nav, when nothing is published", async () => {

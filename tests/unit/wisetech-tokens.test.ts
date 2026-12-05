@@ -77,7 +77,7 @@ describe("WiseTech design tokens", () => {
   });
 
   it("adopts the donor type stacks with the Chinese fallbacks appended", () => {
-    expect(declaration("--font-serif")).toBe('"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif');
+    expect(declaration("--font-serif")).toBe('"Avenir", "Avenir Next", "Noto Sans TC", "Noto Sans", sans-serif');
     expect(declaration("--font-sans")).toBe(
       '"Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif',
     );
@@ -86,10 +86,13 @@ describe("WiseTech design tokens", () => {
     expect(globals).not.toContain("h1, h2, h3 { font-family");
   });
 
-  it("no longer loads Google fonts through next/font", () => {
-    expect(rootLayout).not.toContain("next/font");
+  it("loads Noto through next/font and does not embed Avenir", () => {
+    expect(rootLayout).toContain("next/font/google");
+    expect(rootLayout).toContain("Noto_Sans");
+    expect(rootLayout).toContain("Noto_Sans_TC");
     expect(rootLayout).not.toContain("Playfair");
-    expect(rootLayout).toContain("<html lang={locale}>");
+    expect(rootLayout).not.toMatch(/Avenir.*\.woff/i);
+    expect(rootLayout).toContain("<html className={`${notoSans.variable} ${notoSansTC.variable}`} lang={locale}>");
   });
 
   it("exposes the tokens, breakpoints and families through Tailwind", () => {
@@ -100,6 +103,20 @@ describe("WiseTech design tokens", () => {
     expect(tailwind).toContain('"wt-md": {max: "820px"}');
     expect(tailwind).toContain('serif: ["var(--font-serif)"]');
     expect(tailwind).toContain('sans: ["var(--font-sans)"]');
+  });
+
+  it("puts Noto Sans TC first under zh-HK and leaves the English Avenir stack", () => {
+    const zh = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+    expect(globals).toContain(`html[lang="zh-HK"]`);
+    expect(globals).toContain(`--font-sans: ${zh}`);
+    expect(globals).toContain(`--font-serif: ${zh}`);
+    expect(declaration("--font-sans")).toContain('"Avenir Next", Avenir');
+    expect(rootLayout).toContain('subsets: ["latin"]');
+    expect(rootLayout).not.toMatch(/Avenir.*\.woff/i);
+    const experience = readFileSync(resolve(process.cwd(), "app/styles/wisetech-experience.css"), "utf8");
+    const chrome = readFileSync(resolve(process.cwd(), "app/styles/wisetech-chrome.css"), "utf8");
+    expect(experience).toContain(`--font-display-zh: ${zh}`);
+    expect(chrome).toContain(`.site-root[lang^="zh"] {\n  font-family: ${zh};`);
   });
 
   it("marks the public wrapper with the design's Traditional Chinese language tag", () => {

@@ -179,7 +179,7 @@ describe.skipIf(!enabled)("paid application completion on isolated PostgreSQL", 
   it("repairs previously paid applications once, including a membership cancelled after payment", async () => {
     const paid = await fixture(), cancelled = await fixture(), unpaid = await fixture(), review = await fixture("pending_review");
     for (const value of [paid, cancelled, review]) await processEvent(command(value));
-    const sql = readFileSync(new URL("../../drizzle/0062_complete_paid_applications.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../drizzle/0072_complete_paid_applications.sql", import.meta.url), "utf8");
     const client = await pool.connect();
     try {
       await client.query("BEGIN");

@@ -192,11 +192,7 @@ describe("Events page donor markup", () => {
     const strip = screen.getByRole("navigation", {
       name: bundles.en.Events.activityStrip.label,
     });
-    expect(
-      within(strip).getByRole("link", {
-        name: bundles.en.Events.activityStrip.launchpadLabel,
-      }),
-    ).toHaveAttribute("href", "/launchpad");
+    expect(within(strip).getAllByRole("link")).toHaveLength(2);
     expect(
       within(strip).getByRole("link", {
         name: bundles.en.Events.activityStrip.showcaseLabel,
@@ -222,10 +218,10 @@ describe("Events page donor markup", () => {
       screen
         .getByRole("heading", {
           level: 3,
-          name: bundles.en.Events.recommendations.items.launchpad.title,
+          name: bundles.en.Events.recommendations.items.contact.title,
         })
         .closest("a"),
-    ).toHaveAttribute("href", "/launchpad");
+    ).toHaveAttribute("href", "/contact");
     expect(
       screen
         .getByRole("heading", {
@@ -242,6 +238,12 @@ describe("Events page donor markup", () => {
         })
         .closest("a"),
     ).toHaveAttribute("href", "/membership");
+    expect(screen.getByText(bundles.en.Events.recommendations.items.contact.copy)).toBeInTheDocument();
+    expect(screen.getByText(bundles.en.Events.recommendations.items.contact.cta)).toBeInTheDocument();
+    expect(document.body.innerHTML).not.toContain('href="/launchpad"');
+    expect(screen.getByText("Member solutions, listed with each member's consent.")).toBeInTheDocument();
+    expect(screen.getByText("View the Member Showcase")).toBeInTheDocument();
+    expect(screen.getByText("Find the pathway that matches your organisation.")).toBeInTheDocument();
 
     expect(
       screen.getByRole("button", { name: bundles.en.Interest.submit }),

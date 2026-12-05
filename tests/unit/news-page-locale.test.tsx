@@ -1,4 +1,5 @@
 import type {ReactNode} from "react";
+import {brandedTitle} from "@/lib/metadata";
 import {renderToStaticMarkup} from "react-dom/server";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
@@ -24,7 +25,7 @@ vi.mock("next-intl/server", () => ({
 vi.mock("next/navigation", () => ({
   notFound: () => { throw new Error("NOT_FOUND"); },
 }));
-// The rewritten news index now renders PageHero and FooterNewsletter, both of which pull in
+// The news index renders PageHero, which pulls in
 // @/i18n/navigation's real createNavigation() output -- which needs the full next/navigation
 // export surface (redirect, permanentRedirect, etc.) that the partial mock above doesn't carry.
 // Mocked here with the repo's established plain-passthrough pattern (same situation Task 17 hit
@@ -109,13 +110,13 @@ describe("localized public News pages", () => {
     expect(html).not.toContain("emptyTitle");
   });
 
-  it("shows available build logs alongside a partial news outage notice", async () => {
+  it("does not publish build logs when news is unavailable", async () => {
     publicPosts.listPublishedNews.mockRejectedValue(new Error("NEWS_UNAVAILABLE"));
     publicPosts.listPublishedBuildLogs.mockResolvedValue([buildLog]);
 
     const html = await renderNewsIndex("en");
 
-    expect(html).toContain("Build log");
+    expect(html).not.toContain("Build log");
     expect(html).toContain("unavailableTitle");
     expect(html).not.toContain("emptyTitle");
   });
@@ -129,7 +130,7 @@ describe("localized public News pages", () => {
     expect(publicPosts.getPublishedNewsBySlug).toHaveBeenCalledWith("zh-HK", chineseNews.slug);
     expect(html).toContain("繁體內容");
     // D-1: record titles are branded at runtime with the fullwidth bar in zh-HK.
-    expect(metadata.title).toBe("繁體消息｜WiseTech Hong Kong");
+    expect(metadata.title).toBe(brandedTitle("zh-HK", "繁體消息"));
   });
 
   it("returns a Chinese 404 when the News row has no eligible Chinese body", async () => {
@@ -139,11 +140,11 @@ describe("localized public News pages", () => {
     expect(publicPosts.getPublishedNewsBySlug).toHaveBeenCalledWith("zh-HK", "english-only");
   });
 
-  it("keeps the single-body Build Log renderer in the shared slug namespace", async () => {
+  it("does not publish a build log at its old news URL", async () => {
     publicPosts.getPublishedNewsBySlug.mockResolvedValue(null);
     publicPosts.getPublishedBuildLogBySlug.mockResolvedValue(buildLog);
 
-    await expect(renderNewsDetail("zh-HK", "build-log")).resolves.toContain("Operational evidence");
+    await expect(renderNewsDetail("zh-HK", "build-log")).rejects.toThrow("NOT_FOUND");
   });
 
   it.each(["en", "zh-HK"] as const)("fails the sitemap if %s News cannot be read", async (failedLocale) => {
@@ -165,14 +166,12 @@ describe("localized public News pages", () => {
     expect(entries.find((entry) => entry.url === englishUrl)?.alternates).toBeUndefined();
   });
 
-  it("keeps Build Logs in both locales with mutual alternates", async () => {
+  it("does not list build logs in the sitemap", async () => {
     publicPosts.listPublishedNews.mockResolvedValue([]);
     publicPosts.listPublishedBuildLogs.mockResolvedValue([buildLog]);
 
     const entries = (await sitemap()).filter((entry) => entry.url.endsWith("/news/build-log"));
 
-    expect(entries).toHaveLength(2);
-    expect(entries.every((entry) => entry.alternates?.languages?.en && entry.alternates.languages?.["zh-HK"]))
-      .toBe(true);
+    expect(entries).toHaveLength(0);
   });
 });

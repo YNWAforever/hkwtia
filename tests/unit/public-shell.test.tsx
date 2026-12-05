@@ -23,9 +23,8 @@ vi.mock("next-intl/server", async () => {
       (bundles[locale] as Record<string, unknown>)[namespace],
     );
   return {
-    // `raw` as well as the callable: the footer reads `Footer.addressLines` (an array) and
-    // `Footer.newsletter.mailBody` (which carries a literal `{email}` the island interpolates),
-    // and next-intl resolves neither through `t()`.
+    // `raw` as well as the callable: the footer reads `Footer.addressLines` (an array),
+    // which next-intl does not resolve through `t()`.
     getTranslations: async ({locale, namespace}: {locale: "en" | "zh-HK"; namespace: string}) =>
       Object.assign(
         (key: string, values?: Record<string, string | number>) =>
@@ -38,9 +37,10 @@ vi.mock("next-intl/server", async () => {
   };
 });
 vi.mock("next/image", () => ({
-  default: ({priority, ...props}: React.ImgHTMLAttributes<HTMLImageElement> & {priority?: boolean}) => {
-    imagePriorities.push(Boolean(priority));
-    return <img {...props} data-priority={String(Boolean(priority))} />;
+  default: ({priority, preload, ...props}: React.ImgHTMLAttributes<HTMLImageElement> & {priority?: boolean; preload?: boolean}) => {
+    const eager = Boolean(priority || preload);
+    imagePriorities.push(eager);
+    return <img {...props} data-priority={String(eager)} />;
   },
 }));
 vi.mock("@/i18n/navigation", () => ({
@@ -58,26 +58,28 @@ import {localizeNavigation} from "@/config/navigation";
 
 describe("public shell server surfaces", () => {
   it.each([
-    ["en", "Events & Programmes", "Join WiseTech", "The evolving AI+ industry platform of the Hong Kong Wireless Technology Industry Association", "Search solutions"],
-    ["zh-HK", "活動及計劃", "加入 WiseTech", "Hong Kong Wireless Technology Industry Association 持續發展中的 AI+ 產業平台 · 中文法定名稱待正式批准", "搜尋方案"],
+    ["en", "Events & Programmes", "Join WTIA", "Hong Kong Wireless Technology Industry Association", "Search solutions"],
+    ["zh-HK", "活動及計劃", "加入 WTIA", "香港無線科技商會", "搜尋方案"],
   ] as const)("renders complete %s header copy", async (locale, group, join, descriptor, search) => {
     const view = render(await SiteHeader({locale, hasAnnouncement: true}));
-    expect(screen.getByText("WiseTech Hong Kong")).toBeInTheDocument();
+    expect(view.container.querySelector(".brand-copy strong")?.textContent).toBe("WTIA");
     expect(screen.getByText(descriptor)).toBeInTheDocument();
     expect(screen.getAllByText(group).length).toBeGreaterThan(0);
     expect(screen.getByRole("link", {name: join})).toHaveAttribute("href", "/join");
     expect(screen.getByRole("link", {name: search})).toHaveAttribute("href", "/showcase");
-    expect(screen.getByRole("img", {name: "WTIA"})).toHaveAttribute("src", "/images/wtia-logo.png");
-    expect(screen.getByRole("img", {name: "WTIA"})).toHaveAttribute("data-priority", "true");
-    expect(imagePriorities).toContain(true);
+    expect(screen.getByRole("img", {name: "WTIA 香港無線科技商會"})).toHaveAttribute("src", "/images/wtia-logo.png");
+    // V20: the header lockup preloads. The homepage hero keeps its own
+    // fetchpriority; this assertion is only the header mark.
+    expect(screen.getByRole("img", {name: "WTIA 香港無線科技商會"})).toHaveAttribute("data-priority", "true");
+    expect(imagePriorities.at(-1)).toBe(true);
     view.unmount();
   });
 
   it("carries the route's variant and the announcement modifier on the header element", async () => {
     pathnameState.current = "/";
-    const overlay = renderToStaticMarkup(await SiteHeader({locale: "en", hasAnnouncement: true}));
-    expect(overlay).toContain('data-variant="overlay"');
-    expect(overlay).toContain('class="site-header"');
+    const home = renderToStaticMarkup(await SiteHeader({locale: "en", hasAnnouncement: true}));
+    expect(home).toContain('data-variant="solid"');
+    expect(home).toContain('class="site-header"');
 
     pathnameState.current = "/events";
     const solid = renderToStaticMarkup(await SiteHeader({locale: "en", hasAnnouncement: false}));
@@ -120,11 +122,12 @@ describe("public shell server surfaces", () => {
     const footer = screen.getByRole("contentinfo");
     const hrefs = within(footer).getAllByRole("link").map((link) => link.getAttribute("href"));
     for (const href of [
-      "/events", "/launchpad", "/programmes", "/programs/hkict", "/programs/asa", "/programs/tct", "/programs/cpai",
-      "/membership", "/showcase", "/news", "/ai-ops", "/ai-transparency", "/about", "/about/history",
+      "/events", "/programmes", "/programs/hkict", "/programs/asa", "/programs/tct", "/programs/cpai",
+      "/membership", "/showcase", "/news", "/media-and-press-coverage", "/ai-transparency", "/about", "/about/history",
       "/about/chairman", "/about/committees", "/contact", "/partners", "/privacy",
     ]) expect(hrefs, href).toContain(href);
-    expect(within(footer).getByRole("heading", {level: 2, name: "What should Hong Kong build next?"}))
+    expect(hrefs).not.toContain("/ai-ops");
+    expect(within(footer).getByRole("heading", {level: 2, name: "Questions? contact@hkwtia.org"}))
       .toBeInTheDocument();
   });
 
@@ -132,12 +135,13 @@ describe("public shell server surfaces", () => {
     render(await SiteFooter({locale: "en"}));
     const footer = screen.getByRole("contentinfo");
     const expectedHrefs = [
-      "/events", "/launchpad", "/programmes", "/programs/hkict", "/programs/asa", "/programs/tct", "/programs/cpai",
-      "/membership", "/showcase", "/news", "/ai-ops", "/ai-transparency", "/about", "/about/history",
+      "/events", "/programmes", "/programs/hkict", "/programs/asa", "/programs/tct", "/programs/cpai",
+      "/membership", "/showcase", "/news", "/media-and-press-coverage", "/ai-transparency", "/about", "/about/history",
       "/about/chairman", "/about/committees", "/contact", "/partners", "/privacy",
       // The Membership column carries Join and Member sign-in; Contact now carries staff
       // sign-in. Keep all three in the exact route inventory.
       "/join", "/member-login", "/admin-login",
+      "mailto:contact@hkwtia.org",
       "mailto:contact@hkwtia.org",
     ];
     const targetHrefs = new Set(expectedHrefs);
@@ -151,7 +155,18 @@ describe("public shell server surfaces", () => {
     expect(targets.map((target) => target.getAttribute("href")).sort())
       .toEqual([...expectedHrefs].sort());
     for (const target of targets) {
-      expect(target).toHaveClass("inline-flex", "min-h-11", "min-w-11", "max-w-full", "items-center", "break-words");
+      const href = target.getAttribute("href") ?? "";
+      if (href.startsWith("mailto:")) {
+        expect(target).not.toHaveClass("break-words");
+        expect(target.closest("form")).toBeNull();
+        if (target.classList.contains("footer-enquiry-email")) {
+          expect(target).toHaveClass("footer-enquiry-email");
+        } else {
+          expect(target).toHaveClass("inline-flex", "min-h-11", "min-w-11", "max-w-full", "items-center", "whitespace-nowrap", "footer-email");
+        }
+      } else {
+        expect(target).toHaveClass("inline-flex", "min-h-11", "min-w-11", "max-w-full", "items-center", "break-words");
+      }
     }
   });
 
@@ -174,7 +189,7 @@ describe("public shell server surfaces", () => {
 
   it.each([
     ["events-programmes", "See what is open before you plan.", "Browse what is open", "/events", true],
-    ["membership-ecosystem", "Bring a real business need into the network.", "Submit a challenge", "/contact", false],
+    ["membership-ecosystem", "Contact WTIA.", "Email us", "/contact", false],
     ["impact-insights", "Practical progress needs responsible choices.", "AI transparency", "/ai-transparency", false],
     ["about-wtia", "Read the association's own record.", "Read the history", "/about/history", false],
   ] as const)("gives %s a heading, titled columns and a feature aside", (groupId, title, cta, href, eventFirst) => {
@@ -231,10 +246,13 @@ describe("public shell server surfaces", () => {
     expect(marked[0]).toHaveAttribute("href", "/events");
   });
 
-  it("marks the event-first trigger and keeps the trigger hook", async () => {
-    const markup = renderToStaticMarkup(await SiteHeader({locale: "en", hasAnnouncement: true}));
-    expect(markup).toContain("nav-button event-first");
-    expect(markup).toContain('data-navigation-trigger="events-programmes"');
-    expect(markup).toContain('class="desktop-nav"');
+  it("keeps the event-first overview usable before desktop menu enhancement", async () => {
+    render(await SiteHeader({locale: "en", hasAnnouncement: true}));
+    const nav = screen.getByRole("navigation", {name: "Primary navigation"});
+    expect(nav).toHaveClass("desktop-nav");
+    expect(within(nav).getByRole("link", {name: "Events & Programmes"}))
+      .toHaveClass("nav-button", "event-first");
+    expect(within(nav).getByRole("link", {name: "Events & Programmes"}))
+      .toHaveAttribute("href", "/events");
   });
 });

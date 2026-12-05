@@ -1,7 +1,7 @@
+import {Facebook, Instagram, Linkedin, Youtube, type LucideIcon} from "lucide-react";
 import {getTranslations} from "next-intl/server";
 
 import {DualBrandLockup} from "@/components/layout/dual-brand-lockup";
-import {FooterNewsletter} from "@/components/layout/footer-newsletter";
 import {LocaleSwitcher} from "@/components/layout/locale-switcher";
 import {WhatsAppLink} from "@/components/marketing/whatsapp-link";
 import {
@@ -14,10 +14,16 @@ import {
 import {siteConfig} from "@/config/site";
 import {Link} from "@/i18n/navigation";
 import type {AppLocale} from "@/i18n/routing";
-import {toMailBody} from "@/lib/i18n/mail-body";
 
 // hkwtia's own 44px tap-target floor (spec §2.9); the donor's .footer-links a sets type only.
 const footerTargetClassName = "inline-flex min-h-11 min-w-11 max-w-full items-center break-words";
+
+const footerSocial = [
+  {id: "facebook", href: "https://www.facebook.com/wtiawdc", icon: Facebook},
+  {id: "linkedin", href: "https://www.linkedin.com/company/hkwtia", icon: Linkedin},
+  {id: "youtube", href: "https://www.youtube.com/channel/UCEzOTl6KhFFeQQ8O09Y-ndA", icon: Youtube},
+  {id: "instagram", href: "https://www.instagram.com/hkwtia/", icon: Instagram},
+] as const satisfies readonly {id: "facebook" | "linkedin" | "youtube" | "instagram"; href: string; icon: LucideIcon}[];
 
 /**
  * A column entry is not a `LocalizedNavigationLink`: the Membership column also carries
@@ -38,6 +44,36 @@ type FooterColumn = Readonly<{id: string; label: string; links: readonly FooterL
  * partial postal address is not a better answer than none, and a silently shortened one hides
  * the bundle defect instead of showing it.
  */
+function socialLabel(
+  t: Awaited<ReturnType<typeof getTranslations>>,
+  id: (typeof footerSocial)[number]["id"],
+): string {
+  switch (id) {
+    case "facebook": return t("social.facebook");
+    case "linkedin": return t("social.linkedin");
+    case "youtube": return t("social.youtube");
+    case "instagram": return t("social.instagram");
+  }
+}
+
+/**
+ * The band is one message (`Questions? contact@hkwtia.org` / `查詢：contact@hkwtia.org`).
+ * The label stays on its own line and the address is a nowrap link, so a wide
+ * heading cannot break the mailbox mid-string.
+ */
+function EnquiryBand({title, email}: {title: string; email: string}) {
+  const at = title.indexOf(email);
+  const label = at < 0 ? title : title.slice(0, at).trimEnd();
+  return (
+    <h2 className="footer-enquiry">
+      <span className="footer-enquiry-label">{label}</span>
+      {at < 0 ? null : (
+        <a className="footer-enquiry-email" href={`mailto:${email}`}>{email}</a>
+      )}
+    </h2>
+  );
+}
+
 function isAddressLines(value: unknown): value is readonly string[] {
   return Array.isArray(value)
     && value.length > 0
@@ -72,7 +108,8 @@ export async function SiteFooter({locale}: {locale: AppLocale}) {
   // repeat /contact in two columns, breaking the every-leaf-appears-once property that
   // tests/unit/public-shell.test.tsx pins through its exact target count, or leave hkwtia's About
   // leaves with no column at all. hkwtia's fourth grouping is therefore About (errata
-  // E-21), and every one of the 18 navigation leaves appears exactly once.
+  // E-21), and every navigation leaf appears exactly once.
+  // /launchpad is not a leaf: the public route 404s.
   const columns: readonly FooterColumn[] = [
     {id: "explore", label: t("columns.explore"), links: leaves("events-programmes")},
     {
@@ -100,26 +137,38 @@ export async function SiteFooter({locale}: {locale: AppLocale}) {
     <footer className="site-footer">
       <div className="shell footer-top">
         <div className="footer-brand">
-          <DualBrandLockup labels={{
+          <DualBrandLockup surface="navy" labels={{
             homeLabel: t("brand.homeLabel"),
             publicName: t("brand.publicName"),
             descriptor: t("brand.descriptor"),
             logoAlt: t("brand.logoAlt"),
           }} />
           <p>{t("summary")}</p>
+          <nav aria-label={t("social.label")}>
+            <ul className="footer-social">
+              {footerSocial.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.id}>
+                    <a
+                      aria-label={socialLabel(t, item.id)}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center"
+                      href={item.href}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      <Icon aria-hidden="true" size={20} strokeWidth={1.75} />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
           <small>{t("legalLine")}</small>
         </div>
-        <FooterNewsletter labels={{
-          eyebrow: t("newsletter.eyebrow"),
-          title: t("newsletter.title"),
-          emailLabel: t("newsletter.emailLabel"),
-          placeholder: t("newsletter.placeholder"),
-          submit: t("newsletter.submit"),
-          success: t("newsletter.success"),
-          error: t("newsletter.error"),
-          mailSubject: t("newsletter.mailSubject"),
-          mailBody: toMailBody(t.raw("newsletter.mailBody")),
-        }} />
+        <div className="footer-newsletter">
+          <EnquiryBand email={siteConfig.contact.email} title={t("newsletter.title")} />
+        </div>
       </div>
 
       <div className="shell footer-links">
@@ -139,7 +188,10 @@ export async function SiteFooter({locale}: {locale: AppLocale}) {
             <Link className={footerTargetClassName} href={contactLink.href}>{contactLink.label}</Link>
           )}
           <Link className={footerTargetClassName} href="/admin-login">{t("staffSignIn")}</Link>
-          <a className={footerTargetClassName} href={`mailto:${siteConfig.contact.email}`}>
+          {/* An anchor, never a form action. Chrome logs an HTTPS mixed-content warning
+              for action="mailto:" (the old newsletter form); form-action 'self' then blocks
+              it. whitespace-nowrap keeps the address intact in the narrow zh-HK column. */}
+          <a className="footer-email inline-flex min-h-11 min-w-11 max-w-full items-center whitespace-nowrap" href={`mailto:${siteConfig.contact.email}`}>
             {siteConfig.contact.email}
           </a>
           {siteConfig.contact.phone === undefined ? null : (
@@ -162,7 +214,7 @@ export async function SiteFooter({locale}: {locale: AppLocale}) {
       </div>
 
       <div className="shell footer-bottom">
-        <strong>{marketingT("footerTagline")}</strong>
+        <strong className="footer-tagline">{marketingT("footerTagline")}</strong>
         <div>
           <Link className={footerTargetClassName} href="/privacy">{t("privacy")}</Link>
           {/* Terms and Accessibility are `retire` in the manifest until WP-7 reviews copy for

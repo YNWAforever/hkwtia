@@ -12,5 +12,5 @@ export function ticketPurchaseAudience(event: Readonly<{visibility: string; memb
 export function ticketEventPath(locale: AppLocale, eventId: string, event: {slug: string; visibility: string; memberOnly: boolean}) {
   const audience = ticketPurchaseAudience(event);
   if (audience === "invite_only") return localizedPath(locale, "/contact");
-  return localizedPath(locale, audience === "members_only" ? `/portal/events/${eventId}/tickets` : `/events/${event.slug}`);
+  return localizedPath(locale, audience === "members_only" ? `/portal/events/${eventId}` : `/events/${event.slug}`);
 }

@@ -2,12 +2,14 @@ import {renderToStaticMarkup} from "react-dom/server";
 import type {ReactNode} from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
-const events = vi.hoisted(() => ({getPublicBySlug: vi.fn(), getOwnRegistrationStatus: vi.fn(async () => null as string | null)}));
+const events = vi.hoisted(() => ({getPublicBySlug: vi.fn()}));
 const auth = vi.hoisted(() => ({getActor: vi.fn(async () => null as unknown)}));
 const profiles = vi.hoisted(() => ({getById: vi.fn(async () => null as unknown)}));
+const registrations = vi.hoisted(() => ({getMyRegistrationStatuses: vi.fn(async (): Promise<Record<string, string>> => ({}))}));
 
 vi.mock("@/lib/db/repos/events", () => ({eventsRepository: events}));
 vi.mock("@/lib/db/repos/profiles", () => ({profilesRepository: profiles}));
+vi.mock("@/lib/portal/my-events", () => registrations);
 // registration-action.ts (still imported for the member form) reads requireActor from the same module.
 vi.mock("@/lib/auth/actor", () => ({getActor: auth.getActor, requireActor: vi.fn()}));
 vi.mock("@/lib/events/guest-registration-action", () => ({submitGuestRsvpAction: vi.fn()}));
@@ -30,7 +32,7 @@ vi.mock("next/image", () => ({default: ({unoptimized, ...props}: {unoptimized?: 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({children, href, ...props}: {children: ReactNode; href: string}) => <a href={href} {...props}>{children}</a>,
 }));
-vi.mock("@/components/portal/event-registration-form", () => ({EventRegistrationForm: () => <div data-registration-form="true" />}));
+vi.mock("@/components/portal/event-registration-form", () => ({EventRegistrationForm: ({initialStatus}: {initialStatus?: string}) => <div data-registration-form="true" data-initial-status={initialStatus} />}));
 
 import EventPage from "@/app/[locale]/(public)/events/[slug]/page";
 
@@ -114,34 +116,39 @@ describe("event detail page donor markup", () => {
 
     expect(rendered).toContain('data-registration-form="true"');
     expect(rendered).not.toContain('data-guest-rsvp-form="true"');
+    expect(registrations.getMyRegistrationStatuses).toHaveBeenCalledWith(
+      {kind: "member", userId: "u", profileId: "p"},
+      ["10000000-0000-4000-8000-000000000001"],
+    );
   });
 
-  it.each([["registered", "alreadyRegistered"], ["waitlist", "alreadyWaitlisted"], ["attended", "attended"], ["no_show", "noShow"]])("shows a member's saved %s status on arrival", async (status, label) => {
+  it.each(["registered", "waitlist", "attended", "no_show"])("hands a member's saved %s status to the registration form on arrival", async (status) => {
     const member = {kind: "member", userId: "u", profileId: "p"};
     auth.getActor.mockResolvedValue(member);
     const record = event("2030-01-02T09:00:00.000Z");
     events.getPublicBySlug.mockResolvedValue(record);
-    events.getOwnRegistrationStatus.mockResolvedValueOnce(status);
+    registrations.getMyRegistrationStatuses.mockResolvedValueOnce({[record.id]: status});
     const rendered = renderToStaticMarkup(await EventPage(props));
-    expect(rendered).toContain(`registration.${label}`);
-    expect(rendered).not.toContain("data-registration-form");
-    expect(events.getOwnRegistrationStatus).toHaveBeenCalledExactlyOnceWith(member, record.id);
+    expect(rendered).toContain(`data-initial-status="${status}"`);
+    expect(registrations.getMyRegistrationStatuses).toHaveBeenCalledExactlyOnceWith(member, [record.id]);
   });
 
   it("shows recorded attendance alongside the past-event notice", async () => {
     auth.getActor.mockResolvedValue({kind: "member", userId: "u", profileId: "p"});
-    events.getPublicBySlug.mockResolvedValue(event("2020-01-02T09:00:00.000Z", {startsAt: "2020-01-01T09:00:00.000Z"}));
-    events.getOwnRegistrationStatus.mockResolvedValueOnce("attended");
+    const record = event("2020-01-02T09:00:00.000Z", {startsAt: "2020-01-01T09:00:00.000Z"});
+    events.getPublicBySlug.mockResolvedValue(record);
+    registrations.getMyRegistrationStatuses.mockResolvedValueOnce({[record.id]: "attended"});
     const rendered = renderToStaticMarkup(await EventPage(props));
     expect(rendered).toContain("detail.pastEventNotice");
-    expect(rendered).toContain("registration.attended");
+    expect(rendered).toContain("myEvents.rsvpStatus.attended");
     expect(rendered).not.toContain("data-registration-form");
   });
 
   it("offers a fresh RSVP after cancellation and reports a failed status read", async () => {
     auth.getActor.mockResolvedValue({kind: "member", userId: "u", profileId: "p"});
-    events.getPublicBySlug.mockResolvedValue(event("2030-01-02T09:00:00.000Z"));
-    events.getOwnRegistrationStatus.mockResolvedValueOnce("cancelled").mockRejectedValueOnce(new Error("read failed"));
+    const record = event("2030-01-02T09:00:00.000Z");
+    events.getPublicBySlug.mockResolvedValue(record);
+    registrations.getMyRegistrationStatuses.mockResolvedValueOnce({[record.id]: "cancelled"}).mockRejectedValueOnce(new Error("read failed"));
     expect(renderToStaticMarkup(await EventPage(props))).toContain("data-registration-form");
     const failed = renderToStaticMarkup(await EventPage(props));
     expect(failed).toContain("guest.unavailable");

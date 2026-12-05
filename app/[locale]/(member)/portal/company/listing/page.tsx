@@ -1,42 +1,107 @@
-import {inactiveMembership, MembershipRequired} from "@/components/portal/membership-required";
-import {CompanyNavigation} from "@/components/portal/company-navigation";
+import {localizedPath} from "@/lib/urls";
+import {CompanyFormScope, CompanySelector} from "@/components/portal/company-selector";
+import {companySelectionNotice} from "@/components/portal/company-selection-notice";
+import {selectPortalCompany} from "@/lib/portal/company-context";
+import {portalAccessNotice} from "@/components/portal/access-notice";
+import {readPortalPage} from "@/lib/portal/access-state";
 import {transitionListingStatus} from "@/lib/showcase/contracts";
-import {selectCompany} from "@/lib/portal/company-selection";
 import {getTranslations, setRequestLocale} from "next-intl/server";
 
 import {ShowcaseListingForm} from "@/components/portal/showcase-listing-form";
+import {StatusLabel} from "@/components/wt/status-label";
 import type {AppLocale} from "@/i18n/routing";
-import {requireActor} from "@/lib/auth/actor";
+import {portalPageActor} from "@/lib/portal/page-actor";
+import {companyContinuation} from "@/lib/portal/continuation";
 import {showcaseRepository} from "@/lib/db/repos/showcase";
 import {getDashboard} from "@/lib/portal/queries";
 import {saveShowcaseDraftAction, submitShowcaseListingAction} from "@/lib/showcase/member-actions";
 
-type Props = Readonly<{params: Promise<{locale: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>}>;
+type Props = Readonly<{params: Promise<{locale: string}>; searchParams?: Promise<Record<string, string | string[] | undefined>>}>;
 
 export default async function CompanyShowcaseListingPage({params, searchParams}: Props) {
   const {locale: localeValue} = await params;
   const locale = localeValue as AppLocale;
   setRequestLocale(locale);
-  const query = await searchParams;
-  const actor = await requireActor();
-  const dashboard = await getDashboard(actor).catch(inactiveMembership);
+  const actor = await portalPageActor(locale, companyContinuation("/portal/company/listing", (await searchParams)?.companyId));
+  const result = await readPortalPage(() => getDashboard(actor));
+  if (!result.ok) return portalAccessNotice(locale, result.access);
+  const dashboard = result.value;
+  const selection = selectPortalCompany(dashboard.companies, (await searchParams)?.companyId);
+  if (!selection.ok) return companySelectionNotice(locale, dashboard.companies, "/portal/company/listing");
+  const company = selection.company;
   const t = await getTranslations({locale, namespace: "Portal"});
-  if (!dashboard) return <MembershipRequired locale={locale} title={t("showcaseListing.title")} description={t("activeMembershipRequired")} statusLabel={t("membershipStatus")} />;
-  const company = selectCompany(dashboard.companies, query.companyId);
-  const navigation = <CompanyNavigation companies={dashboard.companies} selected={company?.id} path="/portal/company/listing" locale={locale} labels={{company: t("company"), overview: t("companyTitle"), listing: t("showcaseListing.nav"), seats: t("seats.title")}} />;
+  const tListing = await getTranslations({locale, namespace: "Portal.showcaseListing"});
+  const tForms = await getTranslations({locale, namespace: "Portal.forms"});
+  const tProfile = await getTranslations({locale, namespace: "Portal.companyProfile"});
   if (!company) {
-    return <section className="glass-card space-y-3 p-6"><p className="text-sm font-medium uppercase tracking-[0.2em] text-primary">{t("showcaseListing.eyebrow")}</p><h1 className="font-serif text-4xl font-semibold">{t("showcaseListing.title")}</h1><p className="text-muted-foreground">{t(query.companyId === undefined ? "companyEmpty" : "companyUnavailable")}</p>{navigation}</section>;
+    return (
+      <div>
+        <header className="portal-welcome">
+          <StatusLabel as="p">{tListing("eyebrow")}</StatusLabel>
+          <h1>{tListing("title")}</h1>
+          <p className="portal-welcome-lead">{t("companyEmpty")}</p>
+        </header>
+      </div>
+    );
   }
   const listing = await showcaseRepository.getByCompany(actor, company.id);
+  const field = (name: string) => tListing(`fields.${name}`);
   const labels = {
-    feedback: {saved: t("showcaseListing.saved"), submitted: t("showcaseListing.submitted"), invalid: t("showcaseListing.invalid"),
-      unavailable: t("showcaseListing.unavailable"), required: t("showcaseListing.required"), invalidField: t("showcaseListing.invalidField"), taken: t("showcaseListing.taken")},
-    title: t("showcaseListing.formTitle"), slug: t("showcaseListing.fields.slug"), nameEn: t("showcaseListing.fields.nameEn"), nameZhHk: t("showcaseListing.fields.nameZhHk"), taglineEn: t("showcaseListing.fields.taglineEn"), taglineZhHk: t("showcaseListing.fields.taglineZhHk"), descriptionEn: t("showcaseListing.fields.descriptionEn"), descriptionZhHk: t("showcaseListing.fields.descriptionZhHk"), category: t("showcaseListing.fields.category"), useCases: t("showcaseListing.fields.useCases"), deploymentOptions: t("showcaseListing.fields.deploymentOptions"), supportedLanguages: t("showcaseListing.fields.supportedLanguages"), worksWith: t("showcaseListing.fields.worksWith"), videoUrl: t("showcaseListing.fields.videoUrl"), caseStudyUrl: t("showcaseListing.fields.caseStudyUrl"), caseStudySummaryEn: t("showcaseListing.fields.caseStudySummaryEn"), caseStudySummaryZhHk: t("showcaseListing.fields.caseStudySummaryZhHk"), logoReference: t("showcaseListing.fields.logoReference"), saveDraft: t("showcaseListing.saveDraft"), submit: t("showcaseListing.submit"),
+    title: tListing("formTitle"),
+    feedback: {
+      saved: tListing("saved"), submitted: tListing("submitted"), invalid: tListing("invalid"), unavailable: tListing("unavailable"),
+      required: tListing("required"), invalidField: tListing("invalidField"), taken: tListing("taken"),
+    },
+    groups: {
+      basics: tListing("groups.basics"), nameTagline: tListing("groups.nameTagline"), descriptions: tListing("groups.descriptions"),
+      details: tListing("groups.details"), links: tListing("groups.links"),
+    },
+    fields: {
+      slug: field("slug"), nameEn: field("nameEn"), nameZhHk: field("nameZhHk"), taglineEn: field("taglineEn"), taglineZhHk: field("taglineZhHk"),
+      descriptionEn: field("descriptionEn"), descriptionZhHk: field("descriptionZhHk"), category: field("category"), useCases: field("useCases"),
+      deploymentOptions: field("deploymentOptions"), supportedLanguages: field("supportedLanguages"), worksWith: field("worksWith"),
+      videoUrl: field("videoUrl"), caseStudyUrl: field("caseStudyUrl"), caseStudySummaryEn: field("caseStudySummaryEn"),
+      caseStudySummaryZhHk: field("caseStudySummaryZhHk"),
+    },
+    logo: {
+      label: tProfile("fields.logo"), help: tListing("logoHelp"), empty: tForms("image.empty"), previewAlt: tForms("image.previewAlt"),
+      external: tForms("image.external"), remove: tForms("image.remove"),
+      upload: {
+        choose: tProfile("logo.choose"), alt: tProfile("logo.alt"), upload: tProfile("logo.upload"),
+        uploading: tProfile("logo.uploading"), done: tProfile("logo.done"), failed: tProfile("logo.failed"),
+      },
+    },
+    commaHelp: tForms("commaHelp"),
+    readOnly: tForms("readOnlyNote"),
+    saveDraft: tListing("saveDraft"),
+    submit: tListing("submit"),
   } as const;
   const value = listing ? {
-    slug: listing.slug === `draft:${company.id}` ? "" : listing.slug, nameEn: listing.nameEn, nameZhHk: listing.nameZhHk, taglineEn: listing.taglineEn, taglineZhHk: listing.taglineZhHk, descriptionEn: listing.descriptionEn, descriptionZhHk: listing.descriptionZhHk, category: listing.category, useCases: listing.useCases, deploymentOptions: listing.deploymentOptions, supportedLanguages: listing.supportedLanguages, worksWith: listing.worksWith, videoUrl: listing.videoUrl, caseStudyUrl: listing.caseStudyUrl, caseStudySummaryEn: listing.caseStudySummaryEn, caseStudySummaryZhHk: listing.caseStudySummaryZhHk, logoReference: listing.logoReference,
+    slug: listing.slug, nameEn: listing.nameEn, nameZhHk: listing.nameZhHk, taglineEn: listing.taglineEn, taglineZhHk: listing.taglineZhHk, descriptionEn: listing.descriptionEn, descriptionZhHk: listing.descriptionZhHk, category: listing.category, useCases: listing.useCases, deploymentOptions: listing.deploymentOptions, supportedLanguages: listing.supportedLanguages, worksWith: listing.worksWith, videoUrl: listing.videoUrl, caseStudyUrl: listing.caseStudyUrl, caseStudySummaryEn: listing.caseStudySummaryEn, caseStudySummaryZhHk: listing.caseStudySummaryZhHk, logoReference: listing.logoReference,
   } : {};
-  return <div className="mx-auto max-w-4xl space-y-8"><header className="space-y-3"><p className="text-sm font-medium uppercase tracking-[0.2em] text-primary">{t("showcaseListing.eyebrow")}</p><h1 className="font-serif text-4xl font-semibold tracking-tight">{t("showcaseListing.title")}</h1><p className="text-muted-foreground">{t("showcaseListing.description")}</p></header>{navigation}<p className="text-sm text-muted-foreground">{listing ? t(`showcaseListing.status.${listing.status}`) : t("showcaseListing.status.draft")}</p>
-    {listing?.status === "rejected" && listing.rejectionReason ? <section className="space-y-2"><h2 className="font-semibold">{t("showcaseListing.feedbackTitle")}</h2><p className="whitespace-pre-wrap">{listing.rejectionReason}</p></section> : null}
-    <ShowcaseListingForm key={company.id} companyId={company.id} value={value} labels={labels} saveAction={company.canManage && transitionListingStatus(listing?.status ?? "draft", "draft") ? saveShowcaseDraftAction : undefined} submitAction={company.canManage ? submitShowcaseListingAction : undefined} readOnly={!company.canManage} /></div>;
+  return (
+    <CompanyFormScope key={company.id}>
+      {dashboard.companies.length > 1 ? <CompanySelector action={localizedPath(locale, "/portal/company/listing")} companyId={company.id} choices={dashboard.companies} labels={{choose: t("companySelection.choose"), use: t("companySelection.use"), changeWarning: t("companySelection.changeWarning")}} /> : null}
+      <p className="portal-status-note">{t("companySelection.selected", {company: company.displayName})}</p>
+      <header className="portal-welcome">
+        <StatusLabel as="p">{tListing("eyebrow")}</StatusLabel>
+        <h1>{tListing("title")}</h1>
+        <p className="portal-welcome-lead">{tListing("description")}</p>
+      </header>
+      {/* The status word stays the eyebrow; the sentence after it is body text the member reads
+        * (final review, same defect as Important 2: whole sentences in the 11px uppercase label). */}
+      <div className="portal-form-status portal-listing-status" role="status">
+        <p className="portal-form-message"><StatusLabel>{tListing(`statusLabel.${listing?.status ?? "draft"}`)}</StatusLabel></p>
+        <p className="portal-status-note">{tListing(`statusNote.${listing?.status ?? "draft"}`)}</p>
+      </div>
+      {listing?.status === "rejected" && listing.rejectionReason ? (
+        <section className="portal-form-section">
+          <h2 className="portal-section-title">{tListing("feedbackTitle")}</h2>
+          <p className="whitespace-pre-wrap">{listing.rejectionReason}</p>
+        </section>
+      ) : null}
+      {/* A listing under review or published cannot drop back to a draft, so only submit is offered. */}
+      <ShowcaseListingForm companyId={company.id} labels={labels} readOnly={!company.canManage} saveAction={company.canManage && transitionListingStatus(listing?.status ?? "draft", "draft") ? saveShowcaseDraftAction : undefined} submitAction={company.canManage ? submitShowcaseListingAction : undefined} value={value} />
+    </CompanyFormScope>
+  );
 }

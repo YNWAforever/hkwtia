@@ -43,16 +43,16 @@ describe("ConversionPaths", () => {
     expect(within(partnership).getByRole("link", {name: bundles.en.Home.conversionPaths.partnership.primaryAction})).toHaveAttribute("href", "/contact");
     expect(within(partnership).getByRole("link", {name: bundles.en.Home.conversionPaths.partnership.secondaryAction})).toHaveAttribute("href", "/about");
   });
-  it("shows paid home fees only when the same persisted catalog and configured price reference reconcile", async () => {
-    plans.list.mockResolvedValueOnce([{
-      code: "startup", audience: "startup", billingBehavior: "checkout", seatAllowance: 5,
-      active: true, annualPriceHkd: 1200, monthlyPriceHkd: null, stripePriceReference: null,
-    }]);
-    vi.stubEnv("STRIPE_STARTUP_PRICE_ID", "price_test_startup");
+  it("shows Individual, Corporate, and Platinum fees, and not the startup fee", async () => {
+    plans.list.mockResolvedValueOnce([]);
     const {ConversionPaths} = await import("@/components/home/conversion-paths");
     render(await ConversionPaths({locale: "en"}));
     const membership = screen.getByText(bundles.en.Home.conversionPaths.membership.title).closest("article")!;
-    expect(within(membership).getByText(/HK\$1,200/)).toBeInTheDocument();
-    expect(within(membership).getByText(/Startup/)).toBeInTheDocument();
+    const fees = membership.querySelector("dl");
+    expect(fees).not.toBeNull();
+    expect(fees?.textContent).toContain("HK$500");
+    expect(fees?.textContent).toContain("HK$1,800");
+    expect(fees?.textContent).toContain("HK$4,800");
+    expect(fees?.textContent).not.toContain("1,200");
   });
 });

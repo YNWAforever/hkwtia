@@ -15,24 +15,28 @@ interface BuildPageMetadataInput {
   index?: boolean;
 }
 
-// D-1: every public <title> is "<page> | WiseTech Hong Kong" (fullwidth bar, no spaces, in zh-HK).
+// Every public <title> uses the Phase 0 legal suffix (fullwidth bar, both locales).
 // Pages whose title is a record name (events, news, showcase, history) or a lowercase-namespace
 // programme title cannot carry the suffix in the message bundle, so they brand here. Exhaustive
 // over AppLocale so adding a locale fails typecheck rather than silently falling into one branch.
 const brandTitle: Record<AppLocale, (title: string) => string> = {
-  en: (title) => `${title} | ${siteConfig.publicBrand}`,
-  'zh-HK': (title) => `${title}｜${siteConfig.publicBrand}`
+  en: (title) => `${title}｜${siteConfig.titleSuffix.en}`,
+  'zh-HK': (title) => `${title}｜${siteConfig.titleSuffix['zh-HK']}`
 };
 
 export function brandedTitle(locale: AppLocale, title: string): string {
   return brandTitle[locale](title);
 }
 
-// The card prints the brand in its own footer, so the title on it drops the D-1 brand suffix
-// (" | " in en, the fullwidth "｜" in zh-HK).
-const brandSuffix = new RegExp(`\\s*[|｜]\\s*${siteConfig.publicBrand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+// The card prints the short brand in its own footer, so the title on it drops the legal suffix.
 function cardTitle(title: string): string {
-  return title.replace(brandSuffix, '').trim() || siteConfig.publicBrand;
+  for (const suffix of [siteConfig.titleSuffix.en, siteConfig.titleSuffix['zh-HK']]) {
+    const marker = `｜${suffix}`;
+    if (title.endsWith(marker)) {
+      return title.slice(0, -marker.length).trim() || siteConfig.publicBrand;
+    }
+  }
+  return title.trim() || siteConfig.publicBrand;
 }
 
 /**
@@ -42,8 +46,8 @@ function cardTitle(title: string): string {
  * measured 2026-10-06, the shared membership, events, showcase, launchpad and news links
  * previewed as half a globe with the dark "WTIA" lettering lost on black.
  */
-function defaultCardPath(title: string): string {
-  return ogImagePath({kind: 'page', title: cardTitle(title), eyebrow: 'WTIA', imageUrl: null});
+function defaultCardPath(title: string, locale: AppLocale): string {
+  return ogImagePath({kind: 'page', title: cardTitle(title), eyebrow: 'WTIA', imageUrl: null, locale});
 }
 
 export function buildPageMetadata({
@@ -57,7 +61,14 @@ export function buildPageMetadata({
   const canonical = absoluteUrl(localizedPath(locale, pathname));
   const englishUrl = absoluteUrl(localizedPath('en', pathname));
   const chineseUrl = absoluteUrl(localizedPath('zh-HK', pathname));
-  const imageUrl = absoluteUrl(image ?? defaultCardPath(title));
+  const imagePath = image ?? defaultCardPath(title, locale);
+  const imageUrl = absoluteUrl(imagePath);
+  // Alt is the page title, which already carries the legal name on branded pages.
+  // Width and height describe the generated 1200×630 card, including pages that
+  // pass that card path themselves. A caller-supplied photograph is left unsized.
+  const shareImage = imagePath.startsWith('/api/og')
+    ? {url: imageUrl, width: 1200, height: 630, alt: title}
+    : {url: imageUrl, alt: title};
 
   return {
     title,
@@ -79,13 +90,13 @@ export function buildPageMetadata({
       siteName: siteConfig.shortName,
       title,
       description,
-      images: [{url: imageUrl}]
+      images: [shareImage]
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [imageUrl]
+      images: [shareImage]
     }
   };
 }

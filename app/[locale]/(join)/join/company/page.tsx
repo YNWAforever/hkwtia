@@ -1,5 +1,6 @@
 import {PolicyConfirmation} from "@/components/join/policy-confirmation";
 import {getJoinDraft} from "@/lib/membership/join-draft";
+import {inviteDefaults} from "@/lib/membership/join-invite-attribution";
 import {getPolicyConfirmation} from "@/lib/membership/policy-view";
 import type {Metadata} from "next";
 import {getTranslations, setRequestLocale} from "next-intl/server";
@@ -10,6 +11,7 @@ import {JoinProgress} from "@/components/join/progress";
 import type {AppLocale} from "@/i18n/routing";
 import {brandedTitle, buildPageMetadata} from "@/lib/metadata";
 import {getActor} from "@/lib/auth/actor";
+import {planCollectsCompany} from "@/config/membership-journey";
 import {getPlan, type PlanCode} from "@/lib/membership/plans";
 import {localizedPath} from "@/lib/urls";
 
@@ -39,16 +41,23 @@ export default async function CompanyPage({params, searchParams}: Props) {
   setRequestLocale(locale);
   const plan = planCode(value(query.plan));
   const applicationId = value(query.application);
-  if (!plan || !applicationId || (plan !== "startup" && plan !== "corporate")) redirect(localizedPath(locale, "/membership"));
+  if (!plan || !applicationId || !planCollectsCompany(plan)) redirect(localizedPath(locale, "/membership"));
   const actor = await getActor().catch(() => null);
   if (!actor) redirect(`${localizedPath(locale, "/join")}?plan=${plan}`);
   if(actor.kind!=="member")notFound();
   const draft=await getJoinDraft(actor,plan,applicationId);
   if(!draft)notFound();
+  const defaults = await inviteDefaults();
   const t = await getTranslations("Join");
   const labels = {plan: t("steps.plan"), auth: t("steps.auth"), profile: t("steps.profile"), company: t("steps.company")};
   const policyView = await getPolicyConfirmation(actor,applicationId,locale);
   const action = saveCompany.bind(null, locale, plan, applicationId);
+  const fieldNames = ["legalName", "companyDisplayName", "website", "industry", "sizeBand", "description"];
+  const legalName = draft.company?.legalName ?? defaults.legalName ?? "";
+  const displayName = draft.company?.displayName ?? defaults.companyDisplayName ?? "";
+  // Existing presentation names need confirmation even when they originally matched the legal name.
+  const showOptional = Boolean(displayName || draft.company?.website ||
+    draft.company?.industry || draft.company?.sizeBand || draft.company?.description);
 
   return (
     <section className="glass-card p-6 sm:p-10">
@@ -56,13 +65,20 @@ export default async function CompanyPage({params, searchParams}: Props) {
       <h1 className="font-serif text-4xl font-semibold">{t("companyTitle")}</h1>
       <p className="mt-4 text-muted-foreground">{t("companyDescription")}</p>
       <div className="mt-8">
-        <JoinForm action={action} fieldNames={["legalName", "companyDisplayName", "website", "industry", "sizeBand", "description"]} submitDisabled={!policyView.canProceed} pendingLabel={t("saving")} submitLabel={t("submitApplication")}>
-          <Field autoComplete="organization" label={t("fields.legalName")} name="legalName" defaultValue={draft.company?.legalName??""} required/>
-          <Field autoComplete="organization" label={t("fields.companyDisplayName")} name="companyDisplayName" defaultValue={draft.company?.displayName??""} required/>
-          <Field autoComplete="url" label={t("fields.website")} name="website" defaultValue={draft.company?.website??""} type="url"/>
-          <Field label={t("fields.industry")} name="industry" defaultValue={draft.company?.industry??""}/>
-          <Field label={t("fields.sizeBand")} name="sizeBand" defaultValue={draft.company?.sizeBand??""}/>
-          <div><label className="mb-2 block text-sm font-medium" htmlFor="description">{t("fields.description")}</label><textarea aria-describedby="description-error" className="min-h-28 w-full rounded-md border border-input bg-background px-3 py-2" id="description" name="description" defaultValue={draft.company?.description??""}/></div>
+        <JoinForm action={action} fieldNames={fieldNames} submitDisabled={!policyView.canProceed} pendingLabel={t("saving")} submitLabel={t("submitApplication")}>
+          <Field autoComplete="organization" label={t("fields.legalName")} name="legalName" defaultValue={legalName} required/>
+          <details className="rounded-md border border-border p-4" open={showOptional}>
+            <summary className="min-h-11 cursor-pointer content-center font-medium">{t("optionalCompanyTitle")}</summary>
+            <p className="mb-5 text-sm text-muted-foreground">{t("optionalCompanyHint")}</p>
+            <div className="space-y-5">
+              <Field autoComplete="organization" label={t("fields.companyDisplayName")} name="companyDisplayName" defaultValue={displayName}/>
+              <p className="text-sm text-muted-foreground">{t("companyDisplayNameHint")}</p>
+              <Field autoComplete="url" label={t("fields.website")} name="website" defaultValue={draft.company?.website??""} type="url"/>
+              <Field label={t("fields.industry")} name="industry" defaultValue={draft.company?.industry??""}/>
+              <Field label={t("fields.sizeBand")} name="sizeBand" defaultValue={draft.company?.sizeBand??""}/>
+              <div><label className="mb-2 block text-sm font-medium" htmlFor="description">{t("fields.description")}</label><textarea aria-describedby="description-error" className="min-h-28 w-full rounded-md border border-input bg-background px-3 py-2" id="description" name="description" defaultValue={draft.company?.description??""}/></div>
+            </div>
+          </details>
           <PolicyConfirmation view={policyView} supportHref={localizedPath(locale,"/contact")} labels={{title:t("policy.title"),version:t("policy.version"),accept:t("policy.accept"),accepted:t("policy.accepted"),unavailable:t("policy.unavailable"),ownerRequired:t("policy.ownerRequired"),support:t("policy.support")}}/>
         </JoinForm>
       </div>

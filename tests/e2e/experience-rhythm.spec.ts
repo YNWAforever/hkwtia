@@ -255,3 +255,327 @@ test.describe('programme history list', () => {
     });
   }
 });
+
+// Round 10: the homepage's last small print, the pinned header, tap targets, the archive grid.
+test.describe('round 10', () => {
+  test('the homepage has no text under 11px in the industry list, its chips or the partner tabs', async ({page}) => {
+    // components/home/ecosystem.tsx and the partner tabs: index and arrow 10px, chips 10px,
+    // record counts 9px; the industry names were 14px in 106px rows.
+    await page.setViewportSize({width: 1440, height: 900});
+    await render(page, `<div class="ecosystem-board"><div class="industry-list">
+      <button type="button" class="industry-button active"><span>01</span><b>Commerce + Professional Services</b><span aria-hidden="true">↗</span></button></div>
+      <div class="industry-focus"><ul><li>Industry challenges</li></ul></div></div>
+      <div class="legacy-tabs"><button type="button" class="active"><span>Supporting Organizations</span><b>58</b></button></div>`);
+    const size = (selector: string) => page.locator(selector).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    for (const selector of ['.industry-button > span', '.industry-focus li', '.legacy-tabs b']) {
+      expect(await size(selector), selector).toBeGreaterThanOrEqual(12);
+    }
+    expect(await size('.industry-button b')).toBeGreaterThanOrEqual(16);
+  });
+
+  test('the pinned header drops the descriptor without moving the navigation', async ({page}) => {
+    // components/layout/header-shell.tsx adds .scrolled. `display: none` narrowed the brand
+    // column and the navigation jumped left; the descriptor now gives up its height only.
+    await page.setViewportSize({width: 1440, height: 900});
+    const header = (scrolled: boolean) => `<header class="site-header no-announcement${scrolled ? ' scrolled' : ''}"><div class="header-inner">
+      <a class="brand" href="/"><span class="brand-copy"><strong>WiseTech Hong Kong</strong>
+      <small>The evolving AI+ industry platform of the Hong Kong Wireless Technology Industry Association</small></span></a>
+      <nav class="desktop-nav"><a href="/events">Events</a></nav></div></header>`;
+    await render(page, header(false));
+    const before = await page.locator('.desktop-nav').boundingBox();
+    await render(page, header(true));
+    const small = await page.locator('.brand-copy small').evaluate((s) => ({h: s.getBoundingClientRect().height, v: getComputedStyle(s).visibility}));
+    expect(small).toEqual({h: 0, v: 'hidden'});
+    const after = await page.locator('.desktop-nav').boundingBox();
+    expect(after!.x).toBe(before!.x);
+  });
+
+  test('the breadcrumb Home link and the partner note link reach the 24px target', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await render(page, `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><b>About WTIA</b></nav>
+      <div class="legacy-network-note"><p>Every organisation shown here is a published record.</p><a href="/partners">View all partners <span aria-hidden="true">↗</span></a></div>`);
+    for (const selector of ['.breadcrumb > a', '.legacy-network-note a']) {
+      expect((await page.locator(selector).boundingBox())!.height, selector).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  test('an unpaired last archive story closes the grid full width, mirrored', async ({page}) => {
+    // components/home/archive-stories.tsx: four stories ran feature + 2 + 1, the last alone at
+    // half width beside an empty column.
+    await page.setViewportSize({width: 1440, height: 900});
+    const card = (cls: string) => `<figure class="archive-photo-card ${cls}"><div class="archive-photo-media"><img alt="" width="960" height="606" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div><figcaption><span>WTIA event highlights</span><h3>Title</h3><p>Body</p></figcaption></figure>`;
+    await render(page, `<div class="shell"><div class="archive-photo-grid">${card('archive-photo-feature')}${card('')}${card('')}${card('archive-photo-feature archive-photo-feature-reverse')}</div></div>`);
+    const grid = (await page.locator('.archive-photo-grid').boundingBox())!;
+    const last = page.locator('.archive-photo-card').last();
+    expect((await last.boundingBox())!.width).toBeCloseTo(grid.width, 0);
+    const media = (await last.locator('.archive-photo-media').boundingBox())!;
+    const caption = (await last.locator('figcaption').boundingBox())!;
+    expect(media.x).toBeGreaterThan(caption.x);
+  });
+
+  // Round 23 (owner decision 2026-10-09): on phones the four archive stories were 3,443px of the
+  // 17,712px homepage. They become one swipe row — full text kept, the next card's edge showing.
+  test('on phones the archive stories are one swipe row, not a stack', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    const card = (cls: string) => `<figure class="archive-photo-card ${cls}"><div class="archive-photo-media"><img alt="" width="960" height="606" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div><figcaption><span>WTIA event highlights</span><h3><a href="/about/history/x">Title</a></h3><p>Body text that runs a few lines long on a phone.</p></figcaption></figure>`;
+    await render(page, `<div class="shell"><div class="archive-photo-grid">${card('archive-photo-feature')}${card('')}${card('')}${card('archive-photo-feature archive-photo-feature-reverse')}</div></div>`);
+    const grid = page.locator('.archive-photo-grid');
+    const box = (await grid.boundingBox())!;
+    const cards = await page.locator('.archive-photo-card').evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect()).map((r) => ({top: Math.round(r.top), width: r.width})));
+    expect(new Set(cards.map((c) => c.top)).size).toBe(1);
+    for (const c of cards) {
+      expect(c.width / box.width).toBeGreaterThan(0.8);
+      expect(c.width / box.width).toBeLessThan(0.92);
+    }
+    expect(await grid.evaluate((g) => getComputedStyle(g).scrollSnapType)).toContain('x');
+    expect(await grid.evaluate((g) => g.scrollWidth > g.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    // Every card in the row takes the tallest one's height; the caption must stay under its photo.
+    const gaps = await page.locator('.archive-photo-card').evaluateAll((nodes) => nodes.map((n) => Math.round(n.querySelector('figcaption')!.getBoundingClientRect().top - n.querySelector('.archive-photo-media')!.getBoundingClientRect().bottom)));
+    expect(gaps).toEqual([0, 0, 0, 0]);
+  });
+});
+
+// Round 25 (owner decision 2026-10-10): on phones the homepage partner strip ran two tiles a row,
+// each at least 258px tall — 1,353px for 12 logos. Three smaller tiles a row keep all 12 in view.
+test('on phones the homepage partner strip shows three compact tiles a row', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const names = ['HBCC Investment', 'The Association of Accredited Advertising Agencies of Hong Kong (HK4As)', 'Hong Kong Computer Society'];
+  const card = (name: string) => `<article class="legacy-logo-card"><div class="legacy-logo-image"><img alt="${name} logo" width="320" height="202" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div><h3>${name}</h3></article>`;
+  await render(page, `<section class="legacy-network"><div class="shell"><div class="legacy-logo-rail">${Array.from({length: 12}, (_, i) => card(names[i % 3])).join('')}</div></div></section>`);
+  const cards = await page.locator('.legacy-logo-card').evaluateAll((nodes) => nodes.map((n) => ({left: Math.round(n.getBoundingClientRect().left), height: n.getBoundingClientRect().height, font: parseFloat(getComputedStyle(n.querySelector('h3')!).fontSize)})));
+  expect(new Set(cards.map((c) => c.left)).size).toBe(3);
+  expect(Math.max(...cards.map((c) => c.height))).toBeLessThan(200);
+  expect(Math.min(...cards.map((c) => c.font))).toBeGreaterThanOrEqual(11);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
+// Round 26 (owner decision 2026-10-10): on phones the six industry rows took 492px before the
+// panel they control, and the four programme cards stacked to 1,390px.
+test.describe('round 26', () => {
+  const industries = ['Commerce + Professional Services', 'Manufacturing + Robotics', 'Health + Life Sciences',
+    'Responsible AI + Cybersecurity', 'Retail + Creative Industries', 'Education + Future of Work'];
+  const board = `<section class="section"><div class="shell"><div class="ecosystem-board"><div class="industry-list" role="group">
+    ${industries.map((name, i) => `<button type="button" class="industry-button${i === 0 ? ' active' : ''}"><span>0${i + 1}</span><b>${name}</b><span aria-hidden="true">↗</span></button>`).join('')}
+    </div><div class="industry-focus"><p class="eyebrow">Selected industry pathway</p><h3>${industries[0]}</h3><p>Trusted automation.</p><ul><li>Industry challenges</li></ul><a class="text-link" href="#">Enter this ecosystem</a></div></div></div></section>`;
+
+  test('on phones the industry picker is a two-column grid of compact tiles', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await render(page, board);
+    const buttons = await page.locator('.industry-button').evaluateAll((nodes) => nodes.map((n) => {
+      const r = n.getBoundingClientRect();
+      return {left: Math.round(r.left), height: r.height, name: parseFloat(getComputedStyle(n.querySelector('b')!).fontSize), index: parseFloat(getComputedStyle(n.querySelector('span')!).fontSize)};
+    }));
+    expect(new Set(buttons.map((b) => b.left)).size).toBe(2);
+    expect(Math.min(...buttons.map((b) => b.height))).toBeGreaterThanOrEqual(44);
+    expect(Math.min(...buttons.map((b) => b.name))).toBeGreaterThanOrEqual(14);
+    expect(Math.min(...buttons.map((b) => b.index))).toBeGreaterThanOrEqual(11);
+    expect((await page.locator('.industry-list').boundingBox())!.height).toBeLessThan(300);
+    // The tiles switch the panel below; a navigation arrow on each would promise a new page.
+    expect(await page.locator('.industry-button > span[aria-hidden="true"]').first().isVisible()).toBe(false);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  });
+
+  test('on a wide screen the industry picker keeps its list beside the panel', async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await render(page, board);
+    const lefts = await page.locator('.industry-button').evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().left)));
+    expect(new Set(lefts).size).toBe(1);
+  });
+
+  const grid = (wrapperId: string) => `<section class="section" id="${wrapperId}"><div class="shell"><div class="programme-grid">
+    ${programmeCard(true, 'CPAI')}${programmeCard(false, 'HKICT Awards')}${programmeCard(false, 'TCT')}${programmeCard(false, 'Asia Smart App Awards')}
+    </div></div></section>`;
+
+  test('on phones the homepage programme cards are one swipe row', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await render(page, grid('programmes'));
+    const row = page.locator('.programme-grid');
+    const box = (await row.boundingBox())!;
+    const cards = await page.locator('.programme-card').evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect()).map((r) => ({top: Math.round(r.top), width: r.width})));
+    expect(new Set(cards.map((c) => c.top)).size).toBe(1);
+    for (const c of cards) {
+      expect(c.width / box.width).toBeGreaterThan(0.8);
+      expect(c.width / box.width).toBeLessThan(0.92);
+    }
+    expect(await row.evaluate((g) => getComputedStyle(g).scrollSnapType)).toContain('x');
+    expect(box.height).toBeLessThan(560);
+    // Cards share the tallest one's height; their links line up along the bottom edge.
+    const linkBottoms = await page.locator('.programme-card > a').evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().bottom)));
+    expect(new Set(linkBottoms).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  });
+
+  test('the /programmes index keeps its stacked cards on phones', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await render(page, grid('programme-index'));
+    const tops = await page.locator('.programme-card').evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(4);
+  });
+});
+
+// Round 29 (owner decision 2026-10-10): on a phone the selected route panel was 778px, its three
+// destination cards 136px each — the rail indent, card padding and arrow column left the copy
+// ~220px, so every line wrapped to three.
+test.describe('round 29', () => {
+  const destination = (label: string, copy: string) => `<li><a class="route-destination" href="#"><span class="route-node" aria-hidden="true"></span><strong>${label}</strong><span>${copy}</span><span aria-hidden="true">↗</span></a></li>`;
+  // The checked radio is what shows a panel (`.route-finder:has(#route-corporates:checked)`).
+  const panel = `<section class="section route-section"><div class="shell"><div class="route-finder">
+    <fieldset class="route-picker"><div class="route-choice accent-cyan"><input class="route-input" type="radio" name="route" id="route-corporates" checked><label class="route-option" for="route-corporates"><span class="route-option-title">For Corporates</span></label></div></fieldset>
+    <div class="route-panels">
+    <article class="route-panel accent-cyan" data-route="corporates"><div class="route-origin"><span class="route-signal" aria-hidden="true"><i></i><i></i><i></i></span>
+    <p class="route-eyebrow">Your route</p><h3>For Corporates</h3><p class="route-benefits">Buyer challenges · Executive briefings · Industry councils</p>
+    <a class="route-primary" href="#"><span>Start here</span>Explore membership <span aria-hidden="true">↗</span></a></div>
+    <div class="route-destinations"><p class="route-lead">Three places to start — each one a page you can act on today.</p><ol>
+    ${destination('Membership', 'Compare plans and annual fees, from free Community to Corporate.')}
+    ${destination('Member &amp; solution showcase', 'Browse reviewed member solutions by use case and deployment approach.')}
+    ${destination('Partner network', 'Published partner records, and how to start a partnership with a defined purpose.')}
+    </ol></div></article></div></div></div></section>`;
+
+  test('on phones the route destinations are compact rows that keep their targets', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await render(page, panel);
+    const cards = await page.locator('.route-destination').evaluateAll((nodes) => nodes.map((n) => ({
+      height: n.getBoundingClientRect().height,
+      title: parseFloat(getComputedStyle(n.querySelector('strong')!).fontSize),
+    })));
+    expect(Math.max(...cards.map((c) => c.height))).toBeLessThan(100);
+    expect(Math.min(...cards.map((c) => c.height))).toBeGreaterThanOrEqual(44);
+    expect(Math.min(...cards.map((c) => c.title))).toBeGreaterThanOrEqual(16);
+    expect((await page.locator('.route-destinations').boundingBox())!.height).toBeLessThan(400);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  });
+
+  test('on a wide screen the route destinations keep their display size', async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await render(page, panel);
+    expect(await page.locator('.route-destination strong').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBe(21);
+  });
+});
+
+// Round 31 (owner decision 2026-10-11): on a phone the homepage's Member Directory and AI Solutions
+// Marketplace panels stacked inside one bordered box, 691px. Like the programmes and archive rows,
+// they become one swipe row of self-contained cards.
+test.describe('round 31', () => {
+  const panel = (key: string, index: string, label: string, title: string) => `<article class="product-panel ${key}-panel">
+    <div class="product-panel-head"><span>${index}</span><span class="status-label">${label}</span></div>
+    <h4>${title}</h4><p>Explore the member directory. Organisations decide whether to submit a public profile for WTIA review.</p>
+    <a class="text-link" href="#">Discover members <span aria-hidden="true">↗</span></a></article>`;
+  const entry = `<section class="section"><div class="shell"><div class="ecosystem-entry" id="market-products">
+    <div class="ecosystem-entry-head"><p class="eyebrow">Demand + Supply</p><h3>Connections built for implementation</h3></div>
+    <div class="product-split">${panel('directory', '01', 'Member Directory', 'Meet the people shaping what comes next.')}${panel('marketplace', '02', 'AI Solutions Marketplace', 'Find AI ready for the real world.')}</div>
+    </div></div></section>`;
+
+  test('on phones the product panels are one swipe row of separate cards', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await render(page, entry);
+    const row = page.locator('.product-split');
+    const box = (await row.boundingBox())!;
+    const cards = await page.locator('.product-panel').evaluateAll((nodes) => nodes.map((n) => {
+      const r = n.getBoundingClientRect(); const cs = getComputedStyle(n);
+      return {top: Math.round(r.top), width: r.width, radius: parseFloat(cs.borderTopLeftRadius), border: cs.borderTopStyle};
+    }));
+    expect(new Set(cards.map((c) => c.top)).size).toBe(1);
+    for (const c of cards) {
+      expect(c.width / box.width).toBeGreaterThan(0.8);
+      expect(c.width / box.width).toBeLessThan(0.92);
+      expect(c.radius).toBeGreaterThan(0);
+      expect(c.border).toBe('solid');
+    }
+    expect(await row.evaluate((g) => getComputedStyle(g).scrollSnapType)).toContain('x');
+    expect(box.height).toBeLessThan(420);
+    const linkBottoms = await page.locator('.product-panel > a').evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().bottom)));
+    expect(new Set(linkBottoms).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  });
+
+  test('on a wide screen the product panels keep their side-by-side split', async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await render(page, entry);
+    const tops = await page.locator('.product-panel').evaluateAll((nodes) => nodes.map((n) => Math.round(n.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    expect(await page.locator('.product-split').evaluate((g) => getComputedStyle(g).overflowX)).not.toBe('auto');
+  });
+});
+
+// Round 11: /partners category counts match the homepage tabs.
+test('the /partners category counts are 12px, like the homepage partner tabs', async ({page}) => {
+  // app/[locale]/(public)/partners/page.tsx: the count in a 38px ring stayed at 11px.
+  await page.setViewportSize({width: 1440, height: 900});
+  await render(page, `<nav class="partner-category-nav" aria-label="Categories"><a href="#partners-supporting"><span>Supporting Organisations</span><b>58</b></a></nav>`);
+  expect(await page.locator('.partner-category-nav b').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBe(12);
+});
+
+test('the stacked rich-page related cards have no blank band above their titles on a phone', async ({page}) => {
+  // /about, /about/history, programme pages: 240px cards with an 80px gap above the title.
+  await page.setViewportSize({width: 390, height: 844});
+  await render(page, `<div class="rich-related-grid"><a href="/about/chairman"><span>Leadership</span><h3>Chairman's message</h3><p>Working together to keep Hong Kong connected.</p><span aria-hidden="true">↗</span></a></div>`);
+  const gap = await page.locator('.rich-related-grid > a').evaluate((a) => a.querySelector('h3')!.getBoundingClientRect().top - a.querySelector('span')!.getBoundingClientRect().bottom);
+  expect(gap).toBeLessThanOrEqual(40);
+  expect((await page.locator('.rich-related-grid > a').boundingBox())!.height).toBeLessThan(220);
+});
+
+// Round 12: phone grids that kept a desktop composition.
+test.describe('round 12', () => {
+  test('/events recommendation cards and activity links stack one per row on a phone', async ({page}) => {
+    // A later 1120px rule kept the cards two-up at 390px: "Membership" broke as "Members/hip".
+    await page.setViewportSize({width: 390, height: 844});
+    const card = (title: string) => `<a class="inner-card" href="/membership"><span class="inner-card-index">03</span><h3>${title}</h3><p>Find the pathway that matches your organisation.</p><b>Compare plans <span aria-hidden="true">↗</span></b></a>`;
+    await render(page, `<section class="section"><div class="shell">
+      <nav class="activity-type-strip"><a href="#">Open events</a><a href="#">Launch Pad</a><a href="#">Showcase</a></nav>
+      <div class="inner-card-grid">${card('Launch Pad')}${card('Showcase')}${card('Membership')}</div></div></section>`);
+    const h3 = (await page.locator('.inner-card h3').last().boundingBox())!;
+    expect(h3.height).toBeLessThan(45); // one line, not "Members / hip"
+    const links = await page.locator('.activity-type-strip a').evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().x)));
+    expect(new Set(links).size).toBe(1);
+  });
+
+  test('stacked service cards on a phone have no blank band above their titles', async ({page}) => {
+    // /launchpad: four one-line services took ~1,100px (280px boxes, 80px above each title).
+    await page.setViewportSize({width: 390, height: 844});
+    await render(page, `<section class="section"><div class="service-grid"><article><span>01</span><h3>Market entry</h3><p>Structured guidance on registration, distribution and first commercial contracts.</p></article></div></section>`);
+    expect((await page.locator('.service-grid article').boundingBox())!.height).toBeLessThan(220);
+  });
+});
+
+// Round 15: /membership's dimensions read as terms and definitions on a phone.
+test('membership dimensions on a phone are name-and-definition rows with whole-word names', async ({page}) => {
+  // components/marketing/membership-dimensions.tsx: twelve 157px stacked cards ran ~1,810px.
+  await page.setViewportSize({width: 360, height: 800});
+  const item = (title: string, copy: string) => `<article><span></span><h3>${title}</h3><p>${copy}</p></article>`;
+  await render(page, `<div class="membership-dimensions">${item('Programmes', 'Participation in WTIA programmes (ASA, TCT, HKICT, CPAI).')}${item('Governance', 'Voting rights and involvement in WTIA governance, where applicable.')}</div>`);
+  for (const h3 of await page.locator('.membership-dimensions h3').all()) {
+    expect((await h3.boundingBox())!.height).toBeLessThan(30); // one line: no "Programme / s"
+  }
+  const [name, copy] = await Promise.all([page.locator('.membership-dimensions h3').first().boundingBox(), page.locator('.membership-dimensions p').first().boundingBox()]);
+  expect(copy!.x).toBeGreaterThan(name!.x + 100);
+  expect((await page.locator('.membership-dimensions article').first().boundingBox())!.height).toBeLessThan(120);
+});
+
+// Round 16: no empty cells in fixed four-up grids; /contact's direct channels lead.
+test.describe('round 16', () => {
+  test('three or six inner cards fill a three-column grid; four keep four', async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    const card = (i: number) => `<a class="inner-card" href="#"><span class="inner-card-index">0${i}</span><h3>Card ${i}</h3><p>Copy.</p><b>View <span aria-hidden="true">↗</span></b></a>`;
+    const grid = (n: number) => `<div class="inner-card-grid" data-n="${n}">${Array.from({length: n}, (_, i) => card(i + 1)).join('')}</div>`;
+    await render(page, `<div class="shell">${grid(3)}${grid(6)}${grid(4)}</div>`);
+    const cols = (n: number) => page.locator(`.inner-card-grid[data-n="${n}"]`).evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length);
+    expect(await cols(3)).toBe(3);
+    expect(await cols(6)).toBe(3);
+    expect(await cols(4)).toBe(4);
+  });
+
+  test('/contact channels are display-size and the composer is a framed form', async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await render(page, `<section class="section"><div class="shell"><div class="contact-direct">
+      <address class="contact-channels"><h2>Contact WTIA directly</h2><a class="contact-channel-primary" href="mailto:contact@hkwtia.org">contact@hkwtia.org</a><p>4/F, KOHO, Kwun Tong, Hong Kong</p></address>
+      <div class="contact-compose"><div class="prepared-email-form"><label for="t">What is this about?</label><select id="t"><option>Member portal</option></select><a class="button" href="mailto:x">Compose email</a></div></div>
+    </div></div></section>`);
+    const size = (s: string) => page.locator(s).evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    expect(await size('.contact-channels h2')).toBeGreaterThanOrEqual(36);
+    expect(await size('.contact-channel-primary')).toBeGreaterThanOrEqual(24);
+    expect(await page.locator('.prepared-email-form').evaluate((f) => getComputedStyle(f).borderTopWidth)).toBe('1px');
+    const [label, select] = await Promise.all([page.locator('.prepared-email-form label').boundingBox(), page.locator('.prepared-email-form select').boundingBox()]);
+    expect(select!.y).toBeGreaterThan(label!.y + label!.height - 1); // label above, not beside
+  });
+});

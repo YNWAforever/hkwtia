@@ -4,8 +4,11 @@ import {describe, expect, it, vi} from "vitest";
 import {DualBrandLockup} from "@/components/layout/dual-brand-lockup";
 
 vi.mock("next/image", () => ({
-  default: ({priority: _priority, ...props}: React.ImgHTMLAttributes<HTMLImageElement> & {priority?: boolean}) =>
-    <img {...props} />,
+  default: ({priority, preload, ...props}: React.ImgHTMLAttributes<HTMLImageElement> & {priority?: boolean; preload?: boolean}) => {
+    void priority;
+    void preload;
+    return <img {...props} />;
+  },
 }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({href, ...props}: React.AnchorHTMLAttributes<HTMLAnchorElement> & {href: string}) =>
@@ -23,7 +26,9 @@ describe("DualBrandLockup", () => {
   it("renders the donor tile with the WTIA logo and the D-10 descriptor", () => {
     const {container} = render(<DualBrandLockup labels={labels} priority />);
 
-    const link = screen.getByRole("link", {name: labels.homeLabel});
+    const link = screen.getByRole("link", {name: new RegExp(labels.publicName)});
+    expect(link).toHaveAccessibleName(`${labels.logoAlt} ${labels.publicName} ${labels.descriptor} ${labels.homeLabel}`);
+    expect(link).not.toHaveAttribute("aria-label");
     expect(link).toHaveAttribute("href", "/");
     expect(link).toHaveClass("brand");
     expect(container.querySelector(".brand-logo-wrap")).not.toBeNull();
@@ -34,7 +39,7 @@ describe("DualBrandLockup", () => {
 
   it("requests a logo sized for the mobile and desktop tile", () => {
     render(<DualBrandLockup labels={labels} priority />);
-    expect(screen.getByRole("img", {name: labels.logoAlt})).toHaveAttribute("sizes", "(max-width: 520px) 66px, 88px");
+    expect(screen.getByRole("img", {name: labels.logoAlt})).toHaveAttribute("sizes", "(max-width: 820px) 96px, 135px");
   });
 
   // The anchor's rendered width floor is the 108px `.brand-logo-wrap` tile, not `min-w-11`:
@@ -49,8 +54,18 @@ describe("DualBrandLockup", () => {
 
     render(<DualBrandLockup labels={longLabels} />);
 
-    const link = screen.getByRole("link", {name: longLabels.homeLabel});
+    const link = screen.getByRole("link", {name: new RegExp(longLabels.publicName)});
+    expect(link).toHaveAccessibleName(expect.stringContaining(longLabels.descriptor));
+    expect(link).toHaveAccessibleName(expect.stringContaining(longLabels.homeLabel));
     expect(link).toHaveClass("min-h-11", "min-w-11", "max-w-full");
     expect(screen.getByRole("img", {name: longLabels.logoAlt})).toHaveClass("object-contain");
+  });
+
+  it("uses the mono-white lockup on the navy footer and keeps full-colour on light chrome", () => {
+    const {unmount} = render(<DualBrandLockup labels={labels} surface="navy" />);
+    expect(screen.getByRole("img", {name: labels.logoAlt})).toHaveAttribute("src", "/images/wtia-logo-mono-white.svg");
+    unmount();
+    render(<DualBrandLockup labels={labels} />);
+    expect(screen.getByRole("img", {name: labels.logoAlt})).toHaveAttribute("src", "/images/wtia-logo.png");
   });
 });

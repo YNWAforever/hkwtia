@@ -5,10 +5,12 @@ import {MemberCard} from "@/components/marketing/member-card";
 import {MemberFilters} from "@/components/marketing/member-filters";
 import {StructuredData} from "@/components/seo/structured-data";
 import {ClosingBand} from "@/components/wt/closing-band";
+import {HonestDirectoryEmpty} from "@/components/wt/honest-directory-empty";
 import {HonestEmpty} from "@/components/wt/honest-empty";
 import {PageHero} from "@/components/wt/page-hero";
 import {Section} from "@/components/wt/section";
 import type {AppLocale} from "@/i18n/routing";
+import {siteConfig} from "@/config/site";
 import {companyProfilesRepository} from "@/lib/db/repos/company-profiles";
 import {buildPageMetadata} from "@/lib/metadata";
 import {recordDirectoryReadFailure} from "@/lib/members/directory-availability";
@@ -73,6 +75,8 @@ export default async function MembersPage({params, searchParams}: Props) {
       title={t("title")}
     />
     <Section id="results" labelledBy="members-results-title">
+      {/* Without it the outline jumped h1 -> h3 (the card or empty-state title). */}
+      <h2 className="sr-only">{t("resultsHeading")}</h2>
       {/* The count is the section's accessible name and a polite live region: a filter submit is a
           full navigation, so this is what tells a screen-reader user what came back. */}
       <p aria-live="polite" className="sr-only" id="members-results-title" role="status">{members === null ? t("unavailableTitle") : t("resultsTitle", {count: members.length})}</p>
@@ -96,11 +100,17 @@ export default async function MembersPage({params, searchParams}: Props) {
         ? <div className="partner-record-grid">
           {members.map((member) => <MemberCard key={member.slug} labels={{plans, view: t("view")}} locale={locale} member={member} />)}
         </div>
-        : <HonestEmpty actions={[{label: t("filters.clear"), href: "/members"}]} copy={t(hasFilters ? "emptyDescription" : "noPublishedDescription")} title={t(hasFilters ? "emptyTitle" : "noPublishedTitle")} variant="inner" />}
+        : hasFilters
+        ? <HonestEmpty actions={[{label: t("filters.clear"), href: "/members"}]} copy={t("emptyDescription")} title={t("emptyTitle")} variant="inner" />
+        : <HonestDirectoryEmpty
+            next={t("noPublishedDescription")}
+            primary={{href: `mailto:${siteConfig.contact.email}`, label: t("emptyPrimary")}}
+            status={t("noPublishedTitle")}
+          />}
       {directory.nextCursor && <nav aria-label={t("paginationLabel")} className="mt-8 text-center"><a className="button button-dark" href={nextHref}>{t("loadMore")}</a></nav>}
     </Section>
     <ClosingBand
-      actions={[{label: t("detail.join"), href: "/membership"}]}
+      actions={[]}
       copy={t("metaDescription")}
       eyebrow={t("eyebrow")}
       title={t("detail.joinCta")}

@@ -8,6 +8,55 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PersistedMembershipPlan } from "@/lib/membership/public-catalog";
 
+const APPROVED_INDIVIDUAL_BENEFITS = {
+  en: [
+    "Free participation in networking events with industry experts and professionals",
+    "Exclusive networking and business-matching events with C-suite or director-level professionals in the wireless and mobile industries",
+    "WTIA event invitations and industry updates by email",
+  ],
+  "zh-HK": [
+    "免費參加業界交流活動，與業界專家及專業人士建立聯繫",
+    "專屬交流及商業配對活動，接觸無線及流動通訊業界的高級管理層／總監級專業人士",
+    "透過電郵接收 WTIA 活動邀請及業界資訊",
+  ],
+} as const;
+
+const APPROVED_CORPORATE_BENEFITS = {
+  en: [
+    "Free participation in networking events with industry experts and professionals",
+    "Exclusive networking and business-matching events with C-suite / director-level professionals in wireless & mobile industries",
+    "Marketing your in-house events on WTIA social networks",
+    "Speaking opportunities in WTIA-organised events and career fairs at higher education institutions",
+    "Free posting of job ads and career talks on WTIA website and social networks",
+    "Priority invitations to flagship events (e.g. Hong Kong ICT Awards, Tech To Connect)",
+  ],
+  "zh-HK": [
+    "免費參加與業界專家及專業人士的交流活動",
+    "與無線及流動通訊業高級管理層／總監級人士的專屬交流及商業配對活動",
+    "於 WTIA 社交平台宣傳公司活動",
+    "WTIA 活動及大專院校職業博覽的演講機會",
+    "免費於 WTIA 網站及社交平台刊登招聘廣告及職業講座",
+    "旗艦活動優先邀請（例如香港資訊及通訊科技獎、Tech To Connect）",
+  ],
+} as const;
+
+const APPROVED_PLATINUM_BENEFITS = {
+  en: [
+    "Everything in Corporate",
+    "Opportunities to join Sub-Committee or Advisory Board",
+    "Eligible to vote at WTIA AGM / EGM (General Meetings)",
+    "Your first representative is eligible for election to the Executive Committee",
+    "Option of a Bespoke Partnership Contract (customised partnership & membership agreement)",
+  ],
+  "zh-HK": [
+    "包括企業會員全部權益",
+    "有機會加入小組委員會或顧問委員會",
+    "可於 WTIA 週年大會（AGM）／特別大會（EGM）投票",
+    "第一代表有權被選為執行委員會成員",
+    "可選擇度身訂造的合作及會籍協議（Bespoke Partnership Contract）",
+  ],
+} as const;
+
 const bundles = {
   en: JSON.parse(
     readFileSync(resolve(process.cwd(), "messages/en.json"), "utf8"),
@@ -119,14 +168,14 @@ const corporate: PersistedMembershipPlan = {
   stripePriceReference: "price_corporate",
 };
 
-async function renderMembership(rows: readonly PersistedMembershipPlan[]) {
+async function renderMembership(rows: readonly PersistedMembershipPlan[], locale: "en" | "zh-HK" = "en") {
   membershipPlans.list.mockResolvedValue(rows);
   const originalEnv = { ...process.env };
   process.env.STRIPE_STARTUP_PRICE_ID = "price_startup";
   process.env.STRIPE_CORPORATE_PRICE_ID = "price_corporate";
   const html = renderToStaticMarkup(
     await resolveReadModelTree(
-      await MembershipPage({ params: Promise.resolve({ locale: "en" }) }),
+      await MembershipPage({ params: Promise.resolve({ locale }) }),
     ),
   );
   process.env = originalEnv;
@@ -138,14 +187,16 @@ describe("/membership rewrite", () => {
     membershipPlans.list.mockReset();
   });
 
-  it("renders the plan grid with four anchors plus a fifth, distinct SME card", async () => {
+  it("renders available plans and separate unnumbered decision help", async () => {
     const html = await renderMembership([community, startup, patron]);
 
     expect(html).toContain('class="plan-grid"');
     expect(html).toContain('id="community"');
-    expect(html).toContain('id="startup"');
-    expect(html).not.toContain('id="corporate"');
-    expect(html).toContain('id="patron"');
+    expect(html).toContain('id="individual"');
+    expect(html).toContain('id="corporate"');
+    expect(html).toContain('id="platinum"');
+    expect(html).not.toContain('id="startup"');
+    expect(html).not.toContain('id="patron"');
     // Scoped to the plan-grid region: the page also renders <article> tags in the
     // membership-dimensions panel and the first-90-days step grid, so counting across the
     // whole page (as a naive `html.match(/<article/g)` would) overcounts. The test's intent,
@@ -154,47 +205,79 @@ describe("/membership rewrite", () => {
       html.match(/<div class="plan-grid">([\s\S]*?)<\/div>/)?.[1] ?? "";
     expect((planGridHtml.match(/<article/g) ?? []).length).toBe(4);
     expect(html).toContain(bundles.en.Membership.sme.title);
-    expect(html).toContain('href="/join?plan=community"');
-    expect(html).toContain('href="/join?plan=startup"');
-    expect(html).toContain('href="/contact"');
-    expect(html).toContain(bundles.en.Membership.actions.join);
-    expect(html).toContain(bundles.en.Membership.actions.contact);
-    // This render carries community/startup/patron, so pin a startup benefit
-    // and the patron one to prove each tier gets its own list.
-    expect(html).toContain(bundles.en.Membership.tierBenefits.startup[1]);
-    expect(html).toContain(bundles.en.Membership.tierBenefits.patron[2]);
+    expect(html).toContain("mailto:contact@hkwtia.org");
+    expect(html).toContain("HK$500");
+    expect(html).toContain("HK$1,800");
+    expect(html).toContain("HK$4,800");
+    expect(html).toContain('href="/join?plan=individual"');
+    expect(html).toContain('href="/join?plan=corporate"');
+    expect(html).toContain('href="/join?plan=platinum"');
+    expect(html).toContain(bundles.en.Membership.actions.payOnline);
+    expect(html).not.toContain("25 seats");
+    expect(html).not.toContain("HK$1,200");
+    expect(html).not.toMatch(/WhatsApp updates|Priority WhatsApp|Dedicated WhatsApp/);
+    for (const locale of ["en", "zh-HK"] as const) {
+      const page = locale === "en" ? html : await renderMembership([community, startup, patron], locale);
+      const planGrid = page.match(/<div class="plan-grid">([\s\S]*?)<\/div>/)?.[1] ?? "";
+      expect(page).toContain(bundles[locale].Membership.actions.payOnline);
+      const approvedIndividual = APPROVED_INDIVIDUAL_BENEFITS[locale];
+      const approvedCorporate = APPROVED_CORPORATE_BENEFITS[locale];
+      const approvedPlatinum = APPROVED_PLATINUM_BENEFITS[locale];
+      expect(approvedIndividual).toHaveLength(3);
+      expect(approvedCorporate).toHaveLength(6);
+      expect(approvedPlatinum).toHaveLength(5);
+      expect(bundles[locale].Membership.tierBenefits.individual).toEqual([...approvedIndividual]);
+      expect(bundles[locale].Membership.tierBenefits.corporate).toEqual([...approvedCorporate]);
+      expect(bundles[locale].Membership.tierBenefits.platinum).toEqual([...approvedPlatinum]);
+      const cardItems = (code: string) => {
+        const card = planGrid.match(new RegExp(`<article id="${code}">([\\s\\S]*?)<\\/article>`))?.[1] ?? "";
+        return {
+          card,
+          items: [...card.matchAll(/<li>([^<]*)<\/li>/g)].map((match) =>
+            match[1].replaceAll("&amp;", "&").replaceAll("&#x27;", "'").replaceAll("&quot;", "\""),
+          ),
+        };
+      };
+      const individual = cardItems("individual");
+      const corporate = cardItems("corporate");
+      const platinum = cardItems("platinum");
+      expect(individual.items).toEqual([...approvedIndividual]);
+      expect(corporate.items).toEqual([...approvedCorporate]);
+      expect(platinum.items).toEqual([...approvedPlatinum]);
+      expect(individual.card.match(/<ul/g) ?? []).toHaveLength(1);
+      expect(corporate.card.match(/<ul/g) ?? []).toHaveLength(1);
+      expect(platinum.card.match(/<ul/g) ?? []).toHaveLength(1);
+      const communityCard = cardItems("community");
+      expect(communityCard.card, `${locale} community`).not.toContain("<ul");
+      expect(communityCard.card, `${locale} community`).not.toContain("<li");
+      const rendered = new Set<string>([...approvedIndividual, ...approvedCorporate, ...approvedPlatinum]);
+      for (const code of ["community", "startup", "patron"] as const) {
+        const lines = bundles[locale].Membership.tierBenefits[code];
+        const description = bundles[locale].Membership.tiers[code]?.description ?? "";
+        for (const line of lines) {
+          if (description.includes(line) || rendered.has(line)) continue;
+          expect(page, `${locale} ${code}: ${line}`).not.toContain(line);
+        }
+      }
+    }
   });
 
-  it("shows the confirmed-pricing note when both configured price ids resolve", async () => {
+  it("shows the published pricing note with the ops fees", async () => {
     const html = await renderMembership([community, startup, corporate]);
 
     expect(html).toContain('class="pricing-note"');
     expect(html).toContain(bundles.en.Membership.pricing.readyCopy);
-    expect(html).not.toContain(bundles.en.Membership.pricing.fallbackCopy);
+    expect(html).toContain("HK$4,800");
+    expect(html).not.toContain("HK$1,200");
   });
 
-  it("falls back to the donor's confirm-with-team pricing copy otherwise", async () => {
-    const html = await renderMembership([community]);
-
-    expect(html).toContain(bundles.en.Membership.pricing.fallbackCopy);
-  });
-
-  it("falls back to the confirm-with-team copy when only one of the two named tiers resolves", async () => {
-    // Discriminates pricingReady's AND from an OR regression: startup alone resolving
-    // must not be enough to claim both fees are confirmed. Under OR this would incorrectly
-    // show readyCopy; the two pre-existing pricing tests (both tiers, or neither) can't
-    // tell AND from OR apart.
-    const html = await renderMembership([community, startup]);
-
-    expect(html).toContain(bundles.en.Membership.pricing.fallbackCopy);
-    expect(html).not.toContain(bundles.en.Membership.pricing.readyCopy);
-  });
-
-  it("renders exactly one honest unavailable state for an empty catalog, unchanged", async () => {
+  it("still shows the ops fees when the database catalog is empty", async () => {
     const html = await renderMembership([]);
 
-    expect(html.match(/Membership is currently unavailable/g)).toHaveLength(1);
-    expect(html).not.toContain('class="plan-grid"');
+    expect(html).toContain('class="plan-grid"');
+    expect(html).toContain("HK$500");
+    expect(html).toContain(bundles.en.Membership.pricing.readyCopy);
+    expect(html).not.toContain("Membership is currently unavailable");
   });
 
   it("renders the 12-tile membership-dimensions panel", async () => {

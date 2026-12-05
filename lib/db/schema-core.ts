@@ -129,6 +129,9 @@ export const contactSourceEnum = pgEnum("contact_source", [
 export const contactStageEnum = pgEnum("contact_stage", [
   "new", "contacted", "qualified", "applied", "member", "closed",
 ]);
+export const contactActivityKindEnum = pgEnum("contact_activity_kind", [
+  "note", "stage_change", "owner_change", "next_step", "invite_sent", "invite_opened", "applied", "became_member",
+]);
 export const eventStatusEnum = pgEnum("event_status", [
   "draft", "pending_review", "published", "rejected", "cancelled",
 ]);
@@ -271,6 +274,46 @@ export const seatInvitations = pgTable(
   ],
 );
 
+export const portalSeatBatches = pgTable("portal_seat_batches", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  companyId: uuid("company_id").notNull().references(() => companies.id, {onDelete: "cascade"}),
+  actorProfileId: text("actor_profile_id").notNull().references(() => profiles.id, {onDelete: "restrict"}),
+  actorAuthUserId: text("actor_auth_user_id").notNull(),
+  locale: text("locale").$type<"en" | "zh-HK">().notNull(),
+  state: text("state").$type<"preview" | "committed">().default("preview").notNull(),
+  requestId: uuid("request_id"),
+  expiresAt: timestamp("expires_at", {withTimezone: true}).notNull(),
+  createdAt: createdAt("created_at"),
+}, (table) => [
+  uniqueIndex("portal_seat_batches_request_unique").on(table.actorProfileId, table.requestId),
+  index("portal_seat_batches_company_idx").on(table.companyId, table.createdAt),
+  check("portal_seat_batches_state_check", sql`${table.state} IN ('preview', 'committed')`),
+  check("portal_seat_batches_locale_check", sql`${table.locale} IN ('en', 'zh-HK')`),
+]);
+
+export const portalSeatBatchItems = pgTable("portal_seat_batch_items", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  batchId: uuid("batch_id").notNull().references(() => portalSeatBatches.id, {onDelete: "cascade"}),
+  position: integer("position").notNull(),
+  email: varchar("email", {length: 254}).notNull(),
+  role: companyMemberRoleEnum("role").notNull(),
+  state: text("state").$type<"preview" | "blocked" | "pending" | "delivery_pending" | "sending" | "succeeded" | "skipped" | "failed" | "uncertain">().notNull(),
+  errorCode: text("error_code"),
+  invitationId: uuid("invitation_id").references(() => seatInvitations.id, {onDelete: "set null"}),
+  // Private delivery outbox payload. Never selected into a member-facing DTO or log.
+  deliveryToken: text("delivery_token"),
+  claimId: uuid("claim_id"),
+  claimExpiresAt: timestamp("claim_expires_at", {withTimezone: true}),
+  attemptCount: integer("attempt_count").default(0).notNull(),
+  finishedAt: timestamp("finished_at", {withTimezone: true}),
+}, (table) => [
+  uniqueIndex("portal_seat_batch_items_position_unique").on(table.batchId, table.position),
+  index("portal_seat_batch_items_state_idx").on(table.batchId, table.state, table.position),
+  check("portal_seat_batch_items_state_check", sql`${table.state} IN ('preview', 'blocked', 'pending', 'delivery_pending', 'sending', 'succeeded', 'skipped', 'failed', 'uncertain')`),
+  check("portal_seat_batch_items_position_check", sql`${table.position} BETWEEN 1 AND 50`),
+  check("portal_seat_batch_items_attempt_check", sql`${table.attemptCount} BETWEEN 0 AND 5`),
+]);
+
 export const membershipPlans = pgTable("membership_plans", {
   code: membershipPlanCodeEnum("code").primaryKey(),
   audience: text("audience").notNull(),
@@ -297,14 +340,70 @@ export const membershipApplications = pgTable(
     companyId: uuid("company_id").references(() => companies.id, {onDelete: "set null"}),
     currentStep: membershipApplicationStepEnum("current_step").default("profile").notNull(),
     status: membershipApplicationStatusEnum("status").default("draft").notNull(),
+    // Phase E: written when the application is submitted (the invite is consumed), not at
+    // draft creation. Callback form because join_invites.application_id points back here.
+    inviteId: uuid("invite_id").references((): AnyPgColumn => joinInvites.id, {onDelete: "set null"}),
+    // First-touch sign-up source. Nullable until migration 0070 is applied.
+    // Deploy only after that migration: these columns are selected with the row.
+    utmSource: text("utm_source"),
+    utmMedium: text("utm_medium"),
+    utmCampaign: text("utm_campaign"),
+    utmTerm: text("utm_term"),
+    utmContent: text("utm_content"),
+    referralCode: text("referral_code"),
+    referrerHost: text("referrer_host"),
+    landingPath: text("landing_path"),
+    heardAbout: text("heard_about"),
+    attributionCapturedAt: timestamp("attribution_captured_at", {withTimezone: true}),
     createdAt: createdAt("created_at"),
     updatedAt: updatedAt("updated_at"),
   },
   (table) => [
     index("membership_applications_applicant_idx").on(table.applicantUserId),
+    index("membership_applications_owned_page_idx").on(table.applicantUserId, table.updatedAt.desc(), table.id.desc()),
     index("membership_applications_company_idx").on(table.companyId),
+    check("membership_applications_utm_source_len", sql`${table.utmSource} IS NULL OR char_length(${table.utmSource}) <= 80`),
+    check("membership_applications_utm_medium_len", sql`${table.utmMedium} IS NULL OR char_length(${table.utmMedium}) <= 80`),
+    check("membership_applications_utm_campaign_len", sql`${table.utmCampaign} IS NULL OR char_length(${table.utmCampaign}) <= 80`),
+    check("membership_applications_utm_term_len", sql`${table.utmTerm} IS NULL OR char_length(${table.utmTerm}) <= 80`),
+    check("membership_applications_utm_content_len", sql`${table.utmContent} IS NULL OR char_length(${table.utmContent}) <= 80`),
+    check("membership_applications_referral_code_len", sql`${table.referralCode} IS NULL OR char_length(${table.referralCode}) <= 80`),
+    check("membership_applications_referrer_host_len", sql`${table.referrerHost} IS NULL OR char_length(${table.referrerHost}) <= 253`),
+    check("membership_applications_landing_path_len", sql`${table.landingPath} IS NULL OR (char_length(${table.landingPath}) <= 200 AND ${table.landingPath} ~ '^/')`),
+    check("membership_applications_heard_about_len", sql`${table.heardAbout} IS NULL OR char_length(${table.heardAbout}) <= 200`),
   ],
 );
+
+/**
+ * Corporate / Patron apply packet: company contacts plus the Business Registration
+ * file reference. The bytes live in private R2 when that provider is configured;
+ * `pending_provider` means the hash was recorded and the object was not stored.
+ */
+export const organisationApplicationDetails = pgTable("organisation_application_details", {
+  applicationId: uuid("application_id").primaryKey().references(() => membershipApplications.id, {onDelete: "cascade"}),
+  tierCode: text("tier_code").notNull(),
+  primaryName: text("primary_name").notNull(),
+  primaryEmail: text("primary_email").notNull(),
+  primaryPhone: text("primary_phone"),
+  secondaryName: text("secondary_name").notNull(),
+  secondaryEmail: text("secondary_email").notNull(),
+  secondaryPhone: text("secondary_phone"),
+  brFileName: text("br_file_name").notNull(),
+  brContentType: text("br_content_type").notNull(),
+  brByteSize: integer("br_byte_size").notNull(),
+  brSha256: text("br_sha256").notNull(),
+  brStorageKey: text("br_storage_key"),
+  brStorageStatus: text("br_storage_status").notNull(),
+  createdAt: createdAt("created_at"),
+  updatedAt: updatedAt("updated_at"),
+}, (table) => [
+  check("organisation_application_tier_check", sql`${table.tierCode} IN ('corporate', 'patron')`),
+  check("organisation_application_br_status_check", sql`${table.brStorageStatus} IN ('stored', 'pending_provider')`),
+  check("organisation_application_br_type_check", sql`${table.brContentType} IN ('application/pdf', 'image/jpeg', 'image/png')`),
+  check("organisation_application_br_size_check", sql`${table.brByteSize} BETWEEN 1 AND 8388608`),
+  check("organisation_application_br_sha_check", sql`${table.brSha256} ~ '^[a-f0-9]{64}$'`),
+  check("organisation_application_br_key_check", sql`(${table.brStorageStatus} = 'stored' AND ${table.brStorageKey} IS NOT NULL) OR (${table.brStorageStatus} = 'pending_provider' AND ${table.brStorageKey} IS NULL)`),
+]);
 
 export const memberships = pgTable(
   "memberships",
@@ -1704,16 +1803,89 @@ export const contacts = pgTable(
     whatsappConsentTextVersion: text("whatsapp_consent_text_version"),
     whatsappOptedOutAt: timestamp("whatsapp_opted_out_at", {withTimezone: true}),
     lastInboundAt: timestamp("last_inbound_at", {withTimezone: true}),
+    // Phase E follow-up: one next step per lead, and the last time staff touched it.
+    nextStep: text("next_step"),
+    nextStepDueAt: timestamp("next_step_due_at", {withTimezone: true}),
+    lastTouchAt: timestamp("last_touch_at", {withTimezone: true}),
+    // Same first-touch columns as membership_applications. Filled only when a
+    // contact row already exists and is linked during join. Migration 0070.
+    utmSource: text("utm_source"),
+    utmMedium: text("utm_medium"),
+    utmCampaign: text("utm_campaign"),
+    utmTerm: text("utm_term"),
+    utmContent: text("utm_content"),
+    referralCode: text("referral_code"),
+    referrerHost: text("referrer_host"),
+    landingPath: text("landing_path"),
+    heardAbout: text("heard_about"),
+    attributionCapturedAt: timestamp("attribution_captured_at", {withTimezone: true}),
     createdAt: createdAt("created_at"),
     updatedAt: updatedAt("updated_at"),
   },
   (table) => [
     uniqueIndex("contacts_phone_unique").on(table.phoneE164).where(sql`${table.phoneE164} IS NOT NULL`),
+    check("contacts_utm_source_len", sql`${table.utmSource} IS NULL OR char_length(${table.utmSource}) <= 80`),
+    check("contacts_utm_medium_len", sql`${table.utmMedium} IS NULL OR char_length(${table.utmMedium}) <= 80`),
+    check("contacts_utm_campaign_len", sql`${table.utmCampaign} IS NULL OR char_length(${table.utmCampaign}) <= 80`),
+    check("contacts_utm_term_len", sql`${table.utmTerm} IS NULL OR char_length(${table.utmTerm}) <= 80`),
+    check("contacts_utm_content_len", sql`${table.utmContent} IS NULL OR char_length(${table.utmContent}) <= 80`),
+    check("contacts_referral_code_len", sql`${table.referralCode} IS NULL OR char_length(${table.referralCode}) <= 80`),
+    check("contacts_referrer_host_len", sql`${table.referrerHost} IS NULL OR char_length(${table.referrerHost}) <= 253`),
+    check("contacts_landing_path_len", sql`${table.landingPath} IS NULL OR (char_length(${table.landingPath}) <= 200 AND ${table.landingPath} ~ '^/')`),
+    check("contacts_heard_about_len", sql`${table.heardAbout} IS NULL OR char_length(${table.heardAbout}) <= 200`),
     uniqueIndex("contacts_whatsapp_member_unique").on(table.whatsappMemberId).where(sql`${table.whatsappMemberId} IS NOT NULL`),
     uniqueIndex("contacts_profile_unique").on(table.profileId).where(sql`${table.profileId} IS NOT NULL`),
     index("contacts_stage_owner_idx").on(table.stage, table.ownerProfileId),
     index("contacts_email_idx").on(table.email),
     check("contacts_identity_check", sql`${table.email} IS NOT NULL OR ${table.phoneE164} IS NOT NULL OR ${table.whatsappMemberId} IS NOT NULL`),
+  ],
+);
+
+/**
+ * Phase E lead timeline. Append-only: the application never edits or deletes a
+ * row, so the feed is a faithful history. A null actor means a system event.
+ */
+export const contactActivities = pgTable(
+  "contact_activities",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    contactId: uuid("contact_id").notNull().references(() => contacts.id, {onDelete: "cascade"}),
+    actorProfileId: text("actor_profile_id").references(() => profiles.id, {onDelete: "set null"}),
+    kind: contactActivityKindEnum("kind").notNull(),
+    body: text("body"),
+    meta: jsonb("meta").$type<Record<string, unknown>>().default({}).notNull(),
+    createdAt: createdAt("created_at"),
+  },
+  (table) => [
+    index("contact_activities_contact_created_idx").on(table.contactId, table.createdAt.desc()),
+  ],
+);
+
+/**
+ * Phase E join invites. Only the SHA-256 digest of the token is stored, so a
+ * database read cannot mint a working link. `application_id` and
+ * `membership_applications.invite_id` reference each other, hence the callback.
+ */
+export const joinInvites = pgTable(
+  "join_invites",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    contactId: uuid("contact_id").notNull().references(() => contacts.id, {onDelete: "cascade"}),
+    planCode: membershipPlanCodeEnum("plan_code")
+      .notNull()
+      .references(() => membershipPlans.code, {onDelete: "restrict"}),
+    createdByProfileId: text("created_by_profile_id").references(() => profiles.id, {onDelete: "set null"}),
+    tokenDigest: text("token_digest").notNull(),
+    expiresAt: timestamp("expires_at", {withTimezone: true}).notNull(),
+    openedAt: timestamp("opened_at", {withTimezone: true}),
+    consumedAt: timestamp("consumed_at", {withTimezone: true}),
+    supersededAt: timestamp("superseded_at", {withTimezone: true}),
+    applicationId: uuid("application_id").references((): AnyPgColumn => membershipApplications.id, {onDelete: "set null"}),
+    createdAt: createdAt("created_at"),
+  },
+  (table) => [
+    unique("join_invites_token_digest_unique").on(table.tokenDigest),
+    index("join_invites_contact_idx").on(table.contactId),
   ],
 );
 
@@ -2253,4 +2425,52 @@ export const aiDraftWork = pgTable("ai_draft_work", {
  check("ai_draft_work_state_check", sql`${table.state} IN ('claimed','requesting','succeeded','unknown','failed_before_request')`),
  check("ai_draft_work_provider_request_id_check", sql`length(${table.providerRequestId}) BETWEEN 1 AND 255`),
  check("ai_draft_work_effect_state", sql`(${table.state} IN ('claimed','failed_before_request') AND ${table.requestStartedAt} IS NULL AND ${table.draftId} IS NULL AND ${table.approvalId} IS NULL AND ${table.postId} IS NULL) OR (${table.state} IN ('requesting','unknown') AND ${table.requestStartedAt} IS NOT NULL AND ${table.draftId} IS NULL AND ${table.approvalId} IS NULL AND ${table.postId} IS NULL) OR (${table.state}='succeeded' AND ${table.requestStartedAt} IS NOT NULL AND ((${table.draftId} IS NOT NULL AND ${table.approvalId} IS NULL AND ${table.postId} IS NULL) OR (${table.kind}='renewal' AND ${table.draftId} IS NULL AND ${table.approvalId} IS NOT NULL AND ${table.postId} IS NULL) OR (${table.kind}='board' AND ${table.draftId} IS NULL AND ${table.approvalId} IS NULL AND ${table.postId} IS NOT NULL)))`),
+]);
+
+// T22-04A: private persistence contracts; member reads use explicit service projection.
+export const applicationSupplementRequests = pgTable("application_supplement_requests", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  applicationId: uuid("application_id").notNull().references(() => membershipApplications.id, {onDelete: "cascade"}),
+  version: integer("version").notNull(),
+  status: text("status").$type<import("@/lib/membership/supplement-service").StoredSupplement["status"]>().notNull(),
+  items: jsonb("items").$type<import("@/lib/membership/supplement-service").StoredSupplement["items"]>().notNull(),
+  dueAt: text("due_at"),
+  createdBy: text("created_by").notNull(),
+  publishedAt: text("published_at"),
+  closedAt: text("closed_at"),
+  staffContext: text("staff_context"),
+  replacesRequestId: uuid("replaces_request_id").references((): AnyPgColumn => applicationSupplementRequests.id),
+  cancellationReason: text("cancellation_reason"),
+}, t => [
+  uniqueIndex("application_supplement_one_open").on(t.applicationId).where(sql`${t.status} IN ('published', 'responded')`),
+  check("application_supplement_status", sql`${t.status} IN ('draft','published','responded','closed','cancelled')`),
+  check("application_supplement_version", sql`${t.version} > 0`),
+  check("application_supplement_items", sql`jsonb_typeof(${t.items}) = 'array' AND jsonb_array_length(${t.items}) BETWEEN 1 AND 10`),
+  check("application_supplement_publication", sql`${t.status} NOT IN ('published','responded','closed') OR ${t.publishedAt} IS NOT NULL`),
+]);
+export const applicationSupplementResponses = pgTable("application_supplement_responses", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  requestId: uuid("request_id").notNull().references(() => applicationSupplementRequests.id, {onDelete: "cascade"}),
+  requestVersion: integer("request_version").notNull(),
+  applicantUserId: text("applicant_user_id").notNull().references(() => profiles.id, {onDelete: "cascade"}),
+  answers: jsonb("answers").$type<import("@/lib/membership/supplement-service").SupplementState["responses"][number]["answers"]>().notNull(),
+  submittedAt: text("submitted_at").notNull(),
+  operationId: uuid("operation_id").notNull(),
+}, t => [
+  uniqueIndex("application_supplement_response_operation").on(t.applicantUserId,t.operationId),
+  uniqueIndex("application_supplement_response_version").on(t.requestId,t.requestVersion),
+  check("application_supplement_response_version_positive", sql`${t.requestVersion} > 0`),
+  check("application_supplement_answers", sql`jsonb_typeof(${t.answers}) = 'array' AND jsonb_array_length(${t.answers}) <= 10`),
+]);
+export const applicationSupplementReceipts = pgTable("application_supplement_receipts", {
+  actor: text("actor").notNull(),
+  operationRequestId: uuid("operation_request_id").notNull(),
+  applicationId: uuid("application_id").notNull().references(() => membershipApplications.id, {onDelete: "cascade"}),
+  requestId: uuid("request_id").notNull().references(() => applicationSupplementRequests.id, {onDelete: "cascade"}),
+  kind: text("kind").$type<import("@/lib/membership/supplement-service").SupplementState["receipts"][number]["kind"]>().notNull(),
+  payloadHash: text("payload_hash").notNull(),
+  result: jsonb("result").$type<import("@/lib/membership/supplement-service").SupplementState["receipts"][number]["result"]>().notNull(),
+}, t => [
+  primaryKey({columns: [t.actor,t.operationRequestId]}),
+  check("application_supplement_receipt_kind", sql`${t.kind} IN ('create','publish','respond','close','cancel')`),
 ]);

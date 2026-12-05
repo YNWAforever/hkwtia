@@ -32,8 +32,10 @@ const milestoneImageSchema = z.object({
   // Own-origin under a dedicated prefix. The CSP is `img-src 'self' data:` and
   // next.config.ts declares no remotePatterns, so a remote src renders nothing.
   src: z.string().regex(/^\/images\/history\/[A-Za-z0-9._-]+$/),
-  altEn: z.string().min(1),
-  altZh: z.string().min(1)
+  // Empty alt is decorative: a text graphic whose milestone title already
+  // says what it is, or a second copy of the previous image (C6 L706, L924).
+  altEn: z.string(),
+  altZh: z.string()
 });
 
 export const milestoneSchema = z.object({
@@ -59,7 +61,9 @@ export const milestoneSchema = z.object({
   // manual slug set (12 of the 61 real posts) -- confirmed against the actual
   // capture and against content/legacy-urls.json, which stores the same
   // encoded form as the redirect source Task 10 matches against verbatim.
-  legacyPath: z.string().regex(/^\/\d{4}\/\d{2}\/[a-z0-9%-]+\/$/),
+  // Null is a record added after the archive: it has a detail page, and no
+  // captured WordPress URL to put in the redirect map.
+  legacyPath: z.string().regex(/^\/\d{4}\/\d{2}\/[a-z0-9%-]+\/$/).nullable(),
   // Frozen at extraction from the word-count threshold, never recomputed at
   // render time — otherwise a copy edit could move an entry between layouts and
   // change its URL.
@@ -104,7 +108,8 @@ const winnersSchema = z.discriminatedUnion('kind', [
   // Both checks, because each misses what the other catches: `.url()` alone
   // accepts `mailto:` and `javascript:`, while the scheme regex alone accepts
   // `https://` bare and `https://a b c`. Both known microsites are https
-  // (contest2020/contest2021.bestasiaapp.hk) and this renders as a link.
+  // (contest2020/contest2021.bestasiaapp.hk). The page does not print or link
+  // that URL: contest2020.bestasiaapp.hk now 301-redirects elsewhere.
   z.object({
     kind: z.literal('off-site'),
     url: z.string().url().regex(/^https:\/\//)

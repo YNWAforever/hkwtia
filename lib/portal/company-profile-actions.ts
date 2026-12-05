@@ -64,17 +64,16 @@ function companyProfileInputFromFormData(formData: FormData) {
  */
 export async function saveCompanyProfileAction(
   locale: AppLocale,
-  companyId: string,
   _state: CompanyProfileFormState,
   formData: FormData,
 ): Promise<CompanyProfileFormState> {
   const {requireActor} = await import("@/lib/auth/actor");
   const actor = await requireActor();
   const publish = formData.get("intent") === "publish";
+  const companyId = text(formData, "companyId");
   try {
-    if (typeof companyId !== "string" || !companyId) return {status: "error", code: "NO_MANAGED_COMPANY"};
-    await saveCompanyProfile(actor, companyProfileInputFromFormData(formData), undefined, companyId);
-    if (publish) await submitCompanyProfile(actor, undefined, companyId);
+    await saveCompanyProfile(actor, {companyId, profile: companyProfileInputFromFormData(formData)});
+    if (publish) await submitCompanyProfile(actor, companyId);
   } catch (error) {
     return {status: "error", code: errorCode(error)};
   }

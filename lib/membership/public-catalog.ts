@@ -18,7 +18,7 @@ export type PublicMembershipTier = Readonly<{
   code: PlanCode;
   price: PublicMembershipPrice;
   cta: Readonly<{
-    href: "/join?plan=community" | "/join?plan=startup" | "/join?plan=corporate" | "/contact";
+    href: "/join?plan=community" | "/join?plan=startup" | "/join?plan=corporate" | "/join?plan=patron" | "/contact";
     kind: "join" | "contact";
   }>;
 }>;
@@ -80,7 +80,9 @@ export function buildPublicMembershipCatalog(input: Readonly<{
   rows: readonly PersistedMembershipPlan[];
   priceIds: Readonly<{startup: string; corporate: string}>;
 }>): readonly PublicMembershipTier[] {
-  const money = new Intl.NumberFormat(input.locale, {style: "currency", currency: "HKD"});
+  // Persisted fees are whole Hong Kong dollars (structurallyMatches rejects anything but a
+  // Postgres integer), so the currency default of two decimals only ever printed ".00".
+  const money = new Intl.NumberFormat(input.locale, {style: "currency", currency: "HKD", minimumFractionDigits: 0, maximumFractionDigits: 0});
   const tiers: PublicMembershipTier[] = [];
 
   for (const code of PLAN_CODES) {
@@ -106,10 +108,14 @@ export function buildPublicMembershipCatalog(input: Readonly<{
       tiers.push({
         code,
         price: {kind: "review"},
-        cta: {href: "/contact", kind: "contact"},
+        cta: {href: "/join?plan=patron", kind: "join"},
       });
       continue;
     }
+
+    // Startup is a legacy plan code. A persisted HK$1,200 row must not become a public tier.
+    // Individual and Platinum are priced from the ops list, not this legacy catalog.
+    if (code === "startup" || code === "individual" || code === "platinum") continue;
 
     const tier = paidTier(code, row, input.priceIds[code], money);
     if (tier) tiers.push(tier);

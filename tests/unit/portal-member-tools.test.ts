@@ -1,16 +1,23 @@
 import {describe, expect, it} from "vitest";
 
-import {MEMBER_TOOLS} from "@/config/member-tools";
 import {isToolAvailable, toolFrameSrc} from "@/lib/portal/member-tools";
 
-const tool = MEMBER_TOOLS[0];
+const tool = {
+  key: "fixture-tool",
+  titleKey: "tools.fixture.title",
+  descriptionKey: "tools.fixture.description",
+  url: "https://tools.example.test/",
+  tokenParam: "token",
+  tokenField: "contentCalendarToken" as const,
+  tiers: ["startup", "corporate", "patron", "individual", "platinum"] as const,
+};
 
 describe("member tool availability", () => {
   it("locks a plan the tool does not name", () => {
     expect(isToolAvailable(tool, [{planCode: "community", status: "active"}])).toBe(false);
   });
 
-  it.each(["startup", "corporate", "patron"] as const)("opens for %s", (plan) => {
+  it.each(["startup", "corporate", "patron", "individual", "platinum"] as const)("opens for %s", (plan) => {
     expect(isToolAvailable(tool, [{planCode: plan, status: "active"}])).toBe(true);
   });
 
@@ -20,6 +27,8 @@ describe("member tool availability", () => {
 
   it.each(["pending_payment", "pending_review"] as const)("locks a %s paid plan", (status) => {
     expect(isToolAvailable(tool, [{planCode: "startup", status}])).toBe(false);
+    expect(isToolAvailable(tool, [{planCode: "individual", status}])).toBe(false);
+    expect(isToolAvailable(tool, [{planCode: "platinum", status}])).toBe(false);
   });
 
   it.each(["active", "past_due", "cancel_at_period_end"] as const)("honours a %s paid plan", (status) => {

@@ -17,13 +17,13 @@
     "closeMenu": "Close menu"
   },
   "Metadata": {
-    "title": "WiseTech Hong Kong",
-    "description": "Connecting Hong Kong and Greater Bay Area innovation to global markets."
+    "title": "Home｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "description": "WTIA connects Hong Kong's wireless and AI+ community—members, events, programmes and GBA opportunities."
   },
   "Navigation": {
     "brand": {
-      "publicName": "WiseTech Hong Kong",
-      "descriptor": "The evolving AI+ industry platform of the Hong Kong Wireless Technology Industry Association"
+      "publicName": "WTIA",
+      "descriptor": "Hong Kong Wireless Technology Industry Association"
     },
     "groups": {
       "eventsProgrammes": {
@@ -48,9 +48,9 @@
       },
       "membershipEcosystem": {
         "label": "Member platform",
-        "title": "Bring a real business need into the network.",
-        "copy": "Prepare a buyer brief without exposing confidential information or implying a guaranteed match.",
-        "cta": "Submit a challenge"
+        "title": "Contact WTIA.",
+        "copy": "Email contact@hkwtia.org.",
+        "cta": "Email us"
       },
       "impactInsights": {
         "label": "Technology + Wisdom",
@@ -75,7 +75,6 @@
     },
     "links": {
       "events": "Events",
-      "launchpad": "Launch Pad",
       "programmes": "Programmes",
       "hkict": "HKICT Awards",
       "asa": "Asia Smart App Awards",
@@ -83,8 +82,9 @@
       "cpai": "CPAI",
       "membership": "Membership",
       "members": "Member directory",
-      "showcase": "Member & solution showcase",
+      "showcase": "Member Showcase",
       "news": "News",
+      "media": "Media & Press",
       "aiOps": "AI operations",
       "aiTransparency": "AI transparency",
       "about": "About WTIA",
@@ -96,7 +96,7 @@
     },
     "actions": {
       "findEvent": "Find an event",
-      "join": "Join WiseTech",
+      "join": "Join WTIA",
       "memberSignIn": "Member sign in"
     },
     "mobile": {
@@ -110,13 +110,13 @@
     "openMenu": "Open navigation",
     "closeMenu": "Close navigation",
     "menuTitle": "Navigation",
-    "menuDescription": "Explore WiseTech Hong Kong journeys and change language.",
+    "menuDescription": "Explore WTIA journeys and change language.",
     "english": "EN",
     "chinese": "中文",
     "switchToEnglish": "Switch to English",
     "switchToChinese": "Switch to Chinese",
-    "homeLabel": "WiseTech Hong Kong home",
-    "logoAlt": "WTIA",
+    "homeLabel": "WTIA home",
+    "logoAlt": "WTIA 香港無線科技商會",
     "primaryLabel": "Primary navigation"
   },
   "Announcement": {
@@ -126,12 +126,12 @@
   "Footer": {
     "staffSignIn": "Staff sign in",
     "brand": {
-      "publicName": "WiseTech Hong Kong",
-      "descriptor": "The evolving AI+ industry platform of the Hong Kong Wireless Technology Industry Association",
-      "homeLabel": "WiseTech Hong Kong home",
-      "logoAlt": "WTIA"
+      "publicName": "WTIA",
+      "descriptor": "Hong Kong Wireless Technology Industry Association",
+      "homeLabel": "WTIA home",
+      "logoAlt": "WTIA 香港無線科技商會"
     },
-    "legalLine": "WiseTech Hong Kong — the evolving AI+ industry platform of the Hong Kong Wireless Technology Industry Association.",
+    "legalLine": "Hong Kong Wireless Technology Industry Association (WTIA).",
     "columns": {
       "explore": "Explore",
       "membership": "Membership",
@@ -139,29 +139,24 @@
       "contact": "Contact"
     },
     "newsletter": {
-      "eyebrow": "Activity updates",
-      "title": "What should Hong Kong build next?",
-      "emailLabel": "Work email",
-      "placeholder": "Work email",
-      "submit": "Prepare activity-update email",
-      "success": "Your email app should open with a prepared request. This page does not create a subscription automatically.",
-      "error": "Enter a valid work email.",
-      "mailSubject": "WiseTech activity updates",
-      "mailBody": "Please add {email} to the WiseTech activity update list."
+      "title": "Questions? contact@hkwtia.org"
     },
-    "summary": "WiseTech Hong Kong connects technology businesses, practitioners and programmes through WTIA's verified public services.",
-    "addressLines": [
-      "4/F, KOHO",
-      "73-75 Hung To Road",
-      "Kwun Tong, Hong Kong"
-    ],
+    "summary": "WTIA connects technology businesses, practitioners and programmes across Hong Kong's wireless technology community.",
+    "addressLines": [],
+    "social": {
+      "label": "WTIA on social media",
+      "facebook": "WTIA on Facebook",
+      "linkedin": "WTIA on LinkedIn",
+      "youtube": "WTIA on YouTube",
+      "instagram": "WTIA on Instagram"
+    },
     "privacy": "Privacy statement",
-    "copyright": "© {year} WiseTech Hong Kong. Operated by WTIA. All rights reserved."
+    "copyright": "© {year} WTIA. All rights reserved."
   },
   "Email": {
     "brand": "WTIA",
     "footer": {
-      "address": "4/F, KOHO, 73-75 Hung To Road, Kwun Tong, Hong Kong",
+      "address": "contact@hkwtia.org",
       "reason": "You are receiving this marketing email because you opted in to WTIA updates.",
       "unsubscribe": "Unsubscribe from marketing email"
     },
@@ -341,6 +336,27 @@
         "body": "The event is currently full. Your place is not confirmed. You can cancel your waitlist request here: {cancelUrl}",
         "cta": "View the event"
       },
+      "event_member_confirmation": {
+        "subject": "You're registered: {eventTitle}",
+        "preview": "Your WTIA event RSVP is confirmed.",
+        "heading": "You're registered",
+        "body": "Hello {recipientName}, your place at {eventTitle} is confirmed. If you cannot attend, cancel the registration from your WTIA events page so the seat can be released.",
+        "cta": "View the event"
+      },
+      "event_member_waitlist": {
+        "subject": "Waitlisted: {eventTitle}",
+        "preview": "Your place is not confirmed.",
+        "heading": "You're on the waitlist",
+        "body": "Hello {recipientName}, {eventTitle} is currently full. Your place is not confirmed. You can cancel the waitlist request from your WTIA events page.",
+        "cta": "View the event"
+      },
+      "event_member_rsvp_withdrawn": {
+        "subject": "RSVP cancelled: {eventTitle}",
+        "preview": "Your seat has been released.",
+        "heading": "Your RSVP is cancelled",
+        "body": "Hello {recipientName}, your registration for {eventTitle} is cancelled and the seat has been released. This does not cancel the event.",
+        "cta": "View the event"
+      },
       "event_rsvp_cancelled": {
         "subject": "Cancelled: {eventTitle}",
         "preview": "Your WTIA event RSVP is affected.",
@@ -382,6 +398,20 @@
         "body": "Show this email's pass at the door for {eventTitle} on {eventDate} at {venue}. Each pass admits one person, so please do not forward it.",
         "cta": "Open your pass"
       },
+      "lead_join_invite": {
+        "subject": "Your personal invitation to join WTIA",
+        "preview": "A link made for you, valid for 14 days.",
+        "heading": "You are invited to join WTIA",
+        "body": "{message} This link is personal to you and works until you submit your application. It opens a short application, and some of your details may already be filled in.",
+        "cta": "Start your application"
+      },
+      "lead_digest": {
+        "subject": "Lead follow-ups: {overdueCount} overdue, {dueTodayCount} due today",
+        "preview": "Your WTIA lead follow-ups for today.",
+        "heading": "Your lead follow-ups",
+        "body": "Hello {recipientName}. Overdue ({overdueCount}): {overdue} Due today ({dueTodayCount}): {dueToday} Invite opened over 3 days ago, no application ({staleCount}): {stale} Unassigned leads ({unassignedCount}): {unassigned}",
+        "cta": "Open the lead board"
+      },
       "batch_membership_renewal": {
         "subject": "Review your WTIA membership renewal",
         "preview": "Sign in to review your membership and billing options.",
@@ -399,7 +429,7 @@
     }
   },
   "Unsubscribe": {
-    "metaTitle": "Email preferences | WiseTech Hong Kong",
+    "metaTitle": "Email preferences｜Hong Kong Wireless Technology Industry Association (WTIA)",
     "metaDescription": "Update your WTIA marketing email preference.",
     "eyebrow": "Email preferences",
     "confirmTitle": "Stop WTIA marketing email?",
@@ -419,21 +449,21 @@
     }
   },
   "Home": {
-    "metaTitle": "WiseTech Hong Kong",
-    "metaDescription": "WiseTech Hong Kong connects trusted AI+ adoption, events, members, solutions, programmes and GBA market opportunities.",
+    "metaTitle": "Home｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "WTIA connects Hong Kong's wireless and AI+ community—members, events, programmes and GBA opportunities.",
     "hero": {
-      "eyebrow": "WiseTech Hong Kong",
+      "eyebrow": "Hong Kong wireless technology",
       "title": "How can Hong Kong lead the AI+ era?",
-      "lead": "WiseTech Hong Kong is the evolving AI+ industry platform of the Hong Kong Wireless Technology Industry Association — connecting corporates, SMEs, startups, professionals, academia, investors, public bodies, GBA partners and international markets.",
+      "lead": "WTIA connects Hong Kong's wireless technology community — corporates, SMEs, startups, professionals, academia, investors, public bodies, Greater Bay Area partners and international markets — around trusted AI+ adoption.",
       "imageAlt": "Speakers and organisers at WTIA Tech Connect AI for ALL in Hong Kong",
       "actions": {
         "findRoute": "Find your route",
         "findEvent": "Browse events",
-        "join": "Join WiseTech",
+        "join": "Join WTIA",
         "members": "Explore Members & Solutions"
       },
-      "note": "WiseTech Hong Kong · AI+ Industry Platform",
-      "discover": "Discover WiseTech"
+      "note": "WTIA · Hong Kong Wireless Technology Industry Association",
+      "discover": "Discover WTIA"
     },
     "openNow": {
       "loading": "Loading community opportunities…",
@@ -447,10 +477,10 @@
       },
       "empty": {
         "title": "No activities are currently open.",
-        "copy": "Register for activity updates, or bring the team a defined business challenge to help shape a useful future session."
+        "copy": "Email contact@hkwtia.org about upcoming activities."
       },
-      "updatesAction": "Get activity updates",
-      "challengeAction": "Submit a challenge",
+      "updatesAction": "Email us about upcoming activities",
+      "challengeAction": "Email us about upcoming activities",
       "recordLabel": "Most recent on the record"
     },
     "pathways": {
@@ -461,32 +491,32 @@
         "corporates": {
           "title": "For Corporates",
           "copy": "Find solutions, talent and innovation partners.",
-          "benefits": "Buyer challenges · Executive briefings · Industry councils",
+          "benefits": "Awards, industry events, member network",
           "cta": "Explore membership"
         },
         "smes": {
           "title": "For SMEs",
           "copy": "Turn AI opportunities into practical improvements.",
-          "benefits": "Readiness · Clinics · Trusted providers",
+          "benefits": "HKICT Awards · Tech to Connect · CPAI",
           "cta": "Find an event"
         },
         "startups": {
           "title": "For Startups",
-          "copy": "Meet buyers, investors and regional partners.",
-          "benefits": "Structured visibility · Demo days · Market entry",
-          "cta": "Explore the showcase"
+          "copy": "Programmes and events for Hong Kong technology startups.",
+          "benefits": "HKICT Awards ICT Startup Award · Tech to Connect",
+          "cta": "View the Member Showcase"
         },
         "professionals": {
           "title": "For Professionals",
           "copy": "Build skills, influence industry and expand your network.",
-          "benefits": "Councils · Certification · Mentorship",
+          "benefits": "CPAI programme · events · committees",
           "cta": "Explore membership"
         },
         "gba": {
           "title": "For GBA & Global Partners",
-          "copy": "Connect with Hong Kong technology and market opportunities.",
-          "benefits": "Soft landing · Delegations · Buyer matching",
-          "cta": "Explore Launch Pad"
+          "copy": "GBA and overseas connections through events and delegations.",
+          "benefits": "Events and delegations",
+          "cta": "Find an event"
         }
       },
       "legend": "Choose who you are",
@@ -496,19 +526,15 @@
       "destinations": {
         "membership": {
           "label": "Membership",
-          "copy": "Compare plans and annual fees, from free Community to Corporate."
+          "copy": "Compare free Community with Individual, Corporate, and Platinum."
         },
         "showcase": {
-          "label": "Member & solution showcase",
+          "label": "Member Showcase",
           "copy": "Browse reviewed member solutions by use case and deployment approach."
         },
         "events": {
           "label": "Events",
           "copy": "Upcoming sessions, and the record of the ones already held."
-        },
-        "launchpad": {
-          "label": "Launch Pad",
-          "copy": "Go-global cohorts, landing partners and a funding-scheme picker."
         },
         "partners": {
           "label": "Partner network",
@@ -516,11 +542,11 @@
         },
         "programmes": {
           "label": "Programmes & awards",
-          "copy": "Tech to Connect, Asia Smart App Awards, HKICT Awards and CPAI, edition by edition."
+          "copy": "HKICT Awards, Tech to Connect and CPAI."
         },
         "cpai": {
           "label": "CPAI",
-          "copy": "A focused programme supporting applied innovation, issued directly by WTIA."
+          "copy": "Certificate details are set out in the programme terms."
         },
         "committees": {
           "label": "Committees",
@@ -535,7 +561,7 @@
       "stages": {
         "before": {
           "title": "Before",
-          "copy": "Recommendations, pricing, capacity and matchmaking."
+          "copy": "Event details, fees and capacity before you register."
         },
         "during": {
           "title": "During",
@@ -562,11 +588,11 @@
         "action": "Discover members"
       },
       "marketplace": {
-        "label": "AI Solutions Marketplace",
-        "title": "Find AI ready for the real world.",
-        "copyEmpty": "Browse the solution showcase by use case and deployment approach as approved listings become available.",
-        "copyUnavailable": "Solution listings are temporarily unavailable.",
-        "copyAvailable": "Published solutions are now live to compare, by use case, deployment and reviewed evidence.",
+        "label": "Member Showcase",
+        "title": "Member Showcase",
+        "copyEmpty": "Member Showcase — member solutions, listed with each member's consent.",
+        "copyUnavailable": "Member Showcase — member solutions, listed with each member's consent.",
+        "copyAvailable": "Member Showcase — member solutions, listed with each member's consent.",
         "action": "Explore solutions"
       }
     },
@@ -622,7 +648,7 @@
       "eventSeriesLabel": "Event series",
       "credentialLabel": "Credential",
       "editionsFact": "{count, plural, one {# edition} other {# editions}} since {year}",
-      "credentialFact": "Issued directly by WTIA",
+      "credentialFact": "Certificate details are set out in the programme terms.",
       "action": "View programme",
       "items": {
         "cpai": {
@@ -643,12 +669,44 @@
         }
       }
     },
+    "flagships": {
+      "eyebrow": "Flagship programmes",
+      "title": "Programmes and platforms",
+      "intro": "WTIA’s flagship programmes and platforms.",
+      "items": {
+        "cpai": {
+          "label": "CPAI",
+          "blurb": "Explore the CPAI programme.",
+          "primaryLabel": "View programme"
+        },
+        "hkict": {
+          "label": "Startup Award",
+          "blurb": "Hong Kong ICT Awards — ICT Startup Award stream.",
+          "primaryLabel": "Award site",
+          "secondaryLabel": "On WTIA"
+        },
+        "tct": {
+          "label": "Tech to Connect",
+          "blurb": "WTIA industry series connecting technology and practice.",
+          "primaryLabel": "Series site",
+          "secondaryLabel": "On WTIA"
+        },
+        "asa": {
+          "label": "Asia Smart App / Innovation Awards",
+          "blurb": "WTIA’s Asia-wide smart app and innovation awards.",
+          "primaryLabel": "View programme"
+        },
+        "insidw": {
+          "label": "InsidW",
+          "blurb": "WTIA community magazine and content platform.",
+          "primaryLabel": "Visit InsidW"
+        }
+      }
+    },
     "gbaGateway": {
       "eyebrow": "GBA Gateway",
       "title": "Hong Kong expertise. GBA opportunity. Global ambition.",
-      "copy": "A practical route for market entry, soft landing, delegations, buyer matching and long-term regional partnerships.",
-      "openCohortAction": "View open cohort",
-      "exploreAction": "Explore Launch Pad"
+      "copy": "GBA and overseas connections through events and delegations."
     },
     "impact": {
       "eyebrow": "Published evidence",
@@ -683,7 +741,7 @@
     "legacyNetwork": {
       "eyebrow": "Built on real relationships",
       "title": "A network with history — and a future.",
-      "note": "Every organisation shown here is a published WTIA record with a confirmed relationship and confirmed logo rights; the full record is on the partners page.",
+      "note": "Published WTIA partner records are listed on the partners page. Logos are not shown until written consent is confirmed.",
       "viewAllAction": "View all partners",
       "previewNote": "Showing {shown} of {total} records in this category.",
       "tabs": {
@@ -716,12 +774,12 @@
     }
   },
   "About": {
-    "metaTitle": "About | WiseTech Hong Kong",
-    "metaDescription": "Learn about WTIA's role in Hong Kong's wireless technology community.",
+    "metaTitle": "About｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "About WTIA / Wireless（香港無線科技商會）— Hong Kong's not-for-profit wireless and emerging technology association since 2001.",
     "eyebrow": "About WTIA",
     "title": "A connected voice for wireless technology.",
-    "summary": "WTIA convenes members, partners and public stakeholders to advance Hong Kong's technology ecosystem.",
-    "imageAlt": "Industry guests and organisers at the Asia Smart Innovation Awards Summit 2025 in Hong Kong",
+    "summary": "WTIA / Wireless（香港無線科技商會） convenes members, partners and public stakeholders to advance Hong Kong's technology ecosystem.",
+    "imageAlt": "Industry guests and organisers in two rows before the Asia Smart Innovation Awards 2025 backdrop.",
     "historyTitle": "Our role",
     "historyIntro": "We connect the industry with opportunities that strengthen innovation, talent and regional reach.",
     "connect": {
@@ -737,27 +795,27 @@
       "description": "Bring sector experience into constructive public and industry dialogue."
     },
     "foundedTitle": "Established 2001",
-    "foundedBody": "WTIA is a not-for-profit trade association founded in 2001 for Hong Kong's wireless, mobile and emerging technology community.",
+    "foundedBody": "Established in 2001, WTIA / Wireless（香港無線科技商會） is a not-for-profit trade association serving Hong Kong's wireless, mobile and emerging technology community.",
     "missionTitle": "Our mission",
     "missionBody": "To advance wireless, mobile and emerging technologies, accelerate their real-world adoption, and help shape Hong Kong into a top-class innovation and technology hub.",
     "historyLink": "Read our history"
   },
   "Chairman": {
-    "metaTitle": "Chairman's Message | WiseTech Hong Kong",
-    "metaDescription": "A message from the WTIA chairman.",
+    "metaTitle": "Chairman's Message｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "A message from Willy Lai, Chairman of WTIA / Wireless（香港無線科技商會）.",
     "eyebrow": "Leadership",
     "title": "Chairman's message",
     "summary": "Working together to keep Hong Kong connected to emerging technology opportunities.",
     "messageTitle": "A shared commitment",
-    "message": "Our association is strongest when members contribute experience, curiosity and a willingness to collaborate. WTIA will continue creating practical bridges between innovation and opportunity.",
-    "signature": "Chairman, WTIA"
+    "message": "Dear Members and Friends,\n\nI am honoured to take on the role of Chairman of WTIA. Thank you for your trust and support, and to our outgoing leadership and committee for the strong foundation they have built.\n\nMy vision is for WTIA to connect advanced technology with practical needs — creating opportunities for our members and contributing to Hong Kong’s development as an international innovation and technology centre.\n\nIn line with the direction of the national 15th Five-Year Plan, I look forward to deepening our engagement in artificial intelligence, robotics, advanced manufacturing, microelectronics and next-generation communications. Emerging fields such as embodied intelligence and 6G also offer opportunities for our community to explore. Our focus should be on translating technological advances into commercially viable products, better services and meaningful benefits across industries.\n\nWTIA can bring businesses, universities, research institutions and entrepreneurs closer together. By connecting Hong Kong’s research strengths and international networks with the Greater Bay Area’s industrial capabilities, we can help promising ideas find practical applications and wider markets.\n\nMaking innovation accessible is equally important. I want to help SMEs identify relevant technologies, connect with capable partners and build the skills needed to improve productivity and competitiveness. Responsible adoption, cybersecurity and trust must accompany this progress.\n\nOur community is central to this ambition. Welcoming members from different disciplines and connecting experienced professionals with emerging talent will bring fresh perspectives and stronger collaboration.\n\nI welcome your ideas and participation as we shape WTIA’s next chapter together. I look forward to working with our members, committee and partners to turn innovation into lasting value for Hong Kong.\n\nWilly Lai\nChairman\nHong Kong Wireless Technology Industry Association (WTIA)",
+    "signature": "Willy Lai, Chairman, WTIA"
   },
   "Committees": {
-    "metaTitle": "Committees | WiseTech Hong Kong",
-    "metaDescription": "How WTIA committees support governance, programmes and members.",
+    "metaTitle": "Committees｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "Executive Committee members for the 2026–2028 term.",
     "eyebrow": "Governance",
-    "title": "Committees that turn participation into action.",
-    "summary": "Member-led committees provide oversight and focused expertise across WTIA priorities.",
+    "title": "Committees",
+    "summary": "Executive Committee members for the 2026–2028 term.",
     "structureTitle": "Committee structure",
     "executive": {
       "title": "Executive Committee",
@@ -770,14 +828,91 @@
     "membership": {
       "title": "Membership Committee",
       "description": "Strengthens member value, participation and community connections."
+    },
+    "emptyBiography": "Biography to follow",
+    "linkedInLabel": "LinkedIn",
+    "roster": {
+      "willy-lai": {
+        "name": "Willy Lai",
+        "wtiaRole": "Chairman",
+        "title": "Chairman of WTIA",
+        "bio": "Willy Lai is the Co-Founder and CEO of FIMMICK and Chairman of WTIA. With a background in information technology and digital marketing, he works at the intersection of business strategy, data and emerging technologies.\n\nAt FIMMICK, Willy leads the company’s development in AI-driven business transformation, helping organisations apply generative AI, marketing technology and automation to practical business challenges. His work focuses on connecting data, people and workflows to improve customer engagement, operational efficiency and business growth, with particular attention to the needs of SMEs.\n\nWilly is also active in Hong Kong’s innovation and entrepreneurship community. He has served as a guest lecturer in entrepreneurship at PolyU SPEED for over 10 years. He has also served as an assessor for the Hong Kong ICT Awards’ ICT Startup Award, including as Chief Assessor for Software and Apps, and mentors participants in the Cathay Hackathon. Through teaching, industry talks and hands-on training, he shares practical insights with business leaders, startup founders and emerging talent.\n\nAs WTIA Chairman, Willy promotes cross-industry collaboration and the practical adoption of advanced technologies to strengthen business competitiveness and support Hong Kong’s innovation and technology ecosystem."
+      },
+      "donald-chan": {
+        "name": "Donald Chan"
+      },
+      "jimmy-chan": {
+        "name": "Jimmy Chan"
+      },
+      "ricky-chan": {
+        "name": "Ricky CHAN",
+        "title": "CEO and Co-Founder",
+        "bio": "Ricky CHAN is the CEO and Co-Founder of i-gen.ai and Reform Marketing Solutions, a Hong Kong-based GEO, AI SEO and digital marketing firm with a branch in Zhuhai. i-gen.ai is supported by Cyberport’s Incubation Programme (CIP) and has participated in a Qianhai innovation programme.\n\nRicky leads the development of AI-powered marketing solutions that help SMEs adopt practical technology, strengthen digital capabilities and achieve measurable business growth. He spearheaded i-gen.ai’s proprietary AI marketing platform, integrating market analysis, content creation and performance optimisation across websites, social media, email and digital advertising. The platform was recognised at the HKRMA Smart Retail Awards 2025. Ricky is committed to promoting responsible AI adoption, fostering cross-sector collaboration and contributing to Hong Kong’s innovation ecosystem."
+      },
+      "burton-chau": {
+        "name": "Burton Chau",
+        "title": "General Manager, Sanuker Inc. Limited",
+        "bio": "Burton Chau leads Sanuker in providing pioneering business messaging and AI chatbot solutions that help enterprises drive digital transformation in the conversational era. With his expertise and vision in the conversational business industry, he has guided the company’s expansion into the Greater China region, Singapore, Mexico, Spain and Southeast Asia, and the launch of WOZTELL, its conversational management platform, across Asia and Spanish-speaking markets. Many of Sanuker’s projects have been celebrated as success stories by Meta, and the company is a recognised partner of Meta, AWS and HSBC.\n\nBurton also initiated the Conversational Business Programme at the School of Engineering (ETSE) of the University of Valencia in Spain."
+      },
+      "lawrence-cheung": {
+        "name": "Lawrence Cheung",
+        "wtiaRole": "Vice Chairman",
+        "title": "Chief Technology Officer",
+        "bio": "Dr Lawrence Cheung has over 30 years of experience in managing research and development and consultancy business portfolio. In HKPC, he currently manages broad business functions on technology research and development as well as consultancy services in Robotics and Artificial Intelligence, FutureSkills training, SME and Startup support, as well as Corporate Development. He leads the development and implementation of the Technology Game Plan for HKPC in the areas of microelectronics, life and health, robotics and artificial intelligence, smart manufacturing and new energy. He assumed the position of Member of the Board, Hong Kong Industrial Artificial Intelligence & Robotics Centre (FLAIR) in 2019 and Chief Executive Officer of FLAIR in May 2025.\n\nHe is respectively a Member of Assessment Committee of Green Tech Fund in the Environmental Protection Department; a Member of Steering Committee on Promotion of Vocational and Professional Education and Training (VPET) and Qualifications Framework (QF) in the Education Bureau, a Member of the Sub-group on Research Postgraduate Programmes for the Planning Exercise for the 2025-28 Triennium under the University Grants Committee, and, a Member of the Peer Review Expert Panel for Research, Academic and Industry Sectors One-plus (RAISe+) Scheme.\n\nHe is also an Honorary Advisor of the Hong Kong Electronics and Technologies Association; Vice Chairman of the Hong Kong Wireless Technology Industry Association; Member of the Executive Committee of the Hong Kong Electronic Industries Association; Member of Innovation & Technology Development Committee in Federation of Hong Kong Industries; and Member of Industry & Technology Committee in Hong Kong General Chamber of Commerce.\n\nPrior to joining HKPC, Dr Cheung was living in Australia holding a senior research position in Commonwealth Scientific and Industrial Research Organisation (CSIRO) of Australia. He obtained Bachelor of Engineering with first class honours and Bachelor of Science degrees from Monash University in Australia. His doctorate degree on Computer Imaging research was also from Monash University. Dr Cheung joined HKPC in 1996."
+      },
+      "simon-ha": {
+        "name": "Simon Ha",
+        "wtiaRole": "ExCo Member",
+        "title": "Head of Business Development and Marketing",
+        "bio": "Simon Ha (夏羽) is Head of Business Development and Marketing at FUJIFILM Business Innovation Hong Kong, where he leads strategic business development and marketing initiatives to drive growth, market expansion and customer engagement.\n\nWith over 20 years of experience in the technology industry, Simon has extensive expertise in commercializing and promoting innovative solutions across AI, cloud computing, cybersecurity, data analytics and digital transformation. His career spans business development, product marketing and regional software and solutions businesses across Hong Kong and Asia.\n\nSimon also serves as Vice Chairman of the Marketing & Media Committee of HKiNEDA, contributing to professional development and good corporate governance. He holds both MBA and a Bachelor of Arts degree from HKU.\n\nAs an Executive Committee Member of WTIA, Simon looks forward to contributing his industry experience and business network to foster technology adoption, industry collaboration and innovation in Hong Kong."
+      },
+      "alex-kun": {
+        "name": "Alex Kun",
+        "title": "Principal Lead – Business Development & Innovation",
+        "organization": "Hutchison Telecommunications (Hong Kong) Limited",
+        "bio": "With over three decades of experience across the digital landscape, Alex has built a distinguished career spanning media, internet services, IT, fintech, and telecommunications. His cross-functional expertise encompasses hardware and accessory commercialization, product and business development, strategic marketing, enterprise technology solutions, and high-impact partnerships. An entrepreneurial leader with an execution-focused approach, Alex leverages deep insights into emerging technologies and shifting consumer behaviors to rapidly launch products tailored to local market demands. He has a proven track record of scaling innovative concepts from initial ideation into profitable, high-growth ventures, including Next Media Interactive, Tap & Go, and Birdie Mobile etc."
+      },
+      "larry-lam": {
+        "name": "Larry Lam",
+        "linkedIn": "https://www.linkedin.com/in/larry-lam-2175a216/?isSelfProfile=false",
+        "bio": "Larry Lam is the co-founder of KaChick and Gump, building travel photography and AI photo management platforms across Asia.\n\nKaChick connects travellers with local photographers through a network of approximately 5,000 photographers.\n\nGump is a leading AI photo management platform that has supported more than 1,000 events, including JUMPSTARTER, the HKUST Congregation, the Hong Kong ICT Awards, the Asia Economic Forum and Tech Week Singapore.\n\nGump is listed in Hong Kong’s Smart Government Innovation Lab AI Solution Catalogue.\n\nAcross both businesses, Larry combines commercial strategy with a belief that photography can inspire discovery, preserve memories and bring people closer together.\n\nBefore founding KaChick and Gump, Larry worked at Morgan Stanley, PwC and Deutsche Bank. He is a Certified Public Accountant and holds a Juris Doctor. He believes technology should strengthen human connection—not replace it."
+      },
+      "antony-ma": {
+        "name": "Antony Ma",
+        "title": "CEO, Hoplite Technology Limited",
+        "bio": "Antony Ma is a cybersecurity professional with more than 20 years of experience spanning information security, IT auditing, and software development. He is the Founder and CEO of Hoplite Technology Limited, which develops cybersecurity defence tools using cloud computing, and artificial intelligence. He holds CISSP and CCSP certifications and a Master of Laws (LLM) in Intellectual Property and Information Technology Law.\n\nAntony is committed to strengthening cloud security and helping businesses adopt effective security practices. He contributes to industry associations and standards initiatives, including the Hong Kong Wireless Technology Industry Association, ISO/IEC JTC 1/SC 27, and the Cloud Security Alliance."
+      },
+      "jess-mak": {
+        "name": "Jess Mak",
+        "title": "Senior Vice President of Enterprise Market",
+        "organization": "Hutchison Telecommunications (Hong Kong) Limited",
+        "bio": "Miss Jess Mak has been Senior Vice President of Enterprise Market of Hutchison Telecommunications (Hong Kong) Limited since 2021, overseeing the development of 3 Hong Kong in the enterprise market. She plays a crucial role in strategic planning and is visionary in bringing leading-edge corporate solutions to enterprises. Jess has over 26 years of experience in the telecoms industry and the Information and Communication Technology (ICT) sector. She is devoted to promoting the deployment of innovative 5G solutions namely virtual reality, artificial intelligence and NB-IoT in business operations, helping corporate customers of all sizes to raise efficiency and productivity."
+      },
+      "lawrence-poon": {
+        "name": "Lawrence Poon",
+        "bio": "Ir Prof. Lawrence Poon is a seasoned innovation and technology leader with over 20 years of experience in building new ventures from the ground up in Hong Kong's public innovation ecosystem. He spent 18 years at the Hong Kong Productivity Council (HKPC), where he built and led the Smart City Division, growing a team of 140 professionals and driving digital transformation for industry and government. He was subsequently invited by ASTRI CEO Denis Yip to join ASTRI as CEO Advisor and Head of Innovative Technology. There, he established a new technology division from scratch, building a team of 25+ professionals and securing over HK$80 million in project pipeline within nine months. He is recognised for bridging government, industry, academia and startups to translate emerging technologies — including AI, IoT and smart city solutions — into commercial and societal impact."
+      },
+      "nelson-tse": {
+        "name": "Nelson Tse",
+        "wtiaRole": "Treasurer & Executive Committee Member",
+        "title": "Founder & CEO",
+        "organization": "Million Tech Development Limited",
+        "bio": "Mr. Nelson Tse is the Founder & CEO of Million Tech Development Limited. Drawing on over 38 years of dedicated leadership in Hong Kong’s IT and IoT sectors, he has guided the company since its establishment in 1987 to become a premier provider of smart technology services and automated solutions.\n\nUnder his strategic vision, Million Tech focuses on empowering organizations and elevating operational efficiency through practical, high-impact innovation. The company delivers end-to-end expertise across six core domains: Smart Health, Smart Education, IoT, Vending & Kiosk Systems, Enterprise Solutions, and Robotics Labelling Solutions. Driven by a commitment to quality and technology integration, Nelson continues to lead Million Tech in shaping intelligent automation and digital transformation for commercial, institutional, and public sector clients throughout Hong Kong.\n\nMembers:\n\n▪ Honorary Chairman of Hong Kong Retail Technology Industry Association (HKRTIA)\n\n▪ Treasurer & Executive Committee Member of Hong Kong Wireless Technology Industry Association (WTIA)"
+      },
+      "eric-yung": {
+        "name": "Eric Yung",
+        "wtiaRole": "Legal Advisor",
+        "title": "Playnote / Founder and CEO",
+        "bio": "Eric Yung is a serial entrepreneur with extensive experience in technology innovation, business development and corporate management. He has founded and co-founded multiple companies and business groups operating internationally across technology, education, travel and cross-border business consultancy.\n\nHe is the Founder and CEO of Playnote, an AI-driven EdTech company specialising in AI-powered music education and other AI-related music products. With authorisation from the Associated Board of the Royal Schools of Music (ABRSM), Playnote has developed AI solutions capable of analysing students' musical performances against examination requirements, providing automated assessments and personalised feedback.\n\nWith extensive experience in establishing and scaling businesses across international markets, Eric brings entrepreneurial, technological, commercial and legal perspectives to his role as Legal Advisor to WTIA.\n\nEric holds a BEng, MPhil in Electronic Engineering and MBA from HKUST, as well as a Bachelor of Laws (LLB) from the University of London."
+      }
     }
   },
   "History": {
-    "metaTitle": "History | WiseTech Hong Kong",
-    "metaDescription": "Twenty-five years of the Hong Kong Wireless Technology Industry Association, 2001 to 2025.",
+    "metaTitle": "History｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "Twenty-five years of WTIA milestones—from 2001 founding through wireless, mobile and AI+ programmes.",
     "eyebrow": "Since 2001",
     "title": "Our history",
-    "intro": "Milestones from twenty-five years of building Hong Kong's wireless and technology industry.",
+    "intro": "Milestones from twenty-six years of building Hong Kong's wireless and technology industry.",
     "storyTitle": "Milestone story",
     "readMore": "Read more",
     "compass": {
@@ -790,40 +925,53 @@
     }
   },
   "Membership": {
-    "metaTitle": "Membership | WiseTech Hong Kong",
-    "metaDescription": "Compare WTIA membership tiers and benefits.",
+    "compare": {"audience": "Best for", "fee": "Membership fee", "uses": "Member benefits", "next": "Next step", "action": "Compare memberships", "seats": "{count} seats"},
+    "selfService": {"title": "Already a member?", "copy": "Sign in to view your membership, available billing actions and invoice history. Contact WTIA if you need help with renewal or cancellation arrangements.", "billing": "Manage membership and billing", "support": "Contact membership support"},
+    "metaTitle": "Membership｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "WTIA membership: Individual HK$500, Corporate HK$1,800, Platinum HK$4,800 a year. Join online.",
     "eyebrow": "Membership",
-    "title": "Find your place in Hong Kong's technology community.",
-    "summary": "Choose the membership tier that fits how you participate, grow and contribute.",
+    "breadcrumbCurrent": "Membership",
+    "title": "Pick your WTIA membership",
+    "summary": "Three paid tiers with clear annual fees. Compare plans below, then join online.",
     "tiersTitle": "Membership tiers",
-    "tiersIntro": "Available fees and billing options reflect the current membership catalog.",
+    "tiersIntro": "Annual fees: Individual HK$500, Corporate HK$1,800, Platinum HK$4,800.",
     "benefits": {
       "network": "Community and networking access",
       "programs": "Programme participation",
       "visibility": "WTIA visibility opportunities"
     },
     "tierBenefits": {
-      "community": ["Directory card on /members", "RSVP to public WTIA events", "Activity updates by email or WhatsApp"],
-      "startup": ["Full member profile page with logo", "Submit up to 2 events per quarter for WTIA review", "1 showcase listing", "WhatsApp updates and standard support"],
-      "corporate": ["Featured member profile and logo wall", "Unlimited reviewed event publishing", "3 showcase listings", "Priority WhatsApp support lane", "Member tools included"],
-      "patron": ["Everything in Corporate", "Featured placement on the homepage", "Co-branded WTIA events", "Dedicated WhatsApp support"]
+      "community": ["Directory card on /members", "RSVP to public WTIA events", "Event submissions are not included"],
+      "startup": ["Full member profile page with logo", "Submit up to 2 events per quarter for WTIA review", "1 showcase listing"],
+      "corporate": ["Free participation in networking events with industry experts and professionals", "Exclusive networking and business-matching events with C-suite / director-level professionals in wireless & mobile industries", "Marketing your in-house events on WTIA social networks", "Speaking opportunities in WTIA-organised events and career fairs at higher education institutions", "Free posting of job ads and career talks on WTIA website and social networks", "Priority invitations to flagship events (e.g. Hong Kong ICT Awards, Tech To Connect)"],
+      "patron": ["Everything in Corporate"],
+      "individual": ["Free participation in networking events with industry experts and professionals", "Exclusive networking and business-matching events with C-suite or director-level professionals in the wireless and mobile industries", "WTIA event invitations and industry updates by email"],
+      "platinum": ["Everything in Corporate", "Opportunities to join Sub-Committee or Advisory Board", "Eligible to vote at WTIA AGM / EGM (General Meetings)", "Your first representative is eligible for election to the Executive Committee", "Option of a Bespoke Partnership Contract (customised partnership & membership agreement)"]
     },
     "tiers": {
       "community": {
         "name": "Community",
-        "description": "Stay connected to public WTIA news and opportunities."
+        "description": "Free. A directory card and RSVP to public events. No event submissions and no member tools."
       },
       "startup": {
-        "name": "Startup",
-        "description": "For early-stage technology companies and teams."
+        "name": "Individual",
+        "description": "Legacy plan. New joins use Individual and pay online."
       },
       "corporate": {
         "name": "Corporate",
-        "description": "For established organisations engaging the ecosystem."
+        "description": "For an organisation. Pay online."
       },
       "patron": {
-        "name": "Patron",
-        "description": "For strategic supporters of WTIA's mission."
+        "name": "Platinum",
+        "description": "Legacy plan. New joins use Platinum and pay online."
+      },
+      "individual": {
+        "name": "Individual",
+        "description": "For one person. Pay online. Membership starts when payment succeeds."
+      },
+      "platinum": {
+        "name": "Platinum",
+        "description": "The top WTIA membership for an organisation. Pay online."
       }
     },
     "dimensionsTitle": "Membership features",
@@ -831,11 +979,11 @@
     "faq": {
       "0": {
         "question": "Who can apply?",
-        "answer": "Community is for individuals. Startup and Corporate applications are for organisations. Patron starts with WTIA staff. WTIA confirms eligibility during review."
+        "answer": "Community is free for one person. Individual is HK$500 a year. Corporate (HK$1,800) and Platinum (HK$4,800) are for organisations and pay online."
       },
       "1": {
-        "question": "Where are current fees?",
-        "answer": "Available fees and billing options come from the current membership catalog and appear in the plan cards above. The payment provider confirms the final amount before payment."
+        "question": "Where are the fees?",
+        "answer": "Fees are on the plan cards above: Individual HK$500, Corporate HK$1,800, Platinum HK$4,800 a year. Confirm the amount at payment."
       },
       "2": {
         "question": "Does a paid plan renew automatically?",
@@ -847,11 +995,11 @@
       },
       "4": {
         "question": "How many company seats are included?",
-        "answer": "The current site catalog allows five Startup seats and 25 Corporate seats. Company owners or administrators manage invitations in the portal; your agreement controls the confirmed allowance."
+        "answer": "Company owners or administrators manage invitations in the portal. Seat arrangements are set out in the membership terms."
       },
       "5": {
         "question": "How long does approval take?",
-        "answer": "Your application status appears in the member portal. WTIA has not published a fixed review deadline here; contact the membership team if timing matters."
+        "answer": "Community is free and becomes active when you submit. Individual, Corporate, and Platinum are paid online and are confirmed when payment succeeds. For a question or a special case, email contact@hkwtia.org."
       },
       "6": {
         "question": "Can I get a refund?",
@@ -877,8 +1025,27 @@
     },
     "actions": {
       "join": "Choose this plan",
+      "payOnline": "Pay online now",
+      "apply": "Apply for this plan",
       "contact": "Contact us",
       "discuss": "Discuss this pathway"
+    },
+    "tracks": {
+      "title": "Two ways to join",
+      "individual": {
+        "title": "Individual",
+        "copy": "Community is free. Individual is HK$500 a year, paid online, and starts when payment succeeds."
+      },
+      "organisation": {
+        "title": "Company",
+        "copy": "Corporate is HK$1,800 a year. Platinum is HK$4,800 a year. Both pay online the same way as Individual."
+      },
+      "sla": "For a question or a special case, email contact@hkwtia.org."
+    },
+    "renew": {
+      "title": "Renew or rejoin",
+      "copy": "If your membership has lapsed, is past due, or is set to end, sign in and continue through the existing billing page.",
+      "action": "Sign in to renew or rejoin"
     },
     "unavailable": "Membership is currently unavailable",
     "sme": {
@@ -889,13 +1056,13 @@
     },
     "pricing": {
       "readyLabel": "Current pricing",
-      "readyCopy": "The fees above reflect the current site catalog and configured checkout price references. Confirm the total and subscription terms at secure checkout.",
+      "readyCopy": "Review the total and subscription terms at secure checkout before confirming payment.",
       "fallbackLabel": "Pricing",
       "fallbackCopy": "Some fees are unavailable on this page. Contact the membership team to confirm the current rate before applying."
     },
     "dimensions": {
       "network": {"title": "Network", "copy": "Community and networking access across the ecosystem."},
-      "programmes": {"title": "Programmes", "copy": "Participation in WTIA programmes (ASA, TCT, HKICT, CPAI)."},
+      "programmes": {"title": "Programmes", "copy": "Participation in WTIA programmes (TCT, HKICT, CPAI)."},
       "visibility": {"title": "Visibility", "copy": "Opportunities to be seen by other members and partners."},
       "events": {"title": "Events", "copy": "Access to WTIA events, from open sessions to member-only sessions."},
       "showcase": {"title": "Showcase", "copy": "Eligibility to list a solution on the public Showcase."},
@@ -912,18 +1079,18 @@
       "heading": "What happens after you join",
       "steps": {
         "0": {"title": "Join", "copy": "Choose a tier and complete payment or review."},
-        "1": {"title": "Orientation", "copy": "Meet the WTIA team and get access to your member tools."},
+        "1": {"title": "Orientation", "copy": "Meet the WTIA team."},
         "2": {"title": "First event", "copy": "Attend your first WTIA event as a member."},
         "3": {"title": "First introduction", "copy": "Make your first connection through the network."},
         "4": {"title": "Review", "copy": "WTIA checks in on how membership is working for you."}
       }
     },
     "closing": {
-      "eyebrow": "Ready when you are",
-      "title": "Choose your tier, or ask us first.",
-      "copy": "Community, Startup and Corporate membership can be applied for online. Patron membership and any other question can start with a direct message.",
-      "join": "Join now",
-      "contact": "Email the membership team"
+      "eyebrow": "Next step",
+      "title": "Join online, or email us first.",
+      "copy": "Community is free. Individual, Corporate and Platinum pay online each year.",
+      "join": "Join WTIA",
+      "contact": "Email WTIA"
     }
   },
   "WhatsApp": {
@@ -962,11 +1129,30 @@
       "stale": "The membership terms have changed. Reload this page and review the current version."
     },
     "resume": {"title": "Continue your membership application", "description": "Choose a saved application or start another one. Your payment and review history stays with each application.", "lastSaved": "Last saved {date}", "continue": "Continue application", "start": "Start application", "new": "Start a new application", "account": "Open member portal", "statusUnavailable": "Application status is temporarily unavailable. Please try again.", "steps": {"profile": "Your profile", "company": "Company details", "checkout": "Awaiting payment", "review": "Under review", "complete": "Complete"}},
-    "checkoutSummary": {"processing": "We are waiting for payment confirmation. This page will update when your membership status changes.", "title": "Membership checkout", "description": "Review your membership before continuing to secure payment. Returning from Stripe keeps you here until you choose to continue.", "plan": "Plan", "fee": "Annual fee", "feeAtProvider": "Exact amount confirmed at secure checkout", "status": "Status", "pending": "Awaiting payment", "continuePayment": "Continue to secure payment", "later": "Finish later", "changeDetails": "Change company details", "sameAttempt": "Your existing payment attempt will be resumed. Changing company details does not change your plan or fee.", "stillProcessing": "Payment is still being confirmed. You can check again or ask WTIA to verify it.", "openPortal": "Open member portal", "reviewNext": "View application progress", "checkAgain": "Check status again", "contactSupport": "Contact WTIA"},
+    "checkoutSummary": {"processing": "We are waiting for payment confirmation. This page will update when your membership status changes.", "title": "Membership checkout", "description": "Review your membership before continuing to secure payment. Returning from Stripe keeps you here until you choose to continue.", "plan": "Plan", "fee": "Annual fee", "feeAtProvider": "Exact amount confirmed at secure checkout", "status": "Status", "pending": "Awaiting payment", "continuePayment": "Continue to secure payment", "priceUnavailable": "Online payment for this plan is not available yet. Email contact@hkwtia.org and we will help you complete joining.", "later": "Finish later", "changeDetails": "Change company details", "sameAttempt": "Your existing payment attempt will be resumed. Changing company details does not change your plan or fee.", "stillProcessing": "Payment is still being confirmed. You can check again or ask WTIA to verify it.", "openPortal": "Open member portal", "reviewNext": "View application progress", "checkAgain": "Check status again", "contactSupport": "Contact WTIA"},
+    "invite": {
+      "metaTitle": "Your personal invitation｜Hong Kong Wireless Technology Industry Association (WTIA)",
+      "welcomeNamed": "Welcome, {name}",
+      "welcome": "Welcome to WTIA",
+      "invitedBy": "{inviter} has invited you to join WTIA as a {plan} member.",
+      "invited": "You have been invited to join WTIA as a {plan} member.",
+      "planLabel": "Membership",
+      "feeLabel": "Fee",
+      "free": "Free",
+      "benefitsLabel": "What membership includes",
+      "continue": "Continue to join",
+      "expires": "This personal link expires on {date}.",
+      "invalid": {
+        "title": "This invitation link is no longer available",
+        "body": "It may have expired or already been used. You can still apply for membership directly.",
+        "action": "Join WTIA",
+        "contact": "Contact WTIA"
+      }
+    },
     "backToMembership": "Back to membership",
     "title": "Join WTIA",
-    "metaTitle": "Membership application | WiseTech Hong Kong",
-    "metaDescription": "Apply for WTIA membership online. Choose a tier, create your account and join Hong Kong's technology community.",
+    "metaTitle": "Membership application｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "Join WTIA online. Choose a tier, create an account and pay the annual fee.",
     "authDescription": "Enter your email and we will send a secure sign-in link that returns you to this application.",
     "magicLinkSent": "Check your inbox for your secure sign-in link. It will return you to this application.",
     "sendMagicLink": "Send secure sign-in link",
@@ -976,21 +1162,64 @@
     "submitApplication": "Submit application",
     "invalidPlanTitle": "Choose a membership plan",
     "invalidPlanDescription": "This membership plan is unavailable. Return to the membership page to choose one of the current plans.",
-    "choosePlanTitle": "Choose a membership plan",
-    "choosePlanDescription": "Pick the plan that fits how your organisation participates. You can compare fees and benefits on the membership page first.",
-    "choosePlanCompare": "Compare plans and fees",
+    "choosePlanTitle": "Choose a plan",
+    "choosePlanDescription": "Community is free. Paid tiers: Individual HK$500, Corporate HK$1,800, Platinum HK$4,800 a year.",
+    "choosePlanCompare": "Compare fees",
     "choosePlan": {
-      "community": "Free. Stay connected, RSVP to public events, receive updates.",
-      "startup": "For early-stage technology teams: profile page, 2 reviewed events a quarter, 1 showcase listing.",
-      "corporate": "For established organisations: featured profile, unlimited reviewed events, priority WhatsApp support.",
-      "patron": "Strategic supporters of WTIA's mission — talk to the team."
+      "community": "Free. Directory card and public event RSVP.",
+      "startup": "New joins use Individual.",
+      "corporate": "HK$1,800 a year for an organisation. Pay online.",
+      "patron": "New joins use Platinum.",
+      "individual": "HK$500 a year. Pay online.",
+      "platinum": "HK$4,800 a year. Pay online."
     },
+    "choosePlanFree": "Free",
     "choosePlanAction": "Continue with {plan}",
-    "choosePlanContact": "Contact WTIA",
+    "choosePlanPrice": "{amount} per year",
+    "choosePlanContact": "Email WTIA",
+    "tracks": {
+      "individual": {"title": "Individual", "copy": "Community is free. Individual is HK$500 a year. Pay online. Membership starts when payment succeeds."},
+      "organisation": {"title": "Company", "copy": "Corporate is HK$1,800 a year. Platinum is HK$4,800 a year. Both pay online."}
+    },
+    "organisation": {
+      "intro": "Company details are saved with your application. Business Registration is optional and can be added after payment.",
+      "tierValue": "Tier: {tier}",
+      "changeTier": "Choose a different tier",
+      "primaryTitle": "Primary contact",
+      "secondaryTitle": "Secondary contact",
+      "brHint": "PDF, JPEG, or PNG. Maximum 8 MB.",
+      "fields": {
+        "primaryName": "Primary contact name",
+        "primaryEmail": "Primary contact email",
+        "primaryPhone": "Primary contact phone (optional)",
+        "secondaryName": "Secondary contact name",
+        "secondaryEmail": "Secondary contact email",
+        "secondaryPhone": "Secondary contact phone (optional)",
+        "br": "Business Registration"
+      }
+    },
+    "nextSteps": {
+      "title": "What to do next",
+      "individualLead": "Your membership is active. Sign in and pick a first event.",
+      "processingLead": "Payment is being confirmed. These links are ready for when your membership is active.",
+      "organisationLead": "If this application needs a manual exception, email contact@hkwtia.org.",
+      "noPayment": "No payment has been taken yet.",
+      "welcomeKit": "Download the Welcome Kit",
+      "associationKit": "Download the Association Kit",
+      "login": "Member login",
+      "whatsapp": "WhatsApp opt-in on your profile",
+      "whatsappCommunity": "WhatsApp community",
+      "events": "Upcoming events"
+    },
+    "optionalProfileTitle": "Contact details (optional)",
+    "optionalProfileHint": "Add these now if you like, or continue with just your name. WhatsApp updates require your explicit consent.",
+    "optionalCompanyTitle": "Company details (optional)",
+    "optionalCompanyHint": "Add a display name and company details now, or update them later in the portal.",
+    "companyDisplayNameHint": "Leave blank to use the registered company name.",
     "profileTitle": "Tell us about yourself",
-    "profileDescription": "Your profile helps WTIA support your membership and keep your application moving.",
+    "profileDescription": "Start with your name. Contact details are optional and can be added later in your profile.",
     "companyTitle": "Confirm your company",
-    "companyDescription": "Tell us about your company. We will create its WTIA profile and make you the initial owner.",
+    "companyDescription": "Enter your company's registered name to continue. You can add its public details later.",
     "steps": {
       "plan": "Choose plan",
       "auth": "Sign in",
@@ -999,13 +1228,16 @@
     },
     "plans": {
       "community": "Community",
-      "startup": "Startup",
+      "startup": "Individual",
       "corporate": "Corporate",
-      "patron": "Patron"
+      "patron": "Platinum",
+      "individual": "Individual",
+      "platinum": "Platinum"
     },
     "fields": {
       "email": "Email address",
       "displayName": "Display name",
+      "heardAbout": "How did you hear about us? (optional)",
       "phone": "Phone (optional)",
       "jobTitle": "Job title (optional)",
       "whatsappNumber": "WhatsApp number (optional)",
@@ -1027,7 +1259,14 @@
       "company": "Use a company that you are allowed to manage.",
       "profile": "Complete your profile before submitting company details.",
       "companyNotAllowed": "This plan does not accept company details.",
-      "whatsappNumber": "Enter a valid WhatsApp number with country code"
+      "tier": "Choose Community, Individual, Corporate, or Platinum, then continue with that tier.",
+      "brRequired": "Upload the Business Registration.",
+      "brType": "Upload a PDF, JPEG, or PNG Business Registration.",
+      "brSize": "That file is larger than 8 MB.",
+      "brStorage": "We could not store the Business Registration. Please try again.",
+      "whatsappNumber": "Enter a valid WhatsApp number with country code",
+      "heardAbout": "Use 200 characters or fewer.",
+      "priceUnavailable": "Online payment for this plan is not available yet. Email contact@hkwtia.org and we will help you complete joining."
     },
     "status": {
       "failed": {"title": "Payment needs attention", "description": "We could not confirm an active membership. Please check your billing status or contact WTIA."},
@@ -1040,8 +1279,8 @@
         "description": "Your paid membership is ready for secure checkout."
       },
       "review": {
-        "title": "Application under review",
-        "description": "WTIA will review your Patron application. No payment has been requested."
+        "title": "Under review",
+        "description": "If this needs a manual exception, email contact@hkwtia.org."
       }
     },
     "whatsapp": {
@@ -1078,7 +1317,7 @@
     "switchAccount": "Use another account",
     "switchAccountError": "Could not switch accounts. Please try again.",
     "maskedTo": "Sent to",
-    "waitSeconds": "Please wait before resending:",
+    "waitSeconds": "Seconds until you can retry manually:",
     "googleUnavailable": "Google sign-in will be available after provider setup is verified.",
     "sending": "Sending…",
     "identityUnavailable": "Staff sign-in is temporarily unavailable. Reference: {reference}.",
@@ -1088,7 +1327,7 @@
     "errors": {
       "email": "Enter a valid email address.",
       "invalidContinuation": "That staff destination is invalid. Start again from staff sign in.",
-      "rateLimited": "Too many sign-in emails have been requested. Wait and try again.",
+      "rateLimited": "Too many sign-in attempts from this connection. Please wait before trying again.",
       "limiterUnavailable": "Sign-in is temporarily unavailable. Please try again shortly.",
       "auth": "We could not send the sign-in link. Please try again."
     }
@@ -1126,14 +1365,14 @@
     "switchAccount": "Use another account",
     "switchAccountError": "Could not switch accounts. Please try again.",
     "maskedTo": "Sent to",
-    "waitSeconds": "Please wait before resending:",
+    "waitSeconds": "Seconds until you can retry manually:",
     "googleUnavailable": "Google sign-in will be available after provider setup is verified.",
     "sending": "Sending…",
     "identityUnavailable": "Sign-in is temporarily unavailable. Reference: {reference}.",
     "retry": "Retry sign in",
     "errors": {
       "email": "Enter a valid email address.",
-      "rateLimited": "Too many sign-in emails have been requested. Wait a few minutes and try again.",
+      "rateLimited": "Too many sign-in attempts from this connection. Please wait before trying again.",
       "limiterUnavailable": "Sign-in is temporarily unavailable. Please try again shortly.",
       "auth": "We could not send the sign-in link. Please try again.",
       "invalidContinuation": "That sign-in link is not valid. Start again from the member portal."
@@ -1177,6 +1416,7 @@
       "regionsCoOrganised": "Co-organised with {count} Asia regions",
       "winnersOffSite": "The full winner list is published on the edition's own site.",
       "winnersOffSiteLink": "View the winners",
+      "winnersOffSiteArchived": "2020 microsite (archived)",
       "winnersUnrecorded": "WTIA's archive does not record the winners for this edition.",
       "credentialIssuer": "Issued by",
       "credentialCoursePartner": "Course delivered with",
@@ -1189,29 +1429,28 @@
       "compassActionLabel": "Get in touch",
       "askProgrammeTeam": "Ask the programme team",
       "editionsFact": "{count, plural, one {# edition} other {# editions}} since {year}",
-      "credentialFact": "Issued directly by WTIA",
+      "credentialFact": "Certificate details are set out in the programme terms.",
       "mailSubject": "{programme} programme enquiry"
     }
   },
   "Programmes": {
-    "metaTitle": "Programmes | WiseTech Hong Kong",
+    "metaTitle": "Programmes｜Hong Kong Wireless Technology Industry Association (WTIA)",
     "metaDescription": "WTIA's programmes and awards on the record: Tech to Connect, Asia Smart App Awards, HKICT Awards and CPAI, with their editions and where each leads next.",
     "hero": {
       "eyebrow": "Programmes",
       "title": "Programmes that turn participation into progress.",
-      "lead": "Explore awards, learning, market-access and industry-development programmes across the WiseTech ecosystem, each one backed by WTIA's own typed record.",
+      "lead": "Explore awards, learning, market-access and industry-development programmes across WTIA's ecosystem, each one backed by the association's own typed record.",
       "breadcrumbCurrent": "Programmes"
     },
     "groupings": {
       "label": "Programme groupings",
       "catalogue": "Programme catalogue",
-      "launchpad": "Market access",
       "history": "Programme history"
     },
     "open": {
       "eyebrow": "Programme catalogue",
       "title": "Find a programme that moves you forward.",
-      "intro": "Browse by purpose, audience and previous editions. Applications open through each programme's own page or through a Launch Pad cohort, never through this index.",
+      "intro": "Browse programmes by purpose, audience and previous editions. To apply, visit each programme's own page.",
       "statusLabel": "Open applications",
       "emptyTitle": "No programme applications are open on this site.",
       "emptyCopy": "Ask the programme team for upcoming editions, eligibility and key dates.",
@@ -1223,36 +1462,30 @@
       "title": "Four programmes with a record behind them.",
       "intro": "Each card is read from the typed programme record; the edition counts are computed from it, never typed in."
     },
-    "launchpad": {
-      "eyebrow": "Market access",
-      "title": "Launch Pad is the cohort-backed route into the Greater Bay Area.",
-      "copy": "Cohorts publish on their own page with real dates, and an application form appears only while a cohort is open.",
-      "action": "Explore Launch Pad"
-    },
     "history": {
       "eyebrow": "Programme history",
       "title": "Built on programmes with lasting value.",
       "intro": "Every edition WTIA's archive records, from the first to the latest, with new programme information added as it becomes available.",
       "span": "{first}–{latest}",
       "editions": "{count, plural, one {# recorded edition} other {# recorded editions}}",
-      "credential": "Credential issued directly by WTIA; no editions to record.",
+      "credential": "Certificate details are set out in the programme terms.",
       "events": "View related activities",
       "partner": "Become a programme partner"
     }
   },
   "Partners": {
-    "metaTitle": "Partners | WiseTech Hong Kong",
-    "metaDescription": "WTIA's published partner records: supporting organisations, regional, media, programme and sponsor partners, each with a confirmed relationship and confirmed logo rights.",
+    "metaTitle": "Partners｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "WTIA partner records: supporting organisations, regional, media, programme and sponsor partners.",
     "hero": {
       "eyebrow": "Partner ecosystem",
       "title": "The organisations WTIA works with, on the record.",
-      "lead": "Every record here is published by WTIA with a confirmed relationship and confirmed logo rights. Nothing is listed on the strength of a historical logo alone.",
+      "lead": "Published WTIA partner records. Logos are not shown until written consent is confirmed for each organisation.",
       "breadcrumbCurrent": "Partners"
     },
     "sourceNote": {
       "eyebrow": "Relationship context",
       "title": "Meet our partners",
-      "copy": "A record appears only after WTIA confirms both the relationship and the right to show the logo, and only while the relationship window is current.",
+      "copy": "A record is a published WTIA partner listing. Logos stay off this page until written consent is confirmed for that organisation.",
       "count": "{count, plural, one {# published partner record} other {# published partner records}}"
     },
     "categories": {
@@ -1268,8 +1501,6 @@
       "count": "{count, plural, one {# published record} other {# published records}}"
     },
     "record": {
-      "badge": "Published record",
-      "relationship": "Relationship",
       "relationshipCopy": {
         "supporting": "Listed by WTIA as a supporting organisation.",
         "regional": "Listed by WTIA as a regional partner.",
@@ -1277,16 +1508,14 @@
         "programme": "Listed by WTIA as a programme partner.",
         "sponsor": "Listed by WTIA as a sponsor."
       },
-      "website": "Website",
-      "status": "Current status",
-      "confirmed": "Confirmed by WTIA",
-      "since": "Confirmed by WTIA, since {year}",
-      "window": "Confirmed by WTIA, {start} to {end}"
+      "confirmed": "Confirmed by WTIA.",
+      "tileSince": "Since {year}",
+      "tileWindow": "{start}–{end}"
     },
     "empty": {
       "label": "Published records",
       "title": "No published partner records yet.",
-      "copy": "Partner records appear here once WTIA confirms the relationship and the logo rights for each one.",
+      "copy": "No partner records are published yet.",
       "action": "Contact the team"
     },
     "update": {
@@ -1296,177 +1525,22 @@
       "action": "Contact the team"
     }
   },
-  "LaunchPad": {
-    "metaTitle": "Launch Pad | WiseTech Hong Kong",
-    "metaDescription": "WTIA's go-global cohort programme, landing partners, and funding-scheme picker.",
-    "eyebrow": "Launch Pad",
-    "title": "Go-global cohorts for technology teams.",
-    "description": "Focused cohorts, practical market access, and clear next steps for Hong Kong technology teams expanding internationally.",
-    "breadcrumbCurrent": "Launch Pad",
-    "gbaOpening": {
-      "eyebrow": "GBA Gateway",
-      "title": "Hong Kong expertise. GBA opportunity. Global ambition.",
-      "copy": "A practical route for market entry, soft landing, delegations, buyer matching and long-term regional partnerships.",
-      "map": {
-        "hk": "HK",
-        "gz": "GZ",
-        "sz": "SZ"
-      }
-    },
-    "services": {
-      "marketEntry": {
-        "title": "Market entry",
-        "copy": "Structured guidance on registration, distribution and first commercial contracts across the Greater Bay Area."
-      },
-      "softLanding": {
-        "title": "Soft landing",
-        "copy": "Shared workspace introductions, local compliance orientation and practical first-90-day support for an incoming team."
-      },
-      "buyerMatching": {
-        "title": "Buyer matching",
-        "copy": "Warm introductions to landing partners and public buyers actively sourcing Hong Kong technology."
-      },
-      "delegations": {
-        "title": "Delegations",
-        "copy": "Organised study visits and delegation itineraries connecting cohorts with counterparts in Guangzhou and Shenzhen."
-      }
-    },
-    "program": {
-      "eyebrow": "Programme",
-      "title": "A practical route to new markets",
-      "intro": "Launch Pad brings selected teams together for structured market preparation, landing-partner connections, and peer learning.",
-      "outcomeTitle": "From readiness to market entry",
-      "outcomeDescription": "Each cohort follows a clear path through readiness, partner matching, landing, and scale."
-    },
-    "calendar": {
-      "eyebrow": "Schedule",
-      "title": "Cohort calendar",
-      "intro": "Explore current and upcoming Launch Pad cohorts.",
-      "empty": "No public cohorts are scheduled yet.",
-      "unavailable": "Cohort schedules are temporarily unavailable. Please try again shortly.",
-      "starts": "Starts",
-      "ends": "Ends",
-      "noEnd": "No fixed end date",
-      "capacity": "Capacity",
-      "fee": "Fee",
-      "statuses": {
-        "planning": "Planning",
-        "open": "Open",
-        "active": "Active",
-        "completed": "Completed",
-        "archived": "Archived"
-      }
-    },
-    "partners": {
-      "eyebrow": "Landing partners",
-      "title": "Landing partner map",
-      "intro": "Meet the public organisations that help cohorts navigate priority markets.",
-      "empty": "Landing partners will be announced shortly.",
-      "unavailable": "Landing partners could not be loaded. Please try again shortly.",
-      "market": "Market",
-      "region": "Region",
-      "statuses": {
-        "prospect": "Prospect",
-        "inDiscussion": "In discussion",
-        "signed": "Signed",
-        "inactive": "Inactive"
-      }
-    },
-    "funding": {
-      "eyebrow": "Funding",
-      "title": "Funding scheme picker",
-      "intro": "Answer five questions for an informational screening against current published scheme rules.",
-      "formLabel": "Funding scheme picker",
-      "instructions": "Choose an answer for every question.",
-      "submit": "See matching schemes",
-      "questions": {
-        "sector": {
-          "label": "What is the project focus?",
-          "options": {
-            "trade": "Branding, upgrading, or market expansion",
-            "advancedTraining": "Advanced technology training",
-            "smartProduction": "Smart production line",
-            "lifeHealth": "Life and health technology",
-            "aiDataScience": "AI and data science",
-            "advancedManufacturing": "Advanced manufacturing and new energy",
-            "researchDevelopment": "Applied research and development"
-          }
-        },
-        "stage": {
-          "label": "What is the company's Hong Kong status?",
-          "options": {
-            "businessRegistered": "Business-registered and non-subvented",
-            "incorporated": "Incorporated and non-subvented",
-            "subvented": "Incorporated and subvented"
-          }
-        },
-        "market": {
-          "label": "Where will the project operate?",
-          "options": {
-            "hongKong": "Hong Kong",
-            "coveredEconomy": "A covered BUD economy",
-            "global": "Another market"
-          }
-        },
-        "employees": {
-          "label": "Which staff readiness statement applies?",
-          "options": {
-            "standard": "No additional training condition applies",
-            "traineeHongKongPermanentResident": "An advanced-technology trainee is a Hong Kong permanent resident"
-          }
-        },
-        "revenue": {
-          "label": "What applicable investment or expenditure band applies?",
-          "options": {
-            "under100m": "Below HK$100 million enterprise investment",
-            "investment100mProject150m": "At least HK$100 million enterprise investment and HK$150 million project cost",
-            "eligibleRdExpenditure": "Eligible applied R&D or partnership expenditure"
-          }
-        }
-      },
-      "results": {
-        "heading": "Funding results",
-        "eligible": "Potentially eligible",
-        "ineligible": "Check scheme details",
-        "source": "Official source",
-        "asOf": "As of"
-      }
-    },
-    "clinic": {
-      "label": "Need help?",
-      "title": "Need a funding or market-entry clinic?",
-      "description": "Speak with WTIA about your next practical step."
-    },
-    "application": {
-      "title": "Apply to an open cohort",
-      "cohort": "Cohort",
-      "market": "Target market",
-      "readiness": "Readiness for this cohort",
-      "consent": "I consent to WTIA using this application for cohort review.",
-      "submit": "Submit application",
-      "submitting": "Submitting application",
-      "success": "Your application has been received.",
-      "invalid": "Check the required fields and try again.",
-      "unauthorized": "Please sign in with an authorised member account to apply.",
-      "signIn": "Sign in",
-      "error": "We could not submit your application. Please try again."
-    },
-    "clinicCta": "Book a clinic"
-  },
   "Showcase": {
-    "metaTitle": "Showcase | WiseTech Hong Kong",
-    "metaDescription": "Discover WTIA member companies, products, and practical technology solutions.",
+    "metaTitle": "Member Showcase｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "Browse published technology solutions from WTIA member companies.",
     "detailFallbackDescription": "WTIA member showcase",
-    "eyebrow": "AI Showcase",
-    "title": "Find the right WTIA member partner",
+    "eyebrow": "Member Showcase",
+    "title": "Member Showcase",
     "description": "Explore practical products and services from Hong Kong technology companies.",
     "introTitle": "Technology solutions for practical business needs",
     "introDescription": "Compare published WTIA member solutions by use case, deployment, language, and integration fit.",
     "ownerCta": "Manage your showcase listing",
     "resultsTitle": "Explore member solutions",
     "resultsDescription": "Use the filters to narrow the directory to solutions that fit your needs.",
-    "noPublishedTitle": "No public solutions yet",
-    "noPublishedDescription": "No solutions are published yet.",
+    "noPublishedTitle": "Member showcases are coming soon.",
+    "noPublishedDescription": "Listings appear after member consent and review.",
+    "emptyPrimary": "Interested in joining the Member Showcase? Email contact@hkwtia.org.",
+    "emptySecondary": "Join to submit",
     "emptyTitle": "No published listings match",
     "emptyDescription": "Try changing a filter or search term.",
     "unavailableTitle": "Showcase listings are temporarily unavailable",
@@ -1551,11 +1625,11 @@
       }
     },
     "pathways": {
-      "heading": "Two ways to engage the showcase",
+      "heading": "Two ways to take part in the Member Showcase",
       "buyer": {
         "label": "Looking for a solution",
         "title": "Tell WTIA what you need.",
-        "copy": "Describe the business problem you are solving and WTIA staff will help connect you to a fitting member solution.",
+        "copy": "Looking for a solution? Email contact@hkwtia.org.",
         "action": "Talk to WTIA"
       },
       "provider": {
@@ -1563,21 +1637,15 @@
         "title": "Manage your own showcase listing.",
         "copy": "WTIA member companies can submit and manage their own listing directly. If you are not yet signed in, you will be asked to sign in first."
       }
-    },
-    "interest": {
-      "eyebrow": "Stay involved",
-      "title": "See these solutions in person.",
-      "copy": "WTIA events regularly feature member solutions and the teams behind them.",
-      "action": "Browse events"
     }
   },
   "Members": {
-    "metaTitle": "Members | WiseTech Hong Kong",
-    "metaDescription": "Hong Kong wireless and AI+ technology companies in the WTIA member directory.",
+    "metaTitle": "Member directory｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "WTIA member directory—published profiles of Hong Kong wireless and technology companies.",
     "eyebrow": "Member directory",
-    "title": "WTIA members",
+    "title": "Member directory",
     "description": "Organisations shaping Hong Kong's wireless, mobile and AI+ industry. Each page is maintained by the member and reviewed by WTIA.",
-    "breadcrumbCurrent": "Members",
+    "breadcrumbCurrent": "Member directory",
     "filters": {
       "search": "Search members",
       "tag": "Industry",
@@ -1590,15 +1658,20 @@
     },
     "plans": {
       "community": "Community",
-      "startup": "Startup",
+      "startup": "Individual",
       "corporate": "Corporate",
-      "patron": "Patron"
+      "patron": "Platinum",
+      "individual": "Individual",
+      "platinum": "Platinum"
     },
     "resultsTitle": "{count} members on this page",
+    "resultsHeading": "Member directory",
     "loadMore": "View more members",
     "paginationLabel": "Member directory pages",
-    "noPublishedTitle": "No public member profiles yet",
-    "noPublishedDescription": "No member profiles are published yet.",
+    "noPublishedTitle": "Members will be listed here once they agree to be featured.",
+    "noPublishedDescription": "Profiles appear only after written consent.",
+    "emptyPrimary": "To be listed in the directory, email contact@hkwtia.org.",
+    "emptySecondary": "Membership",
     "emptyTitle": "No member pages match yet",
     "emptyDescription": "Member pages appear here once organisations publish them. Try a broader search.",
     "unavailableTitle": "Member pages are temporarily unavailable",
@@ -1607,15 +1680,15 @@
     "view": "View member page",
     "detail": {
       "website": "Website",
-      "showcase": "Solution in the WTIA Showcase",
+      "showcase": "Solution in the WTIA Member Showcase",
       "events": "Upcoming events by this member",
       "noEvents": "No upcoming events.",
       "joinCta": "Your organisation could be listed here",
-      "join": "See membership plans"
+      "join": "Interested in joining the Member Showcase? Email contact@hkwtia.org."
     }
   },
   "AiOps": {
-    "metaTitle": "AI-Ops in public | WiseTech Hong Kong",
+    "metaTitle": "AI-Ops in public｜Hong Kong Wireless Technology Industry Association (WTIA)",
     "metaDescription": "Live, privacy-safe metrics showing how WTIA's AI agents perform, escalate and cost.",
     "eyebrow": "AI-Ops in public",
     "title": "Operational AI, measured in public",
@@ -1676,7 +1749,7 @@
     "operationsMethodology": "Include bot outcomes, human handoffs and reopened cases. Measure human work, review and rework separately; waiting is not staff work. Fix a comparison group before the pilot."
   },
   "Events": {
-    "metaTitle": "Events | WiseTech Hong Kong",
+    "metaTitle": "Events｜Hong Kong Wireless Technology Industry Association (WTIA)",
     "metaDescription": "Discover WTIA events and community gatherings.",
     "eyebrow": "Events",
     "title": "Events",
@@ -1730,8 +1803,7 @@
     "activityStrip": {
       "label": "Related activities",
       "openLabel": "Open events",
-      "launchpadLabel": "Launch Pad",
-      "showcaseLabel": "Showcase"
+      "showcaseLabel": "Member Showcase"
     },
     "resultsHead": {
       "label": "{count, plural, one {event found} other {events found}}"
@@ -1751,15 +1823,15 @@
     },
     "recommendations": {
       "items": {
-        "launchpad": {
-          "title": "Launch Pad",
-          "copy": "GBA market entry, soft landing and buyer matching for founders.",
-          "cta": "Explore Launch Pad"
+        "contact": {
+          "title": "Contact us",
+          "copy": "Questions about events or membership? Email contact@hkwtia.org.",
+          "cta": "Get in touch"
         },
         "showcase": {
-          "title": "Showcase",
-          "copy": "Browse verified member solutions and request an introduction.",
-          "cta": "Browse the showcase"
+          "title": "Member Showcase",
+          "copy": "Member solutions, listed with each member's consent.",
+          "cta": "View the Member Showcase"
         },
         "membership": {
           "title": "Membership",
@@ -1850,7 +1922,9 @@
       "unauthenticated": "Sign in to register.",
       "ineligible": "An eligible membership is required.",
       "closed": "Registration is closed.",
-      "error": "We could not register you for this event. Please try again."
+      "error": "We could not register you for this event. Please try again.",
+      "cancel": "Cancel registration",
+      "cancelPending": "Cancelling…"
     }
   },
   "Ticket": {
@@ -1910,45 +1984,48 @@
       "refundPolicy": "Read our refund policy"
     }
   },
+  "Media": {
+    "metaTitle": "Media and Press Coverage｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "Press coverage of WTIA programmes and surveys, with media contact details.",
+    "h1": "Media and Press Coverage",
+    "intro": "Selected coverage of WTIA programmes, awards and industry surveys.",
+    "contact": "For press and media enquiries, please contact our Media Team: contact@hkwtia.org",
+    "table": {
+      "date": "Date",
+      "outlet": "Outlet",
+      "article": "Article"
+    }
+  },
   "News": {
-    "metaTitle": "News | WiseTech Hong Kong",
-    "metaDescription": "Read the latest news from WTIA.",
+    "metaTitle": "News & media｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "News and updates from the Hong Kong Wireless Technology Industry Association (WTIA).",
     "eyebrow": "News",
-    "title": "WTIA news",
+    "title": "News & media",
     "description": "Browse WTIA announcements and community news.",
-    "emptyTitle": "No news is published yet",
-    "emptyDescription": "News will appear here when content is confirmed.",
+    "emptyTitle": "No published news items yet.",
+    "emptyDescription": "Only sourced, cleared items will appear here.",
+    "emptyPrimary": "Home",
+    "emptySecondary": "Press contact",
     "unavailableTitle": "News could not be fully loaded",
     "unavailableDescription": "Some items may be missing. Please try again shortly.",
-    "breadcrumbCurrent": "News",
+    "breadcrumbCurrent": "News & media",
     "statusNews": "News",
-    "statusBuildLog": "Build Log",
+    "resultsHeading": "News",
     "quality": {
       "eyebrow": "Editorial standards",
       "title": "How WTIA reports",
-      "body": "Every article is staff-authored, dated and attributed. Build Log entries describe engineering work actually shipped to this platform, each linked to its own published evidence on the AI-Ops page."
-    },
-    "subscribe": {
-      "eyebrow": "Stay informed",
-      "title": "Get WTIA news by email",
-      "emailLabel": "Email address",
-      "placeholder": "you@example.com",
-      "submit": "Subscribe",
-      "success": "Thanks — check the draft email we opened for you.",
-      "error": "Enter a valid email address.",
-      "mailSubject": "Subscribe to WTIA news",
-      "mailBody": "Please add {email} to the WTIA news list."
+      "body": "Every article is staff-authored, dated and attributed. Only sourced, cleared items are published here."
     }
   },
   "Contact": {
-    "metaTitle": "Contact | WiseTech Hong Kong",
-    "metaDescription": "Contact the Hong Kong Wireless Technology Industry Association.",
+    "metaTitle": "Contact｜Hong Kong Wireless Technology Industry Association (WTIA)",
+    "metaDescription": "Contact WTIA / Wireless（香港無線科技商會）. Email contact@hkwtia.org. Visit hkwtia.org.",
     "eyebrow": "Contact",
     "title": "Let's connect",
-    "description": "Reach WTIA at the office or by email.",
+    "description": "Reach WTIA / Wireless（香港無線科技商會） by email, or via the options below.",
     "breadcrumbCurrent": "Contact",
     "channelsTitle": "Contact WTIA directly",
-    "address": "4/F, KOHO, 73-75 Hung To Road, Kwun Tong, Hong Kong",
+    "address": "contact@hkwtia.org",
     "routesTitle": "Choose the right next step",
     "routesDescription": "Use an established WTIA journey to find current information or take action.",
     "viewLabel": "View",
@@ -1965,17 +2042,13 @@
         "title": "Members and solutions",
         "description": "Explore published member technology solutions."
       },
-      "launchpad": {
-        "title": "Launch Pad",
-        "description": "Discover open cohorts, programmes and funding guidance."
-      },
       "about": {
         "title": "About WTIA",
         "description": "Meet the association, its leadership and its committees."
       },
       "news": {
         "title": "News",
-        "description": "Read staff-authored news and engineering build logs."
+        "description": "Read staff-authored WTIA news and notices."
       }
     },
     "emailTopics": {
@@ -2018,11 +2091,11 @@
       }
     },
     "conciergeTitle": "Not sure where to start?",
-    "conciergeDescription": "Ask WiseTech through WTIA's existing Concierge.",
-    "conciergeLauncher": "Ask WiseTech"
+    "conciergeDescription": "Ask WTIA about membership, events and programmes.",
+    "conciergeLauncher": "Ask WTIA"
   },
   "Privacy": {
-    "metaTitle": "Privacy | WiseTech Hong Kong",
+    "metaTitle": "Privacy｜Hong Kong Wireless Technology Industry Association (WTIA)",
     "metaDescription": "How the WTIA platform collects, uses and retains your information.",
     "eyebrow": "Privacy",
     "title": "How we handle your information",
@@ -2126,14 +2199,14 @@
       {
         "heading": "Contact",
         "body": [
-          "Questions, requests and complaints about personal data can be sent to contact@hkwtia.org, or by post to WTIA at 4/F, KOHO, 73-75 Hung To Road, Kwun Tong, Hong Kong."
+          "Questions, requests and complaints about personal data can be sent to contact@hkwtia.org."
         ],
         "items": []
       }
     ]
   },
   "RefundPolicy": {
-    "metaTitle": "Refund policy | WiseTech Hong Kong",
+    "metaTitle": "Refund policy｜Hong Kong Wireless Technology Industry Association (WTIA)",
     "metaDescription": "How and when WTIA refunds a paid ticket order, and what happens if we cancel an event.",
     "eyebrow": "Policy",
     "title": "Refund policy",
@@ -2172,7 +2245,7 @@
     ]
   },
   "AiTransparency": {
-    "metaTitle": "AI Transparency | WiseTech Hong Kong",
+    "metaTitle": "AI Transparency｜Hong Kong Wireless Technology Industry Association (WTIA)",
     "metaDescription": "How the WTIA Concierge works, what it can do, and when a person takes over.",
     "eyebrow": "AI transparency",
     "title": "How the WTIA Concierge works",
@@ -2258,8 +2331,218 @@
     "retry": "Try again"
   },
   "Portal": {
+    "checklist": {
+      "title": "Onboarding checklist",
+      "lead": "Finish these to get the most from your membership. Profile and WhatsApp follow your saved profile. The first event is a link you can open now.",
+      "kitsTitle": "Welcome Kit and Association Kit",
+      "kitsLead": "These are the files the Secretariat has published.",
+      "done": "Done",
+      "todo": "To do",
+      "profile": "Complete your profile",
+      "welcomeKit": "Download the Welcome Kit",
+      "associationKit": "Download the Association Kit",
+      "whatsapp": "Join WhatsApp",
+      "whatsappCommunity": "Open the WhatsApp community",
+      "firstEvent": "RSVP to your first event",
+      "registration": "Add your Business Registration later (optional)"
+    },
+    "renew": {
+      "action": "Renew or rejoin",
+      "rejoin": "Start a new application"
+    },
+    "firstResult": {
+      "title": "Put your membership to work",
+      "event": "Your next event",
+      "member": "Meet the community",
+      "viewEvent": "View event and registration options",
+      "viewMember": "Find this member in the directory",
+      "empty": "There are no upcoming events or visible directory members to show yet. Your setup is saved; check the events page for new opportunities.",
+      "unavailable": "We couldn't load your membership opportunities. Your setup is saved. Try again in a moment. Reference: {reference}.",
+      "browseEvents": "Browse events",
+      "retry": "Try again"
+    },
+    "paging": {"cursorReset": "The page link is no longer valid for this search. Showing the first page."},
+    "myEvents": {
+      "title": "My registrations and orders",
+      "description": "Your recorded registrations and ticket purchases, including past events.",
+      "passes": "Attendee passes are delivered separately by email. Use the pass email for entry; contact WTIA if you need help recovering it. This list shows purchases recorded against your account.",
+      "cursorReset": "This page link is no longer valid. Showing the first page.",
+      "empty": "You have no recorded registrations or ticket purchases.",
+      "source": {
+        "rsvp": "Registration",
+        "ticket": "Ticket purchase"
+      },
+      "rsvpStatus": {
+        "registered": "Registered",
+        "waitlist": "Waitlisted",
+        "cancelled": "Registration cancelled",
+        "attended": "Attended",
+        "no_show": "Did not attend"
+      },
+      "eventCancelled": "This event has been cancelled.",
+      "viewOrder": "View order",
+      "viewEvent": "View event",
+      "cancel": "Cancel registration",
+      "cancelPending": "Cancelling…",
+      "cancelResult": {
+        "cancelled": "Your registration has been cancelled and the seat is free.",
+        "already_cancelled": "This registration is already cancelled.",
+        "not_registered": "There is no registration to cancel.",
+        "not_cancellable": "This registration can no longer be cancelled.",
+        "error": "We could not cancel your registration. Please try again."
+      },
+      "first": "First page",
+      "next": "Next page"
+    },
+    "orders": {
+      "title": "My ticket order",
+      "amount": "Order total: {amount}",
+      "processing": "Payment is not confirmed yet. Refresh to check the latest order status. Returning from checkout does not confirm payment.",
+      "resume": "Resume existing checkout",
+      "checking": "Checking checkout…",
+      "recoveryUnavailable": "This checkout cannot be resumed from this browser. Use the browser that started the purchase or contact support with this order page.",
+      "recoveryExpired": "This checkout has expired. Contact support if you believe a payment was taken.",
+      "refresh": "Refresh order status",
+      "support": "Contact support",
+      "status": {
+        "pending": "Awaiting payment confirmation",
+        "paid": "Payment confirmed",
+        "expired": "Checkout expired",
+        "failed": "Payment failed",
+        "refunded": "Refund completed",
+        "refund_failed": "Refund needs attention",
+        "refund_pending": "Refund in progress"
+      }
+    },
+    "formFeedback": {
+      "saving": "Saving…",
+      "success": "Your changes have been saved.",
+      "validation_error": "Check the highlighted details and try again.",
+      "forbidden": "Your access has changed. Reload this page before trying again.",
+      "conflict": "These details have changed. Reload the page before saving again.",
+      "unavailable": "We could not save your changes. Your input is still here; please try again.",
+      "fields": {
+        "invalid": "Check this value.",
+        "required": "Enter a WhatsApp number to receive updates.",
+        "invalid_number": "Enter a valid WhatsApp number, including its country code."
+      }
+    },
+    "companySelection": {
+      "choose": "Choose company",
+      "use": "Use this company",
+      "changeWarning": "Switching companies will discard unsaved changes. Continue?",
+      "selected": "Company: {company}",
+      "unavailableTitle": "Choose a company you can access",
+      "unavailableBody": "This company selection is no longer available to your account. Choose an accessible company to continue; your changes have not been sent to another company."
+    },
+    "access": {
+      "needs_payment": {
+        "title": "Complete your membership payment",
+        "body": "Member benefits will be available when your membership is ready. Open billing to check your existing payment and continue from there. You can still update your own profile."
+      },
+      "under_review": {
+        "title": "Your membership is under review",
+        "body": "This is a manual exception. For enquiries, email contact@hkwtia.org. You can update your own profile and view your billing history while you wait."
+      },
+      "inactive": {
+        "title": "Your member benefits are unavailable",
+        "body": "You can still update your own profile and view your billing history. View membership options to find your next step."
+      },
+      "no_company": {
+        "title": "No company is linked to your membership",
+        "body": "Company services require a linked company and the appropriate company role. You can still manage your own profile and billing."
+      },
+      "unavailable": {
+        "body": "Membership status is temporarily unavailable. You can still open your profile and billing; benefit pages will check access when opened."
+      }
+    },
+    "common": {
+      "newTab": "(opens in a new tab)"
+    },
+    "forms": {
+      "readOnlyNote": "Only company owners and admins can edit these details.",
+      "image": {"empty": "No logo yet", "previewAlt": "Current logo", "external": "Linked image", "remove": "Remove"},
+      "commaHelp": "Separate with commas",
+      "tagCounter": "{count} / {max} selected"
+    },
     "navigation": "Member portal navigation",
+    "navGroups": {"me": "Me", "company": "My company", "benefits": "Membership benefits"},
+    "shell": {"portalLabel": "Member portal", "backToSite": "Back to public site"},
+    "applications": {
+      "paging": {"label": "Application pages", "first": "Back to latest applications", "next": "Older applications"},
+      "nav": "My applications",
+      "title": "My applications",
+      "description": "Track each membership application, what needs attention and what to do next.",
+      "updated": "Last updated {date}",
+      "viewDetails": "View application details",
+      "back": "Back to my applications",
+      "emptyTitle": "No membership applications",
+      "emptyCopy": "You have no saved membership applications. Start one from the membership plans.",
+      "emptyAction": "View membership plans",
+      "retry": "Try again",
+      "unavailableTitle": "Application status is unavailable",
+      "unavailableCopy": "We could not load your application status. No changes were made. Try again or return to your dashboard.",
+      "dashboard": "Back to dashboard",
+      "reference": "Application reference",
+      "createdLabel": "Created",
+      "updatedLabel": "Last updated",
+      "stepLabel": "Saved step",
+      "missingTitle": "Information to complete",
+      "missingNone": "No further information is needed from you.",
+      "missing": {
+        "profile": "Complete or confirm your profile details.",
+        "company": "Complete your company details."
+      },
+      "nextTitle": "Next step",
+      "nextAction": {
+        "resume": {"title": "Continue your saved application", "action": "Continue application"},
+        "billing": {"title": "Payment is still required", "action": "Open billing"},
+        "wait": {"title": "Wait for WTIA review", "body": "No further action is required from you right now."},
+        "complete": {"title": "Application complete", "body": "No further action is required."},
+        "new": {"title": "This application is closed", "action": "Start a new application"}
+      },
+      "status": {
+        "draft": "Draft",
+        "pending_payment": "Awaiting payment",
+        "pending_review": "Under review",
+        "completed": "Complete",
+        "abandoned": "Closed"
+      },
+      "step": {
+        "profile": "Profile details",
+        "company": "Company details",
+        "checkout": "Payment",
+        "review": "Review",
+        "complete": "Complete"
+      }
+    },
     "dashboard": "Dashboard",
+    "nextStep": {
+      "otherMemberships": "Other memberships needing attention",
+      "label": "Your next step",
+      "past_due": {"title": "Update your payment details", "body": "Your last payment did not go through. Update billing to keep your membership active.", "action": "Go to billing"},
+      "pending_payment": {"title": "Complete your payment", "body": "Your membership activates once payment is complete.", "action": "Go to billing"},
+      "pending_review": {"title": "Your application is under review", "body": "Your application is under review. For enquiries, email contact@hkwtia.org.", "action": "View application details"},
+      "profile": {"title": "Complete your profile", "body": "Add your role and contact preferences so WTIA can reach you.", "action": "Open profile"},
+      "company": {"title": "Add your company details", "body": "Your company details are used for your membership, seats and showcase listing.", "action": "Open company"}
+    },
+    "onboardingSteps": {"profile": "Profile", "company": "Company"},
+    "glance": {
+      "title": "Membership at a glance",
+      "plan": "Plan",
+      "renews": "Renews on",
+      "ends": "Ends on",
+      "seats": "Seats",
+      "seatsValue": "{count, plural, one {# seat} other {# seats}}",
+      "manageSeats": "Manage seats"
+    },
+    "benefits": {
+      "title": "Your benefits",
+      "action": "Open",
+      "events": {"title": "Events", "copy": "Register for WTIA events and manage your registrations."},
+      "directory": {"title": "Member directory", "copy": "Find and contact other WTIA members."},
+      "tools": {"title": "Member tools", "copy": "Use the tools included with your membership."}
+    },
     "profile": "My profile",
     "company": "Company",
     "signOut": "Sign out",
@@ -2267,24 +2550,16 @@
     "membershipUnavailableTitle": "This account has no current membership",
     "membershipUnavailableDescription": "You are signed in, but this account cannot open the member dashboard. Sign out to use another account or review membership options.",
     "membershipOptions": "View membership options",
-    "dashboardTitle": "Your WTIA dashboard",
     "welcome": "Welcome back, {name}.",
-    "membershipStatus": "Membership status",
-    "membershipPlan": "{plan} membership",
     "plans": {
       "community": "Community",
-      "startup": "Startup",
+      "startup": "Individual",
       "corporate": "Corporate",
-      "patron": "Patron"
+      "patron": "Platinum",
+      "individual": "Individual",
+      "platinum": "Platinum"
     },
-    "onboarding": "Onboarding progress",
     "onboardingProgress": "{completed} of {total} steps complete",
-    "nextAction": "Next action",
-    "actions": {
-      "complete-profile": "Complete your profile",
-      "complete-company": "Complete company details",
-      "none": "You are all set"
-    },
     "status": {
       "expired": {"label": "Expired", "description": "Your membership has expired."},
       "cancelled": {"label": "Cancelled", "description": "Your membership has been cancelled."},
@@ -2311,12 +2586,12 @@
       "pending_review": {
         "label": "Under review",
         "title": "Application under review",
-        "description": "WTIA will contact you when your application has been reviewed."
+        "description": "For enquiries, email contact@hkwtia.org."
       }
     },
     "profileTitle": "My profile",
-    "profileFeedback": {"numberRequired": "Enter a WhatsApp number to receive updates.", "invalidNumber": "Enter a valid WhatsApp number including the country code.", "invalid": "Check this field.", "saved": "Your profile has been saved."},
     "profileDescription": "Keep your personal details and directory preference up to date.",
+    "profileGroups": {"contact": "Contact", "whatsapp": "WhatsApp updates", "directoryHelp": "Lets other members find you in the WTIA directory."},
     "companyTitle": "Company details",
     "companyDescription": "Owners and admins can update details for their company.",
     "companyEmpty": "Your current membership does not include a company profile.",
@@ -2340,11 +2615,10 @@
       "description": "Description",
       "directoryVisible": "Show this profile in the WTIA directory"
     },
-    "readOnly": "Only company owners and admins can edit these details.",
     "showcaseListing": {
       "feedbackTitle": "Requested changes",
       "nav": "Showcase listing",
-      "eyebrow": "AI Showcase",
+      "eyebrow": "Member Showcase",
       "title": "Publish your company story",
       "description": "Share a clear, buyer-friendly view of your product with the WTIA network.",
       "formTitle": "Listing details",
@@ -2355,13 +2629,16 @@
       "required": "Complete this field before submitting for review.",
       "invalidField": "Check the format and length of this value.",
       "taken": "Another listing already uses this address.",
+      "groups": {"basics": "Basics", "nameTagline": "Name and tagline", "descriptions": "Descriptions", "details": "Details", "links": "Links and media"},
       "saveDraft": "Save draft",
       "submit": "Submit for review",
-      "status": {
-        "draft": "Draft — visible only to your company team.",
-        "pending_review": "Pending review — WTIA staff will review this submission.",
-        "published": "Published — your listing is visible in the Showcase.",
-        "rejected": "Needs changes — update the listing and submit again."
+      "logoHelp": "Used in search and social previews. WTIA chooses the logo shown on the showcase.",
+      "statusLabel": {"draft": "Draft", "pending_review": "Pending review", "published": "Published", "rejected": "Needs changes"},
+      "statusNote": {
+        "draft": "Visible only to your company team.",
+        "pending_review": "WTIA staff will review this submission.",
+        "published": "Your listing is visible in the Showcase.",
+        "rejected": "Update the listing and submit again."
       },
       "fields": {
         "slug": "Public URL slug",
@@ -2372,10 +2649,10 @@
         "descriptionEn": "English description",
         "descriptionZhHk": "Traditional Chinese description",
         "category": "Category",
-        "useCases": "Use cases (comma separated)",
-        "deploymentOptions": "Deployment options (comma separated)",
-        "supportedLanguages": "Supported languages (comma separated)",
-        "worksWith": "Works with (comma separated)",
+        "useCases": "Use cases",
+        "deploymentOptions": "Deployment options",
+        "supportedLanguages": "Supported languages",
+        "worksWith": "Works with",
         "videoUrl": "Video URL (HTTPS)",
         "caseStudyUrl": "Case study URL (HTTPS)",
         "caseStudySummaryEn": "English case-study summary",
@@ -2389,18 +2666,26 @@
       "search": "Search members",
       "empty": "No opted-in members found.",
       "next": "Next page",
-      "previous": "Previous page",
+      "first": "Back to first page",
+      "pages": "Directory pages",
+      "showingFor": "Showing results for “{query}”",
+      "clear": "Clear search",
+      "emptyQuery": "No members match “{query}”",
+      "emptyQueryHint": "Try a company name or industry.",
+      "emptyNone": "Members appear here once they choose to be listed.",
+      "emptyNoneAction": "Update your profile",
       "company": "Company",
       "industry": "Industry",
       "sizeBand": "Company size",
       "markets": "Markets"
     },
     "events": {
+      "pages": "Event pages",
+      "emptyTitle": "No upcoming events yet",
+      "emptyAction": "Browse WTIA events",
       "title": "Member events",
       "description": "Upcoming WTIA events for members.",
       "empty": "No upcoming events are available.",
-      "date": "Date",
-      "venue": "Venue",
       "register": "Register",
       "registering": "Registering...",
       "attended": "Your attendance has been recorded.",
@@ -2432,6 +2717,22 @@
       "noCompany": "Event publishing needs a company you manage. Ask your company owner to make you an admin.",
       "quota": "{used} of {limit} reviewed events used this quarter.",
       "unlimited": "unlimited",
+      "unavailableTitle": "Event publishing is not available",
+      "backToEvents": "Back to events",
+      "pageAddressHelp": "Your event will be at {path}",
+      "submitUnavailable": "Submitting for review is not available: your plan has no reviewed events left this quarter.",
+      "submitNotIncluded": "Your plan does not include publishing events, so this event can be saved as a draft only.",
+      "groups": {
+        "basics": "Basics",
+        "description": "Description",
+        "whenWhere": "When and where",
+        "registration": "Audience and registration",
+        "imageTags": "Image and tags"
+      },
+      "image": {
+        "empty": "No image yet. The default photo is used.",
+        "previewAlt": "Current hero image"
+      },
       "submitted": "Submitted. WTIA reviews member events within three working days.",
       "draftSaved": "Draft saved.",
       "rejectedWith": "Returned by WTIA: {reason}",
@@ -2447,7 +2748,7 @@
         "cancelled": "Cancelled"
       },
       "fields": {
-        "slug": "URL slug",
+        "slug": "Page address",
         "titleEn": "Title (English)",
         "titleZh": "Title (Chinese)",
         "descriptionEn": "Description (English)",
@@ -2461,9 +2762,9 @@
         "visibility": "Who can see it",
         "registrationMode": "Registration",
         "externalRegistrationUrl": "External registration link",
-        "tags": "Tags (comma separated)",
-        "heroMediaId": "Hero image id",
-        "heroHelp": "Upload an image below to get an id, or leave blank for the default photo."
+        "tags": "Tags",
+        "heroImage": "Hero image",
+        "heroHelp": "Leave it empty to use the default photo."
       },
       "formats": {
         "in_person": "In person",
@@ -2479,7 +2780,7 @@
         "alt": "Describe the image",
         "upload": "Upload",
         "uploading": "Uploading…",
-        "done": "Uploaded — the id has been filled in above.",
+        "done": "Uploaded. Save to keep it.",
         "failed": "Upload failed. Check the file type and size."
       },
       "registrationModes": {
@@ -2488,21 +2789,24 @@
       },
       "errors": {
         "INVALID": "Check the required fields, dates and links, then try again.",
-        "EVENT_SLUG_TAKEN": "That URL slug is already used by another event.",
+        "EVENT_SLUG_TAKEN": "That page address is already used by another event.",
         "EVENT_QUOTA_EXCEEDED": "Your plan's quota of reviewed events for this quarter is used up. Save as draft or upgrade.",
-        "EVENT_PUBLISHING_NOT_INCLUDED": "Community membership does not include event publishing.",
+        "EVENT_PUBLISHING_NOT_INCLUDED": "This membership does not include event publishing.",
         "EVENT_NOT_EDITABLE": "This event has already been published; ask WTIA to reopen it.",
-        "EVENT_HERO_MEDIA_INVALID": "That image id is not one you uploaded.",
+        "EVENT_HERO_MEDIA_INVALID": "That image is not one you uploaded.",
         "NO_MANAGED_COMPANY": "Event publishing needs a company you manage.",
         "NO_MEMBERSHIP_FOR_COMPANY": "Your company has no active membership.",
         "FORBIDDEN": "You can only edit events your organisation submitted."
       }
     },
     "companyProfile": {
-      "title": "Public member page",
-      "description": "Choose what appears on your organisation's page in the WTIA member directory. Pages go live after a short WTIA review.",
       "reviewNotice": "Editing a page that is already live — here, or the company details above — returns it to WTIA review, and it stays off the directory until staff approve it again.",
-      "statusLabel": "Status",
+      "statusLabel": {
+        "hidden": "Hidden",
+        "pending_review": "Under review",
+        "published": "Live",
+        "rejected": "Changes needed"
+      },
       "fields": {
         "slug": "Page address (hkwtia.org/members/…)",
         "taglineEn": "Tagline (English)",
@@ -2510,27 +2814,26 @@
         "descriptionZhHk": "Description (Chinese)",
         "website": "Website",
         "tags": "Industry tags (up to 8)",
-        "logoMediaId": "Logo image id"
+        "logo": "Logo"
+      },
+      "groups": {
+        "address": "Page address and links",
+        "tagline": "Tagline",
+        "description": "Description"
       },
       "logo": {
         "choose": "Choose a logo (PNG, JPEG or WebP, up to 4 MB)",
         "upload": "Upload",
         "uploading": "Uploading…",
-        "done": "Uploaded — the id has been filled in above.",
+        "done": "Uploaded. Save to keep it.",
         "failed": "Upload failed. Check the file type and size.",
         "alt": "Describe the logo"
       },
-      "save": "Save",
-      "publish": "Publish my profile",
       "saved": "Saved.",
       "submitted": "Submitted for review.",
-      "status": {
-        "hidden": "Not published",
-        "pending_review": "Awaiting WTIA review",
-        "published": "Live on /members",
-        "rejected": "Returned by WTIA"
-      },
       "rejectedWith": "Returned by WTIA: {reason}",
+      "saveSendsForReview": "Saving sends your changes to WTIA for review.",
+      "needsAddress": "Add a page address to submit for review.",
       "viewPublic": "View public page",
       "errors": {
         "INVALID": "Check the page address, tags and links.",
@@ -2538,31 +2841,49 @@
         "NO_MANAGED_COMPANY": "You do not manage a company yet.",
         "INVALID_PROFILE_TRANSITION": "Add a page address, then publish.",
         "COMPANY_SLUG_TAKEN": "That page address is already used.",
-        "COMPANY_LOGO_INVALID": "That image id is not one you uploaded."
+        "COMPANY_LOGO_INVALID": "That logo could not be used. Upload it again."
+      }
+    },
+    "companySections": {
+      "details": {
+        "title": "Registered details",
+        "purpose": "Used for your membership and seats.",
+        "directoryVisible": "List our team in the member directory",
+        "directoryHelp": "Colleagues appear in the portal member directory only if they also choose to on their own profile. This does not affect your public member page."
+      },
+      "public": {
+        "title": "Public member page",
+        "purpose": "WTIA reviews this page before it goes live in the member directory."
       }
     },
     "documents": {
       "title": "Documents and receipts",
-      "description": "View and download receipts for your membership payments.",
-      "empty": "No billing receipts are available yet.",
+      "description": "Access approved WTIA resources and your billing receipts.",
+      "empty": "No documents are available yet.",
+      "emptyLine": "Receipts appear here after your first payment.",
+      "emptyAction": "Go to billing",
+      "receiptsHeading": "Receipts",
+      "receiptTitle": "Receipt — {amount}",
+      "receiptTitleNoAmount": "Membership receipt",
+      "resourcesHeading": "WTIA resources",
+      "openReceipt": "Open receipt",
+      "openDocument": "Open document",
       "latest": "Latest receipts",
-      "older": "Older receipts for {plan}",
-      "receipt": "Receipt",
-      "open": "Open receipt",
-      "resource": "Resource"
+      "older": "Older receipts for {plan}"
     },
     "tools": {
-      "eyebrow": "Member tools",
       "title": "Your member tools",
       "description": "Tools included with your membership plan.",
       "open": "Open tool",
       "lockedTitle": "Not included in your plan",
-      "lockedDescription": "This tool is available on the Startup, Corporate and Patron plans.",
-      "upgrade": "View membership plans",
+      "includedWith": "Included with {plans}",
+      "viewPlans": "View membership options",
+      "back": "All tools",
       "unavailableTitle": "Temporarily unavailable",
       "unavailableDescription": "This tool could not be loaded. Please try again shortly.",
       "contentCalendar": {
-        "title": "Content calendar"
+        "title": "Content calendar",
+        "description": "Plan and schedule your company's posts with WTIA's shared content calendar."
       }
     },
     "billing": {
@@ -2575,7 +2896,15 @@
       "history": "View billing history",
       "support": "Contact membership support",
       "supportMessage": "Contact WTIA to confirm your renewal or payment record. Viewing billing does not restore membership benefits.",
-      "providerUnavailable": "The payment provider could not be verified. Contact support before making another payment."
+      "providerUnavailable": "The payment provider could not be verified. Contact support before making another payment.",
+      "renewsOn": "Renews on {date}",
+      "endsOn": "Ends on {date}",
+      "seats": "{count, plural, one {# seat} other {# seats}}",
+      "planHeading": "{plan}",
+      "manageHelp": "Opens Stripe's secure page to update your card, download invoices or cancel.",
+      "pastDue": "Your last payment did not go through. Update your payment method to keep your membership active.",
+      "emptyCopy": "Billing appears here once you have a membership.",
+      "emptyAction": "View membership options"
     },
     "seats": {
       "title": "Company seats",
@@ -2596,6 +2925,11 @@
       "member": "Member",
       "pendingMembership": "Seats become available when your company membership is active.",
       "noPending": "No pending invitations.",
+      "full": "All seats are in use. Remove a member or a pending invitation to invite someone else.",
+      "acceptBack": "Back to dashboard",
+      "acceptTitle": "Accept company invitation",
+      "acceptErrorTitle": "This invitation can't be used",
+      "actionsColumn": "Actions",
       "errors": {
         "generic": "We could not update company seats. Please try again.",
         "invitationNotFound": "We could not find this invitation. Check the link, or ask your company admin to send a new one.",
@@ -2604,16 +2938,89 @@
         "invitationExpired": "This invitation has expired. Ask your company admin to send a new one.",
         "invitationEmailMismatch": "This invitation was sent to a different email address. Sign in with that account, or ask your company admin to invite this one instead.",
         "membershipExists": "You are already a member of this company.",
-        "seatLimitReached": "This company has reached its seat limit. Ask your company admin to free up a seat."
-      }
+        "seatLimitReached": "This company has reached its seat limit. Ask your company admin to free up a seat.",
+        "invalidInput": "Check the email address, company and role, then try again.",
+        "forbidden": "Your access has changed. Reload the page and choose a company you can manage.",
+        "lastOwner": "Keep at least one owner. Assign another owner before removing this access.",
+        "rolePolicy": "Only an owner can grant or change owner access.",
+        "notFound": "This seat or invitation has changed. Reload the list.",
+        "alreadyPending": "An invitation is already pending for this address. No new email was sent.",
+        "alreadyMember": "This person already has a seat in this company.",
+        "deliveryUncertain": "The invitation was saved, but email delivery is unconfirmed. Do not resend; contact WTIA to check the result."
+      },
+      "saving": "Updating…",
+      "saved": "The seat update has been saved.",
+      "details": "Technical details",
+      "unknownName": "Name unavailable",
+      "revokeConfirm": "Revoke access for {member}?",
+      "invitationConfirm": "Cancel the invitation for {email}?",
+      "bulk": {
+        "title": "Invite several people",
+        "help": "Paste up to 50 lines, one email address per line. Add a comma and member, admin or owner to choose a role; the default is member. Preview and select recipients before sending.",
+        "rows": "People to invite",
+        "preview": "Preview invitations",
+        "commit": "Confirm selected invitations",
+        "continue": "Continue pending invitations",
+        "retry": "Retry eligible failed items",
+        "refresh": "Refresh results",
+        "pending": "Working…",
+        "selection": "Select the people to invite. Review each role and any issues.",
+        "capacity": "Seats currently available: {count}",
+        "confirmElevated": "I have reviewed the admin or owner roles selected above.",
+        "reference": "Batch reference: {id}",
+        "creatorOnly": "Only the original inviter with current management access can operate this batch. An expired preview needs a new preview.",
+        "uncertainty": "Email delivery is unconfirmed for some invitations. Do not resend them. Contact WTIA with this batch reference to check the result.",
+        "support": "Get help with invitations",
+        "roles": {
+          "member": "Member",
+          "admin": "Admin",
+          "owner": "Owner"
+        },
+        "states": {
+          "preview": "Ready for selection",
+          "blocked": "Needs correction",
+          "pending": "Waiting to reserve a seat",
+          "delivery_pending": "Invitation saved; waiting to send",
+          "sending": "Send in progress",
+          "succeeded": "Invitation email accepted by the sign-in service",
+          "skipped": "Not sent",
+          "failed": "Could not reserve a seat",
+          "uncertain": "Delivery unconfirmed"
+        },
+        "codes": {
+          "INVALID_EMAIL": "Check the email address.",
+          "INVALID_ROLE": "Use member, admin or owner.",
+          "DUPLICATE": "Repeated email address in this list.",
+          "ROLE_POLICY": "Only an owner can invite another owner.",
+          "MEMBERSHIP_EXISTS": "This person already has a company seat.",
+          "ALREADY_PENDING": "An invitation is already pending. No new email was sent.",
+          "SEAT_LIMIT_REACHED": "No seat is available. Free capacity before retrying this item.",
+          "NOT_SELECTED": "Not selected in the confirmed preview.",
+          "INVITATION_UNAVAILABLE": "The invitation or permission changed before sending.",
+          "DELIVERY_UNCERTAIN": "Check the result with WTIA before taking further action.",
+          "CANCELLED_BEFORE_SEND": "Cancelled before sending."
+        },
+        "errors": {
+          "invalid": "Check the pasted rows and selected recipients. A batch supports up to 50 rows.",
+          "forbidden": "Your management access has changed. Reload this page.",
+          "expired": "This preview is unavailable or expired. Prepare a new preview.",
+          "capacity": "The selected people exceed available seats. Reduce the selection or free capacity.",
+          "confirmation": "Confirm that you have reviewed the elevated roles.",
+          "unavailable": "We could not finish this request. Refresh the saved batch results before continuing."
+        },
+        "cancel": "Cancel unstarted invitations",
+        "cancelConfirm": "Cancel invitations that have not started sending? A send already in progress may still complete.",
+        "recent": "10 most recent confirmed invitation batches"
+      },
+      "unavailableForCompany": "Seat access is unavailable for this company. Review membership or choose a company you can access."
     }
   },
   "Concierge": {
-    "launcher": "Ask WiseTech",
+    "launcher": "Ask WTIA",
     "transparency": "How this assistant works",
     "prompts": {
-      "home": ["How can WiseTech help my organisation?", "Show the AI+ industry pathways"],
-      "membership": ["Which membership suits my organisation?", "What benefits do startups receive?"],
+      "home": ["How can WTIA help my organisation?", "Show the AI+ industry pathways"],
+      "membership": ["Which membership suits my organisation?", "What does Corporate membership include?"],
       "showcase": ["Find providers serving SMEs", "How do introductions work?"],
       "events": ["Which event is relevant to retail?", "Show Cantonese events"]
     },
@@ -2707,13 +3114,15 @@
         "admin-batches": "Admin batch processing",
         "membership-grant-expiry": "Finite grant expiry",
         "rate-limit-cleanup": "Rate-limit cleanup",
-        "member-import-retention": "Import retention"
+        "member-import-retention": "Import retention",
+        "lead-reminders": "Lead reminders digest"
       }
     },
     "applicationCase": {
       "title": "Membership application case",
       "followUp": "Follow up this application",
       "description": "Assign an operator, list the specific missing fields and record the next action. This does not approve membership or record payment.",
+      "descriptionFor": "Review {name}'s application facts and record the next follow-up. This does not approve membership or record payment.",
       "owner": "Case owner",
       "unassigned": "Unassigned",
       "due": "Follow-up due (Hong Kong time)",
@@ -2723,8 +3132,14 @@
       "save": "Save follow-up",
       "saving": "Saving…",
       "saved": "Follow-up saved.",
-      "conflict": "Another operator updated this case. Your changes were not saved. Reload the current version before deciding.",
+      "conflict": "This request was rejected because the case version changed. Reload the current version and compare your retained fields before deciding.",
       "error": "Unable to save this follow-up. Check the fields and try again.",
+      "unknown": "The save result could not be confirmed. Your fields are retained. Check the saved result before trying another save.",
+      "checkResult": "Check saved result",
+      "checking": "Checking saved result…",
+      "changed": "A newer case version is available. Reload and compare your retained fields before another save.",
+      "savedRefreshRequired": "Saved, but the case display could not be refreshed. Reload to review the current record.",
+      "reference": "Save reference",
       "refresh": "Reload current case",
       "back": "Back to application queue",
       "timeline": "Case timeline",
@@ -2733,6 +3148,27 @@
       "independent": "Application review, payment and membership are separate facts. Following up cannot mark a payment as paid or activate membership.",
       "applicationCompleted": "Completed",
       "applicationAbandoned": "Abandoned",
+      "applicantDetails": "Applicant details",
+      "companyDetails": "Company details",
+      "name": "Applicant name",
+      "email": "Email",
+      "phone": "Phone",
+      "jobTitle": "Job title",
+      "preferredLanguage": "Preferred language",
+      "onboardingState": "Onboarding state",
+      "companyDisplayName": "Display name",
+      "companyLegalName": "Legal name",
+      "companyWebsite": "Website",
+      "companyIndustry": "Industry",
+      "companySize": "Company size",
+      "companyDescription": "Business description",
+      "companyNotCreated": "No company record has been created for this application.",
+      "notProvided": "Not provided",
+      "missingData": "Missing information",
+      "missingNone": "No missing information is currently identified.",
+      "applicationCreated": "Application created",
+      "applicationUpdated": "Application updated",
+      "performedBy": "Performed by",
       "missingFields": {
         "displayName": "Applicant name",
         "phone": "Contact phone",
@@ -2945,7 +3381,91 @@
       "duplicates": "{count} rows share this email",
       "empty": "No contacts match these filters.",
       "error": "We could not load the contacts pipeline.",
-      "saved": "Contact updated."
+      "saved": "Contact updated.",
+      "board": {
+        "view": {"label": "View", "list": "List", "board": "Board"},
+        "filters": {"owner": "Owner", "anyone": "Everyone", "mine": "Mine", "source": "Source", "anySource": "Any source", "overdueOnly": "Overdue next steps only", "includeClosed": "Show closed", "apply": "Apply"},
+        "columnCount": "{count} in this stage",
+        "emptyColumn": "Nobody in this stage.",
+        "unnamed": "Unnamed contact",
+        "unassigned": "Unassigned",
+        "ownedBy": "Owner: {name}",
+        "dueOn": "Due {date}",
+        "noNextStep": "No next step",
+        "overdue": "Overdue",
+        "inviteOpened": "Join link opened",
+        "applied": "Applied",
+        "moveTo": "Move to stage",
+        "move": "Move",
+        "error": "We could not load the pipeline board."
+      },
+      "lead": {
+        "back": "All contacts",
+        "unnamed": "Unnamed contact",
+        "organisation": "Organisation",
+        "owner": "Owner",
+        "source": "Source",
+        "stage": "Stage",
+        "consent": "WhatsApp consent",
+        "saved": "Saved.",
+        "nextStep": {
+          "title": "Next step",
+          "label": "What happens next",
+          "due": "Due date",
+          "save": "Save next step",
+          "overdue": "Overdue",
+          "none": "No next step set yet."
+        },
+        "notes": {
+          "title": "Add a note",
+          "label": "Note",
+          "add": "Add note"
+        },
+        "invite": {
+          "title": "Personal join link",
+          "plan": "Plan",
+          "plans": {"community": "Community", "startup": "Individual", "corporate": "Corporate", "individual": "Individual", "platinum": "Platinum"},
+          "create": "Create a join link",
+          "linkLabel": "Join link (shown once)",
+          "copy": "Copy link",
+          "copied": "Copied.",
+          "messageLabel": "Personal message (optional)",
+          "email": "Send by email",
+          "whatsapp": "Open in WhatsApp",
+          "sent": "Email sent.",
+          "failed": "The email could not be delivered. The link is still valid; try WhatsApp or copy it.",
+          "noEmail": "This contact has no email address.",
+          "noPhone": "This contact has no phone number.",
+          "error": "We could not create the link.",
+          "supersedeWarning": "A link already created for this contact is still active. A new link stops the earlier one working, and if they have opened it they lose its pre-filled details and their application will not be attributed to it.",
+          "supersedeConfirm": "I understand the earlier link will stop working",
+          "latest": "Latest link: {state}",
+          "none": "No link created yet.",
+          "state": {"live": "Not opened yet", "opened": "Opened", "consumed": "Used", "expired": "Expired", "superseded": "Replaced by a newer link"}
+        },
+        "timeline": {
+          "title": "Timeline",
+          "empty": "No history yet.",
+          "system": "System",
+          "by": "by {name}",
+          "note": "Note",
+          "stage_change": "Stage moved from {from} to {to}",
+          "owner_change": "Owner changed",
+          "next_step": "Next step set",
+          "invite_sent": "Join invite sent",
+          "invite_opened": "Join invite opened",
+          "applied": "Applied for membership",
+          "became_member": "Became a member"
+        },
+        "related": {
+          "title": "Related",
+          "events": "Events attended as a guest",
+          "intros": "Showcase introductions",
+          "membership": "Membership",
+          "membershipLine": "{plan} ({status})",
+          "conversation": "WhatsApp conversation"
+        }
+      }
     },
     "campaigns": {
       "reviewContent": "Message content",
@@ -3313,7 +3833,7 @@
         "rejected": "Rejected"
       }
     },
-    "applicationQueue": {"title":"Applications and payments","description":"Each row is one application. Its membership and latest billing attempt are shown separately so unfinished applications and payment reconciliation remain visible.","caption":"Application operations queue","applicant":"Applicant","application":"Application","step":"Saved step","membership":"Linked membership","billing":"Latest billing attempt","updated":"Updated (Hong Kong time)","none":"No record","empty":"No applications match this queue.","back":"Back to members","views":"Application queues","viewsLabels":{"draft":"Unfinished join","pending_payment":"Awaiting payment","pending_review":"Awaiting review"},"search":"Name, email, company or application ID","invalid":"The queue filter or cursor is invalid. Clear the filters and retry.","unavailable":"The application queue is unavailable. Try again shortly.","loading":"Loading applications…","draft":"Draft","steps":{"profile":"Profile","company":"Company","checkout":"Checkout","complete":"Complete","review":"Review"},"billingStates":{"active":"Open attempt","completed":"Completed attempt","abandoned":"Abandoned attempt","expired":"Expired attempt"}},
+    "applicationQueue": {"title":"Applications and payments","description":"Each row is one application. Its membership and latest billing attempt are shown separately so unfinished applications and payment reconciliation remain visible.","caption":"Application operations queue","applicant":"Applicant","application":"Application","step":"Saved step","membership":"Linked membership","billing":"Latest billing attempt","updated":"Updated (Hong Kong time)","none":"No record","empty":"No applications match this queue.","back":"Back to members","views":"Application queues","viewsLabels":{"submitted":"Submitted","draft":"Unfinished join","pending_payment":"Awaiting payment","pending_review":"Awaiting review"},"search":"Name, email, company or application ID","sort":"Sort","sortNewest":"Newest updated","sortOldest":"Oldest updated","pageSize":"Rows per page","totalMatching":"{count} applications match this search and status.","invalid":"The queue filter or cursor is invalid. Clear the filters and retry.","unavailable":"The application queue is unavailable. Try again shortly.","loading":"Loading applications…","draft":"Draft","steps":{"profile":"Profile","company":"Company","checkout":"Checkout","complete":"Complete","review":"Review"},"billingStates":{"active":"Open attempt","completed":"Completed attempt","abandoned":"Abandoned attempt","expired":"Expired attempt"}},
     "batchGrants": {"title":"Membership grants","formTitle":"Prepare finite grants","description":"Choose explicit targets, dates and a reason. Review each target and its conflicts before committing. No payment is recorded.","back":"Back to members","plan":"Plan","start":"Starts (Hong Kong time)","expiry":"Expires (Hong Kong time)","reason":"Reason for grant","preview":"Preview grants","kind":"Target type","profile":"Individual profiles","company":"Companies","ids":"Target IDs","help":"Enter one trusted profile or company ID per line, up to 5000 targets. The preview shows names, plan seats and conflicts. Dates apply to every target.","disabled":"Bulk grants are not enabled for this environment.","success":"Grant prepared.","invalid":"Check the target IDs, plan, dates and reason.","duplicate":"A target already has a live membership.","error":"Could not prepare grants. Check your permissions and try again."},
     "imports": {
   "title": "Import members",
@@ -3335,6 +3855,12 @@
     "displayName": "Name",
     "email": "Email",
     "locale": "Preferred language",
+    "tier": "Membership tier",
+    "membershipStatus": "Membership status",
+    "expiryAt": "Expiry date",
+    "renewAt": "Renewal date",
+    "joinedAt": "Join date",
+    "legacyMemberId": "Legacy member number (not a profile)",
     "planCode": "Plan recommendation",
     "renewalAt": "Renewal date recommendation",
     "tags": "Operations tags",
@@ -3359,9 +3885,15 @@
   "invalid": "Invalid",
   "duplicate": "Duplicate",
   "unchanged": "Unchanged",
+  "wouldCreateMembership": "Would create membership",
+  "wouldSetExpired": "Would mark expired",
+  "contactOnly": "Contact only",
+  "skipped": "Skipped",
   "limits": "CSV or single-sheet XLSX, up to 10 MiB and 5000 rows. New contacts are not active members; plan recommendations do not grant benefits.",
+  "limitsMembership": "CSV or single-sheet XLSX, up to 10 MiB and 5000 rows. In this environment, active rows can create a membership and lapsed rows are stored as expired. Associate rows are skipped. No email is sent and no payment is taken.",
   "downloadErrors": "Download row issues",
   "identityBoundary": "Imported email is not a verified login identity and does not activate membership or grant marketing consent. Data update invitations follow the existing approval process.",
+  "identityBoundaryMembership": "Active and expired rows can write a membership record in this environment. No login is created, no email is sent, and no payment is taken. Legacy IN member numbers are not profile IDs.",
   "unknownReason": "Review this row against the original file.",
   "reasons": {
     "PROFILE_ID_INVALID": "Member ID is invalid.",
@@ -3376,11 +3908,25 @@
     "OWNER_INVALID": "Staff owner ID is invalid.",
     "OWNER_NOT_STAFF": "The selected owner must be an existing staff member.",
     "EMAIL_CANDIDATE_REVIEW": "This email matches an existing identity or contact. Review it without merging identities.",
+    "IMPORT_ALREADY_APPLIED": "This row matches a contact already created by an import, so nothing will be written.",
     "PROFILE_ID_NOT_MEMBER": "The ID does not identify an existing member profile.",
     "EMAIL_IDENTITY_CONFLICT": "Email does not match this member ID. Review the original record.",
     "NAME_REQUIRES_REVIEW": "Review name changes in the member profile; this import cannot change identity details.",
     "RECOMMENDATION_ONLY": "Plan and renewal date are recommendations; no entitlement will change.",
-    "NO_ALLOWED_CHANGE": "No permitted field changes were found."
+    "NO_ALLOWED_CHANGE": "No permitted field changes were found.",
+    "LEGACY_MEMBER_ID_NOT_PROFILE": "This legacy member number is not a profile ID. Map it as the legacy member number, not the trusted member ID.",
+    "LEGACY_MEMBER_ID_INVALID": "The legacy member number is too long.",
+    "TIER_PLAN_MISMATCH": "The tier and the plan recommendation do not match.",
+    "ASSOCIATE_SKIPPED": "Associate rows are skipped and do not create a contact or a membership.",
+    "TIER_UNSUPPORTED": "This tier cannot be written as a membership. Use Individual, Corporate, or Platinum.",
+    "STATUS_UNSUPPORTED": "This membership status is not recognised.",
+    "FORMER": "Former members are imported as contacts only.",
+    "NO_AUTH": "No-auth members are imported as contacts only.",
+    "STATUS_ABSENT": "No membership status was mapped, so this row stays a contact.",
+    "MEMBERSHIP_WRITE_PRODUCTION_FORBIDDEN": "Membership import is refused in production.",
+    "MEMBERSHIP_WRITE_DISABLED": "Membership import is not enabled for this environment.",
+    "MEMBERSHIP_DECISION_INVALID": "The staged membership decision does not match the row.",
+    "MEMBERSHIP_PLAN_NOT_FOUND": "The membership plan is not available in this database."
   }
 },
 "before": "Current",
@@ -3449,7 +3995,7 @@
         "companyChoose": "Choose a registered company result or clear the search.",
         "companySearching": "Searching companies…"},
       "view": "View",
-      "planCodes": {"community": "Community", "startup": "Startup", "corporate": "Corporate", "patron": "Patron"},
+      "planCodes": {"community": "Community", "startup": "Individual", "corporate": "Corporate", "patron": "Platinum", "individual": "Individual", "platinum": "Platinum"},
       "statusCodes": {"active": "Active", "past_due": "Past due", "cancel_at_period_end": "Ends at period end", "pending_review": "Pending review", "pending_payment": "Awaiting payment", "cancelled": "Cancelled", "expired": "Expired"},
       "title": "Members",
       "description": "Search member profiles, companies, memberships, and engagement scores.",
@@ -3496,9 +4042,11 @@
       "nameEn": "Name (English)",
       "nameZh": "Name (Traditional Chinese)",
       "corporate": "Corporate",
-      "startup": "Startup",
+      "startup": "Startup (legacy)",
       "community": "Community",
-      "patron": "Patron",
+      "patron": "Patron (legacy)",
+      "individual": "Individual",
+      "platinum": "Platinum",
       "active": "Active",
       "pastDue": "Past due",
       "pendingReview": "Pending review",
@@ -3574,9 +4122,11 @@
       "campaign": "Queue campaign",
       "plans": {
         "community": "Community",
-        "startup": "Startup",
+        "startup": "Individual",
         "corporate": "Corporate",
-        "patron": "Patron"
+        "patron": "Platinum",
+        "individual": "Individual",
+        "platinum": "Platinum"
       },
       "statuses": {
         "active": "Active",
@@ -3653,6 +4203,11 @@
       "guestIneligible": "This guest cannot be checked in for this event. Check the registration or event status.",
       "attendeeSearch": "Search name, email or ticket ID",
       "attendeeNoMatches": "No attendees match this search.",
+      "attendeeTotal": "Matching attendees: {count}",
+      "searchEvents": "Search events by title, slug or venue",
+      "clearSearch": "Clear search",
+      "eventNoMatches": "No events match this search.",
+      "manageAttendees": "Manage attendees",
       "resendPass": "Resend pass",
       "resending": "Sending pass...",
       "resendSuccess": "Pass email sent.",
@@ -4091,7 +4646,55 @@
           "at_risk_count": "At-risk members"
         }
       },
-      "boardDraftLegacyLanguage": "This historical report has an English body only."
+      "boardDraftLegacyLanguage": "This historical report has an English body only.",
+      "leadReportLink": "Lead conversion report",
+      "leadReportLinkDescription": "Funnel by source, owner results and invite-to-member conversion.",
+      "leads": {
+        "eyebrow": "Management reporting",
+        "title": "Lead conversion report",
+        "description": "How leads move from first contact to paid membership, by source and owner, and how well invitations convert.",
+        "back": "Back to reports",
+        "windowLabel": "Reporting window",
+        "window": {"30": "Last 30 days", "90": "Last 90 days", "180": "Last 180 days", "all": "All time"},
+        "windowNote": "Leads are counted by the date they were created; invites by the date they were sent.",
+        "unavailable": "The lead report is unavailable right now. Nothing below is shown because zeros would be misleading; try again shortly.",
+        "funnelHeading": "Funnel by source",
+        "funnelCaption": "Leads created in the window, by source and current stage",
+        "sourceColumn": "Source",
+        "totalColumn": "Leads",
+        "memberRate": "Became members",
+        "emptyFunnel": "No leads in this window.",
+        "stage": {"new": "New", "contacted": "Contacted", "qualified": "Qualified", "applied": "Applied", "member": "Member", "closed": "Closed"},
+        "source": {"whatsapp": "WhatsApp", "event_guest": "Event guest", "showcase_intro": "Showcase intro", "join_abandoned": "Abandoned join", "interest_form": "Interest form", "import": "Import"},
+        "ownersHeading": "Results by owner",
+        "ownersCaption": "Leads, invitations and conversions per owner",
+        "ownerColumn": "Owner",
+        "unassigned": "Unassigned",
+        "invitesSentColumn": "Invites sent",
+        "invitesOpenedColumn": "Opened",
+        "applicationsColumn": "Applications",
+        "membersColumn": "Members",
+        "emptyOwners": "No owners to show in this window.",
+        "invitesHeading": "Invite effectiveness",
+        "sent": "Sent",
+        "opened": "Opened",
+        "applied": "Applied",
+        "paid": "Paid",
+        "joinedFree": "Joined (free)",
+        "ofSent": "{percent} of sent",
+        "median": "Median invite to payment",
+        "medianValue": "{hours} hours",
+        "noMedian": "None yet",
+        "invitedVsJoinedHeading": "Plan invited vs plan joined",
+        "invitedColumn": "Invited to",
+        "joinedColumn": "Joined",
+        "countColumn": "Members",
+        "emptyPlans": "No paid invitations in this window.",
+        "plan": {"community": "Community", "startup": "Individual", "corporate": "Corporate", "patron": "Platinum", "individual": "Individual", "platinum": "Platinum"},
+        "estimateHeading": "Attributed first-year fees",
+        "estimateLabel": "Estimate",
+        "estimateNote": "Joined plans at their annual list price for the first year. Not reconciled with Stripe, so do not read it as booked revenue."
+      }
     },
     "automations": {
       "eyebrow": "Automation operations",
@@ -4336,7 +4939,7 @@
     }
   },
   "MarketingExtras": {
-    "footerTagline": "Technology + Wisdom. Hong Kong + The World."
+    "footerTagline": "Technology + Wisdom. Hong\u00a0Kong + The World."
   },
   "OperationsTiming": {
     "heading": "Administrative work timing",
@@ -4699,5 +5302,20 @@
     "invalid": "The request is invalid.",
     "dirty": "Unsaved edits are present. Save or retain them before copying an approved draft.",
     "noHistory": "No saved draft for this language."
+  },
+  "Supplement": {
+    "preview": "Publication preview",
+    "visible": "Visible to the applicant",
+    "publish": "Publish request",
+    "respond": "Submit response",
+    "text": "Answer",
+    "url": "HTTPS URL",
+    "due": "Due",
+    "saved": "Saved",
+    "validation": "Check your answers. Your input is retained.",
+    "forbidden": "You cannot act on this request.",
+    "conflict": "This request changed. Reload before trying again.",
+    "unknown": "Outcome unknown. Check the operation receipt before retrying.",
+    "receipt": "Operation receipt"
   }
 }

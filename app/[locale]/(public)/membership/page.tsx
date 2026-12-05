@@ -1,12 +1,14 @@
+import {OPS_MEMBERSHIP_TIERS} from "@/config/membership-journey";
+import {membershipSelfServicePolicy} from "@/lib/membership/policy-self-service";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AwaitReadModel } from "@/components/server/await-read-model";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { MembershipDimensions } from "@/components/marketing/membership-dimensions";
-import { ActionLink } from "@/components/wt/action-link";
-import { PlanGrid, type PlanGridTier } from "@/components/marketing/plan-grid";
 import { PricingNote } from "@/components/marketing/pricing-note";
+import { ActionLink } from "@/components/wt/action-link";
+import { BENEFIT_TIERS, PlanGrid, type PlanGridTier } from "@/components/marketing/plan-grid";
 import { WhatsAppLink } from "@/components/marketing/whatsapp-link";
 import { StructuredData } from "@/components/seo/structured-data";
 import { ClosingBand } from "@/components/wt/closing-band";
@@ -18,11 +20,6 @@ import { siteConfig } from "@/config/site";
 import type { AppLocale } from "@/i18n/routing";
 import { membershipPlansRepository } from "@/lib/db/repos/membership-plans";
 import { buildPageMetadata } from "@/lib/metadata";
-import {
-  buildPublicMembershipCatalog,
-  publicPriceIds,
-  type PublicMembershipTier,
-} from "@/lib/membership/public-catalog";
 import { routeBreadcrumbItems } from "@/lib/seo/route-breadcrumbs";
 import { buildBreadcrumbData } from "@/lib/structured-data";
 
@@ -43,22 +40,6 @@ const DIMENSION_KEYS = [
   "support",
   "renewal",
 ] as const;
-
-function priceLines(
-  price: PublicMembershipTier["price"],
-  labels: Readonly<{
-    free: string;
-    review: string;
-    annual: string;
-    monthly: string;
-  }>,
-): readonly string[] {
-  if (price.kind === "free") return [labels.free];
-  if (price.kind === "review") return [labels.review];
-  return price.options.map(
-    (option) => `${option.amount} ${labels[option.cadence]}`,
-  );
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -100,40 +81,26 @@ export default async function MembershipPage({ params }: Props) {
   function renderPlans(
     rows: Awaited<ReturnType<typeof membershipPlansRepository.list>> | null,
   ) {
-    const publicTiers =
-      rows === null
-        ? []
-        : buildPublicMembershipCatalog({
-            locale,
-            rows,
-            priceIds: publicPriceIds(),
-          });
-    const labels = {
-      free: t("priceLabels.free"),
-      review: t("priceLabels.review"),
-      annual: t("cadenceLabels.annual"),
-      monthly: t("cadenceLabels.monthly"),
-    };
-    const tiers: PlanGridTier[] = publicTiers.map((tier) => ({
+    void rows;
+    const annual = t("cadenceLabels.annual");
+    // Paid prices are the ops list. Community is free and does not wait on Stripe.
+    // Individual reads STRIPE_INDIVIDUAL_PRICE_ID and Platinum reads STRIPE_PLATINUM_PRICE_ID
+    // at checkout. This page does not create either price.
+    const money = new Intl.NumberFormat(locale, {style: "currency", currency: "HKD", minimumFractionDigits: 0, maximumFractionDigits: 0});
+    const offer = [
+      {code: "community" as const, annualPriceHkd: null as number | null},
+      ...OPS_MEMBERSHIP_TIERS,
+    ];
+    const tiers: PlanGridTier[] = offer.map((tier) => ({
       code: tier.code,
       name: t(`tiers.${tier.code}.name`),
       description: t(`tiers.${tier.code}.description`),
-      priceLines: priceLines(tier.price, labels),
-      // Programme D-5: the copy for each tier's real entitlements lives in the
-      // bundle beside lib/membership/entitlements.ts; the old shared triple
-      // said the same thing about every tier, which sells nothing.
-      benefits: t.raw(`tierBenefits.${tier.code}`) as string[],
-      action:
-        tier.cta.kind === "join" ? t("actions.join") : t("actions.contact"),
-      href: tier.cta.href,
+      priceLines: [tier.annualPriceHkd === null ? t("priceLabels.free") : `${money.format(tier.annualPriceHkd)} ${annual}`],
+      // Community stays []. PlanGrid also refuses to print a tier outside BENEFIT_TIERS.
+      benefits: BENEFIT_TIERS.has(tier.code) ? t.raw(`tierBenefits.${tier.code}`) as string[] : [],
+      action: tier.annualPriceHkd === null ? t("actions.join") : t("actions.payOnline"),
+      href: `/join?plan=${tier.code}`,
     }));
-    // "Ready" means both configured Startup/Corporate price ids actually resolved into the
-    // catalog -- the same gate buildPublicMembershipCatalog already applies, read back here.
-    // If either tier didn't resolve, PlanGrid silently omits it, so the page must not claim
-    // both fees shown are confirmed -- only one would even be on the page.
-    const pricingReady =
-      publicTiers.some((tier) => tier.code === "startup") &&
-      publicTiers.some((tier) => tier.code === "corporate");
     return (
       <Section id="plans" labelledBy="membership-plans-title">
         <h2 className="sr-only" id="membership-plans-title">
@@ -142,6 +109,7 @@ export default async function MembershipPage({ params }: Props) {
         {tiers.length > 0 ? (
           <>
             <PlanGrid
+              labels={{audience: t("compare.audience"), fee: t("compare.fee"), uses: t("compare.uses"), next: t("compare.next")}}
               sme={{
                 label: t("sme.label"),
                 title: t("sme.title"),
@@ -151,14 +119,7 @@ export default async function MembershipPage({ params }: Props) {
               }}
               tiers={tiers}
             />
-            <PricingNote
-              copy={t(
-                pricingReady ? "pricing.readyCopy" : "pricing.fallbackCopy",
-              )}
-              label={t(
-                pricingReady ? "pricing.readyLabel" : "pricing.fallbackLabel",
-              )}
-            />
+            <PricingNote copy={t("pricing.readyCopy")} label={t("pricing.readyLabel")} />
           </>
         ) : (
           <HonestEmpty
@@ -178,13 +139,39 @@ export default async function MembershipPage({ params }: Props) {
         breadcrumb={{
           homeHref: "/",
           homeLabel: tCommon("breadcrumbHome"),
-          current: t("title"),
+          current: t("breadcrumbCurrent"),
         }}
         breadcrumbLabel={tCommon("breadcrumbLabel")}
         eyebrow={t("eyebrow")}
         lead={t("summary")}
         title={t("title")}
+        actions={[{href: "#plans", label: t("compare.action")}]}
       />
+      <Section labelledBy="membership-tracks-title">
+        <h2 id="membership-tracks-title">{t("tracks.title")}</h2>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <div>
+            <h3 className="font-serif text-2xl font-semibold">{t("tracks.individual.title")}</h3>
+            <p className="mt-2 text-muted-foreground">{t("tracks.individual.copy")}</p>
+          </div>
+          <div>
+            <h3 className="font-serif text-2xl font-semibold">{t("tracks.organisation.title")}</h3>
+            <p className="mt-2 text-muted-foreground">{t("tracks.organisation.copy")}</p>
+            <p className="mt-2 text-muted-foreground">{t("tracks.sla")}</p>
+          </div>
+        </div>
+      </Section>
+      <Section labelledBy="membership-renew-title">
+        <h2 id="membership-renew-title">{t("renew.title")}</h2>
+        <p className="mt-2 text-muted-foreground">{t("renew.copy")}</p>
+        <div className="mt-4">
+          <ActionLink href="/member-login?next=/portal/billing" prefetch={false} variant="text-link">{t("renew.action")}</ActionLink>
+        </div>
+      </Section>
+      <nav aria-label={t("selfService.title")} className="shell flex flex-wrap items-center gap-5 py-6">
+        <ActionLink href={membershipSelfServicePolicy.links.billing.href} prefetch={false} variant="text-link">{t(membershipSelfServicePolicy.links.billing.labelKey)}</ActionLink>
+        <ActionLink href={membershipSelfServicePolicy.links.support.href} variant="text-link">{t(membershipSelfServicePolicy.links.support.labelKey)}</ActionLink>
+      </nav>
       <Suspense
         fallback={
           <div className="min-h-screen">

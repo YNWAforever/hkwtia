@@ -77,7 +77,7 @@ describe("protected member portal", () => {
     const pending = {...active, id: "pending", planCode: "corporate", status: "pending_payment"};
     const dashboard = await getDashboard(member, dependencies({memberships: {list: async () => [pending, active]}}));
     expect(dashboard.primaryStatus).toBe("active");
-    expect(dashboard.memberships[0]).toMatchObject({status: "active", planCode: "community"});
+    expect(dashboard.primaryMembership).toMatchObject({status: "active", planCode: "community"});
   });
 
   it("returns the member's active status and onboarding next action", async () => {
@@ -160,6 +160,21 @@ describe("protected member portal", () => {
 
     await expect(updateProfile(member, {displayName: "Updated Ada"}, deps)).resolves.toMatchObject({displayName: "Updated Ada"});
     await expect(updateProfile({...member, profileId: "user-b"}, {displayName: "Nope"}, deps)).rejects.toThrow("FORBIDDEN");
+  });
+
+  it.each(["expired", "cancelled"] as const)("keeps own profile preferences writable for a %s member", async (status) => {
+    const deps = dependencies({memberships: {list: async () => [{id: "inactive", status, ownerUserId: "user-a", companyId: null, planCode: "community", seatLimit: 1}]}});
+    await expect(updateProfile(member, {displayName: "Updated Ada", locale: "zh-HK", directoryVisible: false, whatsappOptIn: false}, deps))
+      .resolves.toMatchObject({id: "user-a", displayName: "Updated Ada", locale: "zh-HK", directoryVisible: false, whatsappOptIn: false});
+    await expect(updateProfile({...member, profileId: "user-b"}, {displayName: "Nope"}, deps)).rejects.toThrow("FORBIDDEN");
+  });
+
+  it.each(["expired", "cancelled"] as const)("keeps company-private writes blocked for a %s membership", async (status) => {
+    const deps = dependencies({
+      memberships: {list: async () => [{id: "inactive", status, companyId: "company-a", ownerUserId: null, planCode: "corporate", seatLimit: 25}]},
+      companies: {getById: async () => { throw new Error("PRIVATE_READ"); }, update: async () => { throw new Error("PRIVATE_WRITE"); }},
+    });
+    await expect(updateCompany(member, {companyId: "company-a", displayName: "Nope"}, deps)).rejects.toThrow("MEMBERSHIP_INACTIVE");
   });
 
   it("allows company updates only for an owner or admin", async () => {

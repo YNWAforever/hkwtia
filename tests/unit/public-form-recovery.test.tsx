@@ -5,7 +5,6 @@ import {CohortApplicationForm} from "@/components/marketing/cohort-application-f
 import {JoinForm} from "@/components/join/join-form";
 import {RequestIntroForm} from "@/components/marketing/request-intro-form";
 import en from "@/messages/en.json";
-import zh from "@/messages/zh-HK.json";
 
 async function submit(form: HTMLFormElement) {
   await act(async () => {form.requestSubmit();});
@@ -55,8 +54,13 @@ describe("public form recovery", () => {
     expect(screen.getByLabelText(en.Interest.whatsappOptIn)).not.toBeChecked();
   });
 
-  it.each([["en", en], ["zh-HK", zh]] as const)("preserves the %s application and offers member sign-in back to Launch Pad", async (locale, messages) => {
-    const labels = messages.LaunchPad.application;
+  // Launch Pad is hidden on main, so its message namespace is gone and the sign-in link now leads to /join?next=/contact.
+  const cohortLabels = {
+    title: "Apply", cohort: "Cohort", market: "Target market", readiness: "Readiness", consent: "I consent", submit: "Apply", submitting: "Applying",
+    success: "Application received", invalid: "Check the fields", unauthorized: "Sign in first", signIn: "Sign in", error: "Unable to submit",
+  };
+  it.each(["en", "zh-HK"] as const)("preserves the %s application and offers sign-in", async (locale) => {
+    const labels = cohortLabels;
     const action = vi.fn().mockResolvedValueOnce({status: "unauthorized"}).mockResolvedValueOnce({status: "success"});
     render(<CohortApplicationForm locale={locale} labels={labels} action={action} cohorts={[{id: "cohort-one", name: "Open cohort"}]}/>);
     const form = screen.getByRole<HTMLButtonElement>("button", {name: labels.submit}).form!;
@@ -66,8 +70,8 @@ describe("public form recovery", () => {
     fireEvent.click(screen.getByLabelText(labels.consent));
     await submit(form);
     const signIn = new URL(screen.getByRole<HTMLAnchorElement>("link", {name: labels.signIn}).href);
-    expect(signIn.pathname).toBe(locale === "en" ? "/member-login" : "/zh/member-login");
-    expect(signIn.searchParams.get("next")).toBe("/launchpad");
+    expect(signIn.pathname).toBe(locale === "en" ? "/join" : "/zh/join");
+    expect(signIn.searchParams.get("next")).toBe("/contact");
     expect(Object.fromEntries(new FormData(form))).toMatchObject({cohortId: "cohort-one", market: "Singapore", readiness: "Ready for a pilot", consent: "on"});
     await submit(form);
     expect(screen.getByText(labels.success)).toBeVisible();

@@ -5,16 +5,44 @@ import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import type {ReactNode} from "react";
 
+// Same order as app/[locale]/(public)/layout.tsx: the port, its shell overrides, the experience
+// layer, then the portal's own frame, so every equal-specificity tie goes to the later file.
+import "../../../styles/wisetech.css";
+import "../../../styles/wisetech-shell.css";
+import "../../../styles/wisetech-experience.css";
+import "../../../styles/wisetech-portal.css";
+
 import {ConciergeWidget} from "@/components/ai/concierge-widget";
-import {InternalAppShell} from "@/components/internal-shell/app-shell";
-import {PortalNav} from "@/components/portal/portal-nav";
+import {PortalNavigation, type PortalNavGroup} from "@/components/portal/portal-navigation";
+import {PortalShell} from "@/components/portal/portal-shell";
+import {portalNavigationGroups} from "@/config/internal-navigation";
 import type {AppLocale} from "@/i18n/routing";
 import {requireActor} from "@/lib/auth/actor";
+import {memberLoginPath} from "@/lib/portal/page-actor";
+import {getPortalNavigationAccess} from "@/lib/portal/navigation-access";
 import {isAdminActor} from "@/lib/auth/authorize";
 import {localizeConcierge} from "@/lib/ai/concierge-labels";
 import {publicEnv} from "@/lib/config/env";
 import {parsePortalContinuation, PORTAL_CONTINUATION_HEADER} from "@/lib/portal/continuation";
 import {localizedPath} from "@/lib/urls";
+
+// The Portal copy key behind each configured link id; the `satisfies` keeps it in step with
+// config/internal-navigation.ts, so a new link cannot ship without a label.
+type PortalNavLinkId = (typeof portalNavigationGroups)[number]["links"][number]["id"];
+const linkLabelKeys = {
+  dashboard: "dashboard",
+  "my-applications": "applications.nav",
+  profile: "profile",
+  "my-events": "myEvents.title",
+  company: "company",
+  "showcase-listing": "showcaseListing.nav",
+  seats: "seats.title",
+  directory: "directory.title",
+  events: "events.title",
+  documents: "documents.title",
+  tools: "tools.title",
+  billing: "billing.title",
+} satisfies Record<PortalNavLinkId, string>;
 
 export const dynamic = "force-dynamic";
 
@@ -23,12 +51,6 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {robots: {index: false, follow: false}};
 
 type Props = Readonly<{children: ReactNode; params: Promise<{locale: string}>}>;
-
-/** Build the dedicated member sign-in redirect for an unauthenticated Portal visitor. */
-function memberLoginPath(locale: AppLocale, continuation: string): string {
-  const query = new URLSearchParams({next: continuation});
-  return `${localizedPath(locale, "/member-login")}?${query.toString()}`;
-}
 
 export default async function PortalLayout({children, params}: Props) {
   const {locale: localeValue} = await params;
@@ -47,25 +69,65 @@ export default async function PortalLayout({children, params}: Props) {
     throw error;
   }
   // Without this, an admin actor would still pay for the member shell's build --
-  // two getTranslations calls, localizeConcierge, and constructing
-  // InternalAppShell/PortalNav/ConciergeWidget -- before page.tsx's own guard
+  // the translation calls, localizeConcierge, and constructing
+  // PortalShell/PortalNavigation/ConciergeWidget -- before page.tsx's own guard
   // ever ran. It also means this layout doesn't rely solely on that sibling
   // file to keep an admin from flashing member-portal chrome.
   if (isAdminActor(actor)) redirect(localizedPath(locale, "/admin"));
 
-  const [concierge, commonT, messages] = await Promise.all([
+  const [concierge, commonT, portalT, navigationT, messages, access] = await Promise.all([
     getTranslations({locale, namespace: "Concierge"}),
     getTranslations({locale, namespace: "Common"}),
+    getTranslations({locale, namespace: "Portal"}),
+    getTranslations({locale, namespace: "Navigation"}),
     getMessages(),
+    getPortalNavigationAccess(actor),
   ]);
   const conciergeLabels = localizeConcierge((key) => concierge.raw(key));
   const {turnstileSiteKey} = publicEnv();
+  const groups: readonly PortalNavGroup[] = portalNavigationGroups.map((group) => ({
+    id: group.id,
+    label: portalT(`navGroups.${group.id}`),
+    ...(group.id === "benefits" && access.status !== "ready" ? {description: portalT(`access.${access.status}.body`)} : {}),
+    links: group.links.map((link) => ({
+      id: link.id,
+      href: localizedPath(locale, link.href),
+      label: portalT(linkLabelKeys[link.id]),
+    })),
+  }));
 
   return (
-    <NextIntlClientProvider messages={messages}>
-      <InternalAppShell navigation={<PortalNav locale={locale} />} skipLabel={commonT("skipToContent")}>
+    <NextIntlClientProvider messages={{Error: messages.Error}}>
+      <PortalShell
+        locale={locale}
+        skipLabel={commonT("skipToContent")}
+        brand={{
+          homeLabel: navigationT("homeLabel"),
+          publicName: navigationT("brand.publicName"),
+          descriptor: navigationT("brand.descriptor"),
+          logoAlt: navigationT("logoAlt"),
+        }}
+        labels={{
+          portalLabel: portalT("shell.portalLabel"),
+          backToSite: portalT("shell.backToSite"),
+          signOut: portalT("signOut"),
+          signOutError: portalT("signOutError"),
+          switcher: {
+            english: navigationT("english"),
+            chinese: navigationT("chinese"),
+            switchToEnglish: navigationT("switchToEnglish"),
+            switchToChinese: navigationT("switchToChinese"),
+          },
+        }}
+        navigation={
+          <PortalNavigation
+            groups={groups}
+            labels={{navigationLabel: portalT("navigation"), openMenu: commonT("openMenu"), closeMenu: commonT("closeMenu")}}
+          />
+        }
+      >
         {children}
-      </InternalAppShell>
+      </PortalShell>
       <ConciergeWidget
         locale={locale}
         labels={conciergeLabels}

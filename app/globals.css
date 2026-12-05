@@ -71,10 +71,17 @@
   --wt-heading-section: clamp(44px, 5.2vw, 78px);
   --wt-heading-card: clamp(29px, 3vw, 44px);
 
-  /* D-2: the donor's stacks verbatim; Chinese fallbacks appended to the sans stack so
-     zh-HK keeps PingFang / Noto / JhengHei. next/font no longer sets these. */
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  /* Headings use this one token so the stack can be reverted in a single place.
+     Avenir is not embedded. Noto Sans TC and Noto Sans are loaded with next/font
+     under those exact family names. */
+  --font-serif: "Avenir", "Avenir Next", "Noto Sans TC", "Noto Sans", sans-serif;
   --font-sans: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+/* /zh only. EN keeps the Avenir-first stacks above; Avenir is not embedded. */
+html[lang="zh-HK"] {
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-serif: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
 * { box-sizing: border-box; border-color: hsl(var(--border)); }
@@ -89,9 +96,20 @@ a { transition: color 160ms ease; }
 .skip-link:focus { transform: translateY(0); outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
 
 .glass-card { border: 1px solid hsl(var(--glass-border) / 0.7); border-radius: var(--radius); background: hsl(var(--card) / 0.8); box-shadow: 0 4px 30px hsl(var(--glow-primary) / 0.08); backdrop-filter: blur(20px); }
+/* /join plan chooser: the outer glass card wrapped the plan cards, so a phone
+   showed a card inside a card. The inner borders stay. */
+@media (max-width: 640px) {
+  .join-plan-chooser.glass-card {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 0;
+  }
+}
 .gradient-text { color: transparent; background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary))); background-clip: text; }
 .gradient-text-warm { color: transparent; background-image: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--coral))); background-clip: text; }
-.editorial-serif { font-family: var(--font-serif), Georgia, serif; }
+.editorial-serif { font-family: var(--font-serif), sans-serif; }
 .editorial-sans { font-family: var(--font-sans), system-ui, sans-serif; }
 
 @media (prefers-reduced-motion: no-preference) {

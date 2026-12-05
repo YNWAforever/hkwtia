@@ -46,6 +46,10 @@ describe("Pathways route finder", () => {
     for (const [index, key] of audiences.entries()) {
       expect(radios[index]).toHaveAccessibleName(new RegExp(bundles[locale].Home.pathways.items[key].title));
     }
+    const startups = bundles[locale].Home.pathways.items.startups;
+    expect(screen.getByText(startups.copy)).toBeInTheDocument();
+    expect(screen.getByText(startups.cta)).toBeInTheDocument();
+    expect(screen.getByText(startups.benefits)).toBeInTheDocument();
   });
 
   it("keeps the D-7 canonical primary destination for each audience, in order", async () => {
@@ -55,7 +59,7 @@ describe("Pathways route finder", () => {
     const panels = [...container.querySelectorAll<HTMLElement>(".route-panel")];
     expect(panels.map((panel) => panel.dataset.route)).toEqual([...audiences]);
     expect(panels.map((panel) => panel.querySelector(".route-primary")?.getAttribute("href"))).toEqual([
-      "/membership", "/events", "/showcase", "/membership", "/launchpad",
+      "/membership", "/events", "/showcase", "/membership", "/events",
     ]);
     // Each radio's id is what the CSS :has() selector keys the panel on.
     for (const audience of audiences) expect(container.querySelector(`#route-${audience}`)).not.toBeNull();

@@ -15,10 +15,12 @@ import type {AppLocale} from "@/i18n/routing";
 import {getActor} from "@/lib/auth/actor";
 import {eventsRepository} from "@/lib/db/repos/events";
 import {profilesRepository} from "@/lib/db/repos/profiles";
+import {getMyRegistrationStatuses} from "@/lib/portal/my-events";
 import {submitGuestRsvpAction} from "@/lib/events/guest-registration-action";
 import {deriveEventDisplayStatus} from "@/lib/events/status";
 import {formatEventDate} from "@/lib/home/format-event-date";
 import {isPrivateMediaDeliveryUrl, isRegistrableMediaUrl} from "@/lib/media/url";
+import {cancelOwnRsvpAction} from "@/lib/events/member-cancel-action";
 import {runPublicEventRegistrationAction} from "@/lib/events/registration-action";
 import type {RegistrationActionState} from "@/lib/events/registration-state";
 import {ticketCheckoutLabels} from "@/lib/tickets/checkout-labels";
@@ -63,7 +65,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   // Match the page body: only a registered own-origin image or a private delivery
   // image can appear in og:image. A donor URL is excluded.
   const heroImageUrl = row.hero && (isPrivateMediaDeliveryUrl(row.hero.url) || isRegistrableMediaUrl(row.hero.url)) ? row.hero.url : null;
-  const base = buildPageMetadata({locale: locale as AppLocale, pathname: `/events/${row.slug}`, title: brandedTitle(locale as AppLocale, row.title), description: row.description, image: ogImagePath({kind: "event", title: row.title, eyebrow: t("eyebrow"), imageUrl: heroImageUrl})});
+  const base = buildPageMetadata({locale: locale as AppLocale, pathname: `/events/${row.slug}`, title: brandedTitle(locale as AppLocale, row.title), description: row.description, image: ogImagePath({kind: "event", title: row.title, eyebrow: t("eyebrow"), imageUrl: heroImageUrl, locale: locale as AppLocale})});
   return {
     ...base,
     robots: row.cancelled ? {index: false, follow: false} : undefined,
@@ -116,15 +118,18 @@ export default async function EventPage({params}: Props) {
       : actor === null && displayEvent.registrationMode === "rsvp"
         ? {kind: "guest" as const}
         : {kind: "member" as const};
-  const savedRegistration = actor?.kind === "member" && displayEvent.registrationMode === "rsvp" && !displayEvent.cancelled
-    ? await eventsRepository.getOwnRegistrationStatus(actor, displayEvent.id).catch(() => "unavailable" as const)
-    : null;
-  const statusLabels = {registered: "alreadyRegistered", waitlist: "alreadyWaitlisted", attended: "attended", no_show: "noShow"} as const;
-  const rsvpNotice = savedRegistration === "unavailable"
-    ? <p role="alert">{t("guest.unavailable")}</p>
-    : savedRegistration && savedRegistration !== "cancelled"
-      ? <p role="status">{t(`registration.${statusLabels[savedRegistration]}`)}</p>
-      : null;
+  let savedRegistration: Awaited<ReturnType<typeof getMyRegistrationStatuses>>[string] | undefined;
+  let registrationUnavailable = false;
+  if (actor?.kind === "member" && displayEvent.registrationMode === "rsvp" && !displayEvent.cancelled) {
+    try {
+      savedRegistration = (await getMyRegistrationStatuses(actor, [displayEvent.id]))[displayEvent.id];
+    } catch {
+      registrationUnavailable = true;
+    }
+  }
+  const savedRegistrationLabel = savedRegistration
+    ? (await getTranslations({locale, namespace: "Portal"}))(`myEvents.rsvpStatus.${savedRegistration}`)
+    : undefined;
   const guestLabels = {
     title: t("guest.title"), name: t("guest.name"), email: t("guest.email"), organisation: t("guest.organisation"), whatsappNumber: t("guest.whatsappNumber"),
     marketingConsent: t("guest.marketingConsent"), consent: t("guest.consent"), website: t("guest.website"), submit: t("guest.submit"), submitting: t("guest.submitting"),
@@ -216,17 +221,19 @@ export default async function EventPage({params}: Props) {
             <div>
               {ticketSalesClosed ? null : registration.kind === "external" ? (
                 <a className="button" href={registration.url} rel="noopener noreferrer" target="_blank">{t("detail.registerExternally")}</a>
-              ) : registration.kind === "member" ? rsvpNotice ?? (
-                <EventRegistrationForm action={registerAction} eventId={displayEvent.id} links={{ineligible: localizedPath(appLocale, "/membership"), unauthenticated: localizedPath(appLocale, "/join")}} messages={registrationMessages} pendingLabel={t("registration.pending")} registerLabel={t("registration.submit")} />
-              ) : (
+              ) : registration.kind !== "member" ? (
                 <a className="button" href="#event-registration">{registration.kind === "ticket" ? ticketLabels.heading : guestLabels.title}</a>
+              ) : registrationUnavailable ? (
+                <p className="portal-status-note" role="alert">{t("guest.unavailable")}</p>
+              ) : (
+                <EventRegistrationForm key={`${displayEvent.id}:${savedRegistration ?? "new"}`} initialStatus={savedRegistration} statusLabel={savedRegistrationLabel} action={registerAction} cancelAction={cancelOwnRsvpAction} cancelLabel={t("registration.cancel")} cancelPendingLabel={t("registration.cancelPending")} locale={appLocale} eventId={displayEvent.id} links={{ineligible: localizedPath(appLocale, "/membership"), unauthenticated: localizedPath(appLocale, "/join")}} messages={registrationMessages} pendingLabel={t("registration.pending")} registerLabel={t("registration.submit")} />
               )}
             </div>
           </div>
         ) : (
           <div className="event-action-bar">
             <div><strong>{t("detail.pastEventLabel")}</strong></div>
-            <div><p>{t("detail.pastEventNotice")}</p>{rsvpNotice}</div>
+            <div><p>{t("detail.pastEventNotice")}</p>{savedRegistrationLabel ? <p role="status">{savedRegistrationLabel}</p> : null}</div>
           </div>
         )}
       </section>
