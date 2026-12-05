@@ -43,15 +43,28 @@ describe('M0 indexability', () => {
     );
   });
 
+  it('names the answer-engine and user-initiated agents explicitly, with the same rules as everyone', () => {
+    // GEO: an answer engine that cannot fetch a page cannot cite it. Each agent is listed by
+    // name so the policy is a decision on record, not an accident of the `*` group.
+    const rules = robots().rules;
+    const list = Array.isArray(rules) ? rules : [rules];
+    const agents = list.flatMap((rule) => rule.userAgent ?? []);
+    expect(agents).toEqual(expect.arrayContaining([
+      'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User',
+      'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot',
+    ]));
+    expect(new Set(agents).size).toBe(agents.length);
+  });
+
   it('keeps authenticated and mid-flow surfaces out of every crawler, mirrored under /zh', () => {
     const rules = robots().rules;
     const list = Array.isArray(rules) ? rules : [rules];
-    const unprefixed = ['/portal', '/admin', '/member-login', '/join/profile', '/join/company', '/join/checkout', '/join/complete', '/unsubscribe', '/api'];
+    const unprefixed = ['/portal', '/admin', '/member-login', '/join/profile', '/join/company', '/join/checkout', '/join/complete', '/unsubscribe', '/pass', '/events/guest-cancel', '/api'];
     const expectedDisallow = [
       ...unprefixed,
       ...unprefixed.filter((path) => path !== '/api').map((path) => localizedPath('zh-HK', path)),
     ];
-    expect(expectedDisallow).toHaveLength(17);
+    expect(expectedDisallow).toHaveLength(21);
     expect(list.length).toBeGreaterThanOrEqual(1);
     for (const rule of list) {
       expect(rule.disallow).toEqual(expectedDisallow);

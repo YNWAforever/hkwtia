@@ -197,6 +197,11 @@ const nextConfig: NextConfig = {
     const explicitRedirects = [
       {source: "/projects", destination: "/programs/asa", permanent: true},
       {source: "/history", destination: "/about", permanent: true},
+      // Every programme page is /programs/<name>, so a trimmed url lands on /programs, which is
+      // not a page. /programmes is the index. /zh is matched explicitly: the locale proxy would
+      // otherwise rewrite it to a zh-HK page that does not exist.
+      {source: "/programs", destination: "/programmes", permanent: true},
+      {source: "/zh/programs", destination: "/zh/programmes", permanent: true},
     ];
     // Copied, not spread as-is: the generator returns frozen rules so no consumer can mutate
     // the shared list, but Next's load-custom-routes reassigns `r.source`/`r.destination` in
