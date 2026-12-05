@@ -170,7 +170,13 @@ const TIER_BENEFITS = {
   },
 } as const;
 
-const NON_ALLOWLIST_FINGERPRINT = "25729da90f8796a49c56eb9a54675e219c5f2ff6b92017c234051e5312defea6";
+// Re-locked by the 2026-12-05 public QC, which changed only these non-Membership values and
+// pins each one in tests/unit/public-copy-qc.test.ts or its page test: History.intro
+// (twenty-six -> twenty-five years, matching the meta description and the 2001 founding),
+// AiTransparency.sections[0] (no WhatsApp promise while no number is configured),
+// Programmes.hero.lead (no "typed record" jargon), the Larry Lam LinkedIn url (tracking
+// query dropped), Committees.emptyBiography (removed) and Partners.unavailable (added).
+const NON_ALLOWLIST_FINGERPRINT = "02f8db66199ba6c9357ce3b95ba26509bde82a0df69f475b09e636991db63df7";
 
 type MessageTree = Record<string, unknown>;
 

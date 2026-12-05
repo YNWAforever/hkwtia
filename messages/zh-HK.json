@@ -829,7 +829,6 @@
       "title": "會員委員會",
       "description": "提升會員價值、參與及社群連繫。"
     },
-    "emptyBiography": "Biography to follow",
     "linkedInLabel": "LinkedIn",
     "roster": {
       "willy-lai": {
@@ -874,7 +873,7 @@
       },
       "larry-lam": {
         "name": "Larry Lam",
-        "linkedIn": "https://www.linkedin.com/in/larry-lam-2175a216/?isSelfProfile=false",
+        "linkedIn": "https://www.linkedin.com/in/larry-lam-2175a216/",
         "bio": "Larry Lam 是 KaChick 及 Gump 的聯合創辦人，在亞洲建立旅遊攝影及人工智能相片管理平台。\n\nKaChick 透過約 5,000 名攝影師的網絡，連結旅客與本地攝影師。\n\nGump 是領先的人工智能相片管理平台，已支援超過 1,000 場活動，包括 JUMPSTARTER、香港科技大學學位頒授典禮（HKUST Congregation）、香港資訊及通訊科技獎、亞洲經濟論壇（Asia Economic Forum）及新加坡科技週（Tech Week Singapore）。\n\nGump 已列入香港智慧政府創新實驗室「人工智能方案目錄」。\n\n在兩項業務中，Larry 把商業策略，與「攝影能啟發探索、保存回憶並拉近人與人之間距離」的信念相結合。\n\n在創辦 KaChick 及 Gump 之前，Larry 曾任職於摩根士丹利（Morgan Stanley）、羅兵咸永道（PwC）及德意志銀行（Deutsche Bank）。他是會計師（Certified Public Accountant），並持有法律博士（Juris Doctor）學位。他深信科技應加強人與人之間的連結，而非取而代之。"
       },
       "antony-ma": {
@@ -912,7 +911,7 @@
     "metaDescription": "香港無線科技商會二十五年歷程：自2001年成立至今的無線、流動及創科里程碑。",
     "eyebrow": "自2001年",
     "title": "我們的歷史",
-    "intro": "回顧香港無線及科技產業二十六年來的發展里程碑。",
+    "intro": "回顧香港無線及科技產業二十五年來的發展里程碑。",
     "storyTitle": "里程碑故事",
     "readMore": "閱讀更多",
     "compass": {
@@ -1438,7 +1437,7 @@
     "hero": {
       "eyebrow": "計劃",
       "title": "把參與轉化為進步的計劃。",
-      "lead": "探索 WTIA 生態系統的獎項、學習、市場拓展及產業發展計劃，每項均以商會自身的結構化紀錄為依據。",
+      "lead": "探索 WTIA 生態系統的獎項、學習、市場拓展及產業發展計劃，並附歷屆紀錄。",
       "breadcrumbCurrent": "計劃總覽"
     },
     "groupings": {
@@ -1473,6 +1472,10 @@
     }
   },
   "Partners": {
+    "unavailable": {
+      "title": "夥伴紀錄暫時無法顯示。",
+      "copy": "請稍後再試。"
+    },
     "metaTitle": "合作夥伴｜香港無線科技商會 WTIA",
     "metaDescription": "WTIA 夥伴紀錄：支持機構、地區、媒體、項目及贊助夥伴。",
     "hero": {
@@ -2243,7 +2246,7 @@
       {
         "heading": "Concierge 已經啟用",
         "body": [
-          "WTIA Concierge 是雙語助理，於本網站及 WhatsApp 提供服務，以英文及繁體中文解答有關會籍、活動、計劃及支援的問題。"
+          "WTIA Concierge 是雙語助理，於本網站提供服務，以英文及繁體中文解答有關會籍、活動、計劃及支援的問題。"
         ],
         "items": []
       },

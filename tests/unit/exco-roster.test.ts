@@ -105,7 +105,7 @@ describe("exco roster source", () => {
     expect(rosterSource).toContain("Treasurer & Executive Committee Member = 司庫及執行委員會委員");
     expect(rosterSource).toContain("Legal Advisor = 法律顧問");
     expect(rosterSource).toContain("ExCo Member = 執行委員會委員");
-    expect(en.Committees.roster["larry-lam"]?.linkedIn).toBe("https://www.linkedin.com/in/larry-lam-2175a216/?isSelfProfile=false");
+    expect(en.Committees.roster["larry-lam"]?.linkedIn).toBe("https://www.linkedin.com/in/larry-lam-2175a216/");
     expect(zh.Committees.roster["larry-lam"]?.linkedIn).toBe(en.Committees.roster["larry-lam"]?.linkedIn);
     expect(en.Committees.roster["larry-lam"]?.bio).not.toMatch(/linkedin/i);
     expect(zh.Committees.roster["larry-lam"]?.bio).not.toMatch(/linkedin/i);
@@ -128,7 +128,7 @@ describe("exco roster source", () => {
       expect(Boolean(copy.wtiaRole)).toBe(member.wtiaRole);
       expect(Boolean(copy.linkedIn)).toBe(Boolean(member.linkedIn));
       if (member.linkedIn) {
-        expect(copy.linkedIn).toBe("https://www.linkedin.com/in/larry-lam-2175a216/?isSelfProfile=false");
+        expect(copy.linkedIn).toBe("https://www.linkedin.com/in/larry-lam-2175a216/");
         expect(zhCopy.linkedIn).toBe(copy.linkedIn);
       }
       if (copy.wtiaRole) expect(zhCopy.wtiaRole).not.toBe(copy.wtiaRole);

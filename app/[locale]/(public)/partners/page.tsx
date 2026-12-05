@@ -46,9 +46,11 @@ export default async function PartnersPage({params}: Props) {
     getTranslations({locale}),
     // 100 is the repository's hard maximum: past 100 published records the count would understate
     // and rows would be dropped silently. A follow-up pages the list or raises the cap.
-    partnersRepository.listPublished(locale, {limit: 100}).catch((): readonly PartnerProjection[] => []),
+    // A failed read is `null`, not `[]`: "0 published partner records" would be a claim the
+    // page could not check. The unavailable state says what actually happened.
+    partnersRepository.listPublished(locale, {limit: 100}).catch((): readonly PartnerProjection[] | null => null),
   ]);
-  const groups = groupPublishedPartners(partners);
+  const groups = partners ? groupPublishedPartners(partners) : [];
 
   return (
     <>
@@ -68,10 +70,12 @@ export default async function PartnersPage({params}: Props) {
           </div>
           <div>
             <p>{t('sourceNote.copy')}</p>
-            <p>{t('sourceNote.count', {count: partners.length})}</p>
+            {partners ? <p>{t('sourceNote.count', {count: partners.length})}</p> : null}
           </div>
         </div>
-        {groups.length === 0 ? (
+        {partners === null ? (
+          <HonestEmpty variant="inner" label={t('empty.label')} title={t('unavailable.title')} copy={t('unavailable.copy')} actions={[{href: '/contact', label: t('empty.action')}]} />
+        ) : groups.length === 0 ? (
           <HonestEmpty variant="inner" label={t('empty.label')} title={t('empty.title')} copy={t('empty.copy')} actions={[{href: '/contact', label: t('empty.action')}]} />
         ) : (
           <>

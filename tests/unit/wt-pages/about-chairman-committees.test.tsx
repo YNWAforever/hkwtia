@@ -151,20 +151,21 @@ describe("/about/committees", () => {
     expect(card("donald-chan").querySelector(".exco-roster-title")).toBeNull();
     expect(card("donald-chan").querySelector("img")).toBeNull();
     expect(card("donald-chan").querySelector(".exco-roster-fallback")).toHaveTextContent("DC");
-    expect(card("donald-chan").querySelector(".exco-roster-pending")).toHaveTextContent("Biography to follow");
+    // A member without an approved biography shows name and photo only -- no "to follow" placeholder.
+    expect(card("donald-chan").querySelector(".exco-roster-pending")).toBeNull();
     expect(card("jimmy-chan").querySelector(".exco-roster-fallback")).toHaveTextContent("JC");
-    expect(card("jimmy-chan").querySelector(".exco-roster-pending")).toHaveTextContent("Biography to follow");
+    expect(card("jimmy-chan").querySelector(".exco-roster-pending")).toBeNull();
     expect(card("jimmy-chan").querySelector(".exco-roster-bio")).toBeNull();
     expect(card("lawrence-cheung").querySelector("img")).toHaveAttribute("src", "/images/exco/lawrence-cheung.jpg");
     expect(card("ricky-chan").querySelector("img")).toHaveClass("exco-roster-photo-top");
     expect(card("antony-ma").querySelector("img")).toHaveClass("exco-roster-photo-top");
     expect(card("larry-lam").querySelector("img")).not.toHaveClass("exco-roster-photo-top");
     const larryLink = within(card("larry-lam")).getByRole("link", {name: "LinkedIn"});
-    expect(larryLink).toHaveAttribute("href", "https://www.linkedin.com/in/larry-lam-2175a216/?isSelfProfile=false");
+    expect(larryLink).toHaveAttribute("href", "https://www.linkedin.com/in/larry-lam-2175a216/");
     expect(larryLink).toHaveAttribute("target", "_blank");
     expect(larryLink).toHaveAttribute("rel", "noopener noreferrer");
     expect(card("larry-lam").querySelector(".exco-roster-bio")?.textContent).not.toMatch(/linkedin/i);
-    expect([...(roster as HTMLElement).querySelectorAll("a")].map((link) => link.getAttribute("href")).filter((href) => href?.includes("linkedin"))).toEqual(["https://www.linkedin.com/in/larry-lam-2175a216/?isSelfProfile=false"]);
+    expect([...(roster as HTMLElement).querySelectorAll("a")].map((link) => link.getAttribute("href")).filter((href) => href?.includes("linkedin"))).toEqual(["https://www.linkedin.com/in/larry-lam-2175a216/"]);
     for (const card of cards) {
       const image = card.querySelector("img");
       if (!image) continue;
@@ -207,11 +208,12 @@ describe("/about/committees", () => {
     expect(card("burton-chau").querySelector(".exco-roster-title")).toHaveTextContent("總經理，Sanuker Inc. Limited");
     expect(card("larry-lam").querySelector(".exco-roster-title")).toBeNull();
     expect(card("lawrence-poon").querySelector(".exco-roster-title")).toBeNull();
-    expect(card("donald-chan").querySelector(".exco-roster-pending")).toHaveTextContent("Biography to follow");
+    // A member without an approved biography shows name and photo only -- no "to follow" placeholder.
+    expect(card("donald-chan").querySelector(".exco-roster-pending")).toBeNull();
     expect(within(card("donald-chan")).getByRole("heading", {level: 3})).toHaveTextContent("Donald Chan");
     expect(within(card("jimmy-chan")).getByRole("heading", {level: 3})).toHaveTextContent("Jimmy Chan");
     const larryLink = within(card("larry-lam")).getByRole("link", {name: "LinkedIn"});
-    expect(larryLink).toHaveAttribute("href", "https://www.linkedin.com/in/larry-lam-2175a216/?isSelfProfile=false");
+    expect(larryLink).toHaveAttribute("href", "https://www.linkedin.com/in/larry-lam-2175a216/");
     expect(card("larry-lam").querySelector(".exco-roster-bio")?.textContent).not.toMatch(/linkedin/i);
     expect(document.body.textContent).not.toMatch(/會長|陳甘泉|譯註|開放問題/);
     expect(document.body.textContent).toMatch(/副主席/);
