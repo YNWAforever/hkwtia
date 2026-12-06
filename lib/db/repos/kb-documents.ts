@@ -4,6 +4,7 @@ import {sql, type SQL} from "drizzle-orm";
 import {drizzle} from "drizzle-orm/neon-serverless";
 import {z} from "zod";
 import {knowledgeRefSchema,type KnowledgeRef} from "@/lib/ai/knowledge/policy";
+import {databaseConnectionString} from "@/lib/db/connection-string";
 import {attachPoolErrorLogger} from "@/lib/db/pool-errors";
 
 const EMBEDDING_DIMENSIONS = 1536;
@@ -283,8 +284,7 @@ export const kbDocumentsRepository = createKbDocumentsRepository();
 export function createKbDocumentsRepositoryForDatabaseUrl(
   databaseUrl: string,
 ) {
-  const connectionString = databaseUrl.trim();
-  if (!connectionString) throw new Error("DATABASE_URL_REQUIRED");
+  const connectionString = databaseConnectionString(databaseUrl);
   const pool = attachPoolErrorLogger(new Pool({connectionString}));
   const database = drizzle(pool) as unknown as KbDatabase;
   return Object.freeze({
