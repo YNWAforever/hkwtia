@@ -15,7 +15,7 @@ const labels = {
 
 describe("member event form availability", () => {
   it("passes the clicked Save draft intent to the action", async () => {
-    const action = vi.fn(async (_state: unknown, formData: FormData) => ({status: "idle" as const}));
+    const action = vi.fn(async (_state: unknown, _formData: FormData) => ({status: "idle" as const}));
     render(<EventForm action={action} canSubmit labels={labels} values={null} />);
     fireEvent.click(screen.getByRole("button", {name: "Save draft"}));
     await waitFor(() => expect(action).toHaveBeenCalledOnce());

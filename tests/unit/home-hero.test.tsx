@@ -32,7 +32,6 @@ vi.mock("next/image", () => ({
   }) => {
     void fill;
     void unoptimized;
-    // eslint-disable-next-line @next/next/no-img-element -- unit-test projection of next/image
     return <img alt={alt} data-priority={priority ? "true" : undefined} src={src} {...props} />;
   },
 }));

@@ -20,7 +20,22 @@ export default defineConfig([
     "dist/**",
     // Local workerd creates generated bundles beneath its configured fixture directory.
     "**/.wrangler/**",
+    // Archived audit evidence: scripts and configs kept byte-for-byte as they ran,
+    // so they are evidence, not maintained code. Linting them only produced noise.
+    "docs/audits/**",
   ]),
+  {
+    files: ["tests/**/*.{ts,tsx}"],
+    rules: {
+      // Fakes match real signatures, so unused parameters are named with a
+      // leading underscore on purpose.
+      "@typescript-eslint/no-unused-vars": ["warn", {argsIgnorePattern: "^_", varsIgnorePattern: "^_"}],
+      // Tests stub next/image with a plain <img> so jsdom can render it; the
+      // LCP and alt rules are about real pages, which keep them.
+      "@next/next/no-img-element": "off",
+      "jsx-a11y/alt-text": "off",
+    },
+  },
   {
     files: ["lib/**/*.{ts,tsx}"],
     ignores: ["lib/db/repos/**"],

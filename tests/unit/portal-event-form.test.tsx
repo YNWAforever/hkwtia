@@ -3,7 +3,6 @@ import type {ComponentProps} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {describe, expect, it, vi} from "vitest";
 
-// eslint-disable-next-line @next/next/no-img-element -- a plain img stands in for next/image in jsdom
 vi.mock("next/image", () => ({default: ({src, alt}: ComponentProps<"img">) => <img alt={alt} src={src} />}));
 
 import {submitBlockedReason} from "@/app/[locale]/(member)/portal/events/labels";

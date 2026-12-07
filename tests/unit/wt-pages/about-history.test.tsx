@@ -60,7 +60,6 @@ vi.mock("next-intl/server", () => ({
 vi.mock("@/lib/metadata", () => ({buildPageMetadata: buildPageMetadataSpy}));
 vi.mock("next/image", () => ({
   default: ({alt, ...props}: ImgHTMLAttributes<HTMLImageElement>) => {
-    // eslint-disable-next-line @next/next/no-img-element -- unit-test projection of next/image
     return <img alt={alt} {...props} />;
   },
 }));

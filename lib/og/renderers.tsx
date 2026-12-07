@@ -26,6 +26,7 @@ function logoBox(width: number, top: number, left: number, src: string) {
   const height = Math.round(width * LOGO_RATIO);
   return (
     <div style={{display: "flex", position: "absolute", top, left, width, height}}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- satori renders the OG card from plain JSX; next/image does not exist there. */}
       <img alt="" height={height} src={src} style={{objectFit: "contain"}} width={width} />
     </div>
   );

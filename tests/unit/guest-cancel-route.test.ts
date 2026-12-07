@@ -7,7 +7,7 @@ vi.mock("@/lib/config/env", () => ({unsubscribeEnv: () => ({unsubscribeTokenSecr
 import * as cancelRoute from "@/app/api/events/guest/cancel/route";
 
 const {GET} = cancelRoute;
-import {cancelTokenDigest, signedGuestCancelToken} from "@/lib/events/guest-registration-core";
+import {signedGuestCancelToken} from "@/lib/events/guest-registration-core";
 
 const TOKEN = "a".repeat(32);
 const request = (token: string) => new Request(`https://hkwtia.example/api/events/guest/cancel?token=${token}`);
