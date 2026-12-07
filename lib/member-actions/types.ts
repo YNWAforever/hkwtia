@@ -84,7 +84,11 @@ export type MemberActionPreview =
   | Readonly<{
     kind: "save_outcome";
     title: string;
-    actions: readonly Readonly<{title: string; doneWhen: string}>[];
+    // Everything that will be saved is shown before the member confirms:
+    // an assumption qualifying an action must be visible at approval.
+    brief: string;
+    actions: readonly Readonly<{title: string; doneWhen: string; owner?: string; dueOn?: string}>[];
+    assumptions: readonly string[];
   }>;
 
 export type MemberActionCard = Readonly<{

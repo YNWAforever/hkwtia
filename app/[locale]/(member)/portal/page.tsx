@@ -4,7 +4,7 @@ import {deriveOnboardingChecklist} from "@/lib/portal/onboarding-checklist";
 import {PrivateLink} from "@/components/internal-shell/private-link";
 import type {ComponentProps} from "react";
 
-import {getTranslations, setRequestLocale} from "next-intl/server";
+import {getMessages, getTranslations, setRequestLocale} from "next-intl/server";
 import {redirect} from "next/navigation";
 
 import {FirstResult, type FirstMemberResult} from "@/components/portal/dashboard/first-result";
@@ -13,6 +13,7 @@ import {classifyPortalAccess} from "@/lib/portal/access-state";
 import {getMemberEventPage, searchDirectory} from "@/lib/portal/content";
 import {BenefitCards} from "@/components/portal/dashboard/benefit-cards";
 import {MembershipGlance} from "@/components/portal/dashboard/membership-glance";
+import {OutcomesGlance} from "@/components/portal/dashboard/outcomes-glance";
 import {NextStep} from "@/components/portal/dashboard/next-step";
 import {WelcomeBand} from "@/components/portal/dashboard/welcome-band";
 import {PortalSignOutButton} from "@/components/portal/portal-sign-out-button";
@@ -20,6 +21,10 @@ import {HonestEmpty} from "@/components/wt/honest-empty";
 import type {AppLocale} from "@/i18n/routing";
 import {getActor} from "@/lib/auth/actor";
 import {isAdminActor} from "@/lib/auth/authorize";
+import {memberActionsEnabled} from "@/lib/member-actions/flag";
+import {createMemberOutcomeBinding} from "@/lib/member-outcomes/binding";
+import type {MemberOutcomeLabels} from "@/lib/member-outcomes/labels";
+import type {MemberOutcome} from "@/lib/member-outcomes/types";
 import {pickNextStep} from "@/lib/portal/next-step";
 import {getMembershipIssues} from "@/lib/portal/membership-selection";
 import {getDashboard, type DashboardViewModel} from "@/lib/portal/queries";
@@ -137,6 +142,24 @@ export default async function PortalPage({params}: Props) {
     }
   }
 
+  // R3 pilot: unfinished saved plans. A failed read hides the section rather
+  // than failing the dashboard.
+  let outcomes: {items: readonly MemberOutcome[]; labels: MemberOutcomeLabels} | null = null;
+  if (memberActionsEnabled() && actor.kind === "member") {
+    const [page, messages] = await Promise.all([
+      createMemberOutcomeBinding()
+        .list({kind: "member", profileId: actor.profileId}, {scope: {kind: "personal"}, limit: 3, unfinishedOnly: true})
+        .catch(() => null),
+      getMessages(),
+    ]);
+    if (page) {
+      outcomes = {
+        items: page.items,
+        labels: (messages as unknown as {MemberOutcomes: MemberOutcomeLabels}).MemberOutcomes,
+      };
+    }
+  }
+
   return (
     <div className="space-y-8">
       <WelcomeBand greeting={t("welcome", {name: profile.displayName})} companyName={company?.displayName} planLabel={planLabel} statusLabel={t(`status.${primaryStatus}.label`)} />
@@ -147,6 +170,7 @@ export default async function PortalPage({params}: Props) {
         empty: t("firstResult.empty"), unavailable: t("firstResult.unavailable", {reference: firstResult.kind === "unavailable" ? firstResult.reference : ""}),
         browseEvents: t("firstResult.browseEvents"), retry: t("firstResult.retry"),
       }}/> : null}
+      {outcomes ? <OutcomesGlance labels={outcomes.labels} locale={locale} outcomes={outcomes.items} /> : null}
       {renewalPathForStatus(primaryStatus) ? <PrivateLink className="portal-button-outline" href={localizedPath(locale, "/portal/billing")}>{t("renew.action")}</PrivateLink> : null}
       <OnboardingChecklist
         items={deriveOnboardingChecklist({profileComplete: onboarding.profileComplete, whatsappOptIn: profile.whatsappOptIn, planCode: membership.planCode})}

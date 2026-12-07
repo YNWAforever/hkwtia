@@ -81,6 +81,35 @@ describe("R3 concierge member-action tools", () => {
     });
   });
 
+  it("prepares an outcome plan of at most three actions, dropping null owners and dates", async () => {
+    const {tools, port} = build();
+    await run(tools.prepare_outcome_plan, {
+      title: "Answer enquiries faster",
+      brief: "Weekend enquiries go unanswered.",
+      actions: [
+        {title: "Set an away message", doneWhen: "Weekend messages get an instant reply", owner: null, dueOn: "2026-12-14"},
+        {title: "List common questions", doneWhen: "A shared list exists", owner: "Ops lead", dueOn: null},
+      ],
+      assumptions: [],
+    });
+    expect(port.prepare).toHaveBeenCalledWith({
+      kind: "save_outcome",
+      payload: {
+        title: "Answer enquiries faster",
+        brief: "Weekend enquiries go unanswered.",
+        actions: [
+          {title: "Set an away message", doneWhen: "Weekend messages get an instant reply", dueOn: "2026-12-14"},
+          {title: "List common questions", doneWhen: "A shared list exists", owner: "Ops lead"},
+        ],
+        assumptions: [],
+      },
+    });
+    const action = {title: "x", doneWhen: "y", owner: null, dueOn: null};
+    await expect(run(tools.prepare_outcome_plan, {title: "t", brief: "", actions: [action, action, action, action], assumptions: []})).rejects.toThrow();
+    await expect(run(tools.prepare_outcome_plan, {title: "t", brief: "", actions: [action], assumptions: [], status: "completed"})).rejects.toThrow();
+    expect(port.prepare).toHaveBeenCalledTimes(1);
+  });
+
   it("surfaces a rejection as a code and emits no card", async () => {
     const {tools, port} = build({port: {prepare: vi.fn(async () => ({status: "rejected" as const, code: "duplicate_open_request" as const}))}});
     const result = await run(tools.prepare_support_request, {topic: "billing", message: "Again"});

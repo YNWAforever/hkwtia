@@ -9,6 +9,8 @@ import {createSupplementRepository} from "@/lib/db/repos/application-supplements
 import {memberActionsEnabled} from "@/lib/member-actions/flag";
 import {createSupplementResponseHandler, createSupportRequestHandler} from "@/lib/member-actions/handlers";
 import {createMemberActionService, type MemberActionHandler} from "@/lib/member-actions/service";
+import {createSaveOutcomeHandler} from "@/lib/member-outcomes/handler";
+import {createMemberOutcomeBinding} from "@/lib/member-outcomes/binding";
 import {createSupplementService} from "@/lib/membership/supplement-service";
 
 /** Supplement replies also need the supplement write switch: the intent layer
@@ -17,9 +19,8 @@ function supplementWritesEnabled(): boolean {
   return process.env.HKWTIA_SUPPLEMENT_WRITES_ENABLED === "true";
 }
 
-/** Production composition. Extra handlers (save_outcome) are appended by the
- * module that owns their service, so this file never imports a kind that has
- * no tested service behind it. */
+/** Production composition. Every registered kind has a tested service behind
+ * it; extraHandlers exists for tests that need a stub kind. */
 export function createMemberActionBinding(extraHandlers: readonly MemberActionHandler[] = []) {
   const supplements = createSupplementService(createSupplementRepository());
   const support = createMemberSupportTasks();
@@ -37,6 +38,10 @@ export function createMemberActionBinding(extraHandlers: readonly MemberActionHa
         hasOpen: support.hasOpen,
         createOnce: support.createOnce,
         findForIntent: support.findForIntent,
+      }),
+      createSaveOutcomeHandler({
+        enabled: memberActionsEnabled,
+        outcomes: createMemberOutcomeBinding(),
       }),
       ...extraHandlers,
     ],

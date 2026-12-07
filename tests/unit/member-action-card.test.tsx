@@ -109,6 +109,33 @@ describe("member action cards", () => {
     expect(second.requestId).toBe(first.requestId);
   });
 
+  it("show every field of a plan before it is saved, assumptions included", () => {
+    const plan: MemberActionCard = {
+      ...support,
+      kind: "save_outcome",
+      preview: {
+        kind: "save_outcome",
+        title: "Answer enquiries faster",
+        brief: "Weekend enquiries go unanswered.",
+        actions: [{title: "Set an away message", doneWhen: "Instant weekend reply", owner: "Ops lead", dueOn: "2026-12-14"}],
+        assumptions: ["Weekend volume is about 40 messages"],
+      },
+    };
+    expect(parseMemberActionCards([plan])).toEqual([plan]);
+    // A plan preview that omits its assumptions is not a valid card.
+    const {assumptions, ...withoutAssumptions} = plan.preview as Extract<MemberActionCard["preview"], {kind: "save_outcome"}>;
+    void assumptions;
+    expect(parseMemberActionCards([{...plan, preview: withoutAssumptions}])).toEqual([]);
+    view(plan);
+    for (const text of [
+      "Weekend enquiries go unanswered.",
+      labels.actionOwner.replace("{name}", "Ops lead"),
+      labels.actionDueOn.replace("{date}", "2026-12-14"),
+      labels.outcomeAssumptions,
+      "Weekend volume is about 40 messages",
+    ]) expect(screen.getByText(text)).toBeTruthy();
+  });
+
   it("refuse to confirm after the member switched company, without calling the server", async () => {
     view(support, () => "66666666-6666-4666-8666-666666666666");
     fireEvent.click(screen.getByRole("button", {name: labels.confirm}));

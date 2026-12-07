@@ -2507,3 +2507,29 @@ export const memberActionIntents = pgTable("member_action_intents", {
   check("member_action_intents_claim", sql`${t.status} IN ('prepared','cancelled') OR ${t.commitRequestId} IS NOT NULL`),
   check("member_action_intents_receipt", sql`${t.status} <> 'committed' OR ${t.receipt} IS NOT NULL`),
 ]);
+
+// Saved merchant outcomes (R3, T22-12A). A personal row has no company_id and
+// belongs to its creator alone; a company row is shared with whoever currently
+// manages that company. Status is derived from the actions by the service.
+export const memberOutcomes = pgTable("member_outcomes", {
+  id: uuid("id").primaryKey(),
+  createdBy: text("created_by").notNull().references(() => profiles.id, {onDelete: "cascade"}),
+  companyId: uuid("company_id").references(() => companies.id, {onDelete: "cascade"}),
+  requestId: uuid("request_id").notNull(),
+  title: text("title").notNull(),
+  brief: text("brief").notNull().default(""),
+  actions: jsonb("actions").$type<readonly import("@/lib/member-outcomes/types").OutcomeAction[]>().notNull(),
+  assumptions: jsonb("assumptions").$type<readonly string[]>().notNull().default([]),
+  status: text("status").$type<import("@/lib/member-outcomes/types").OutcomeStatus>().notNull(),
+  version: integer("version").notNull().default(1),
+  createdAt: createdAt("created_at"),
+  updatedAt: updatedAt("updated_at"),
+}, t => [
+  // A retried save lands on this index instead of creating a second plan.
+  uniqueIndex("member_outcomes_creator_request").on(t.createdBy, t.requestId),
+  index("member_outcomes_creator_updated_idx").on(t.createdBy, t.updatedAt),
+  index("member_outcomes_company_updated_idx").on(t.companyId, t.updatedAt),
+  check("member_outcomes_status", sql`${t.status} IN ('saved','in_progress','completed')`),
+  check("member_outcomes_version", sql`${t.version} >= 1`),
+  check("member_outcomes_actions", sql`jsonb_typeof(${t.actions}) = 'array' AND jsonb_array_length(${t.actions}) BETWEEN 1 AND 3`),
+]);

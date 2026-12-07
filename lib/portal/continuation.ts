@@ -14,6 +14,8 @@ export const PORTAL_CONTINUATIONS = [
   "/portal/events/my",
   "/portal/directory",
   "/portal/tools",
+  // R3 pilot; the page itself 404s while HKWTIA_MEMBER_ACTIONS_ENABLED is off.
+  "/portal/outcomes",
   ...MEMBER_TOOLS.map(tool => `/portal/tools/${tool.key}` as const),
 ] as const;
 

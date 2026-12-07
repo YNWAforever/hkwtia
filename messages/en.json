@@ -5378,6 +5378,10 @@
     "answer": "Your answer",
     "link": "Link: {url}",
     "actionDoneWhen": "Done when: {text}",
+    "actionOwner": "Owner: {name}",
+    "actionDueOn": "Due {date}",
+    "outcomeBrief": "Goal",
+    "outcomeAssumptions": "Assumptions to check",
     "confirm": "Confirm",
     "confirming": "Sending…",
     "cancel": "Cancel",
@@ -5407,6 +5411,47 @@
       "duplicate_open_request": "You already have an open request on this topic. Staff will reply to that one.",
       "rate_limited": "Too many previews in a short time. Please wait a few minutes.",
       "generic": "Something went wrong. Nothing was sent."
+    }
+  },
+  "MemberOutcomes": {
+    "eyebrow": "Member portal",
+    "title": "My plans",
+    "lead": "Short plans you saved, written here or prepared with the assistant. Each has up to three actions; tick them off as you go.",
+    "empty": "No saved plans yet. Write one below, or ask the assistant to prepare one for you to check and save.",
+    "loadError": "We couldn't load your plans just now. Please try again shortly.",
+    "older": "Show older plans",
+    "status": {
+      "saved": "Not started",
+      "in_progress": "In progress",
+      "completed": "Completed"
+    },
+    "doneWhen": "Done when: {text}",
+    "owner": " · Owner: {name}",
+    "dueOn": " · Due {date}",
+    "assumptions": "Assumptions to check",
+    "actionsLegend": "Actions",
+    "updating": "Saving…",
+    "staleVersion": "This plan was changed in another window. The latest version is shown now; tick again if you still need to.",
+    "updateFailed": "We couldn't save that change. Please try again.",
+    "form": {
+      "heading": "Write a plan",
+      "title": "Plan title",
+      "brief": "What you want to achieve (optional)",
+      "actionLegend": "Action {n}",
+      "actionTitle": "What to do",
+      "actionDoneWhen": "How you'll know it's done",
+      "addAction": "Add another action",
+      "removeAction": "Remove this action",
+      "save": "Save plan",
+      "saving": "Saving…",
+      "saved": "Plan saved.",
+      "invalid": "Give the plan a title, and give each action both what to do and how you'll know it's done.",
+      "failed": "We couldn't save the plan. Nothing was saved; please try again."
+    },
+    "dashboard": {
+      "heading": "Your plans",
+      "viewAll": "View all plans",
+      "start": "Write a plan"
     }
   }
 }

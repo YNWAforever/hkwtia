@@ -7,7 +7,7 @@ import {
 } from "@/lib/portal/continuation";
 
 describe("PORTAL_CONTINUATIONS", () => {
-  it("lists exactly the Portal's 12 static destinations", () => {
+  it("lists exactly the Portal's 13 static destinations", () => {
     expect(PORTAL_CONTINUATIONS).toEqual([
       "/portal",
       "/portal/applications",
@@ -21,6 +21,7 @@ describe("PORTAL_CONTINUATIONS", () => {
       "/portal/events/my",
       "/portal/directory",
       "/portal/tools",
+      "/portal/outcomes",
     ]);
   });
 
