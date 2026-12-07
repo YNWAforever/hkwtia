@@ -17,7 +17,10 @@ export type ConciergeToolName =
   | "get_funding_schemes"
   | "draft_email"
   | "create_task"
-  | "escalate";
+  | "escalate"
+  | "get_open_supplements"
+  | "prepare_support_request"
+  | "prepare_supplement_response";
 
 export type ConciergeToolAuditEvent = Readonly<{
   tool: ConciergeToolName;
@@ -42,6 +45,9 @@ export type ConciergeToolContext = Readonly<{
   confirmedContactEmail?: string;
   appOrigin: string;
   audit: (event: ConciergeToolAuditEvent) => Promise<void>;
+  /** R3 pilot only: present when member actions are switched on and the turn
+   * belongs to a signed-in profile on the web. */
+  memberActions?: import("@/lib/ai/tools/member-actions").ConciergeMemberActionPort;
 }>;
 
 export const localeSchema = z.enum(["en", "zh-HK"]);

@@ -4,6 +4,7 @@ import {createDraftEmailTool} from "@/lib/ai/tools/draft-email";
 import {createEventsTool} from "@/lib/ai/tools/events";
 import {createFundingTool} from "@/lib/ai/tools/funding";
 import {createKbSearchTool} from "@/lib/ai/tools/kb-search";
+import {createMemberActionTools} from "@/lib/ai/tools/member-actions";
 import {createMemberContextTool} from "@/lib/ai/tools/member-context";
 import {
   canonicalAppOrigin,
@@ -46,6 +47,13 @@ export function createConciergeTools(
     ...input,
     appOrigin: canonicalAppOrigin(input.appOrigin),
   });
+  // R3 pilot tools ride alongside, never instead of, the approved set, and only
+  // for a signed-in web turn. WhatsApp has no confirm button to press.
+  const pilot = context.memberActions
+    && context.actor.profileId !== null
+    && context.actor.trigger === "web"
+    ? createMemberActionTools(context, context.memberActions)
+    : {};
   return Object.freeze({
     kb_search: createKbSearchTool(context),
     get_member_context: createMemberContextTool(context),
@@ -54,5 +62,6 @@ export function createConciergeTools(
     draft_email: createDraftEmailTool(context),
     create_task: createStaffTaskTool(context),
     escalate: createEscalationTool(context),
+    ...pilot,
   });
 }

@@ -20,7 +20,9 @@ import zh from "@/messages/zh-HK.json";
  * English tagline joins Hong and Kong with a non-breaking space. It moved
  * again for the CPAI correction (removed programmes audience, issuer, and
  * course-partner labels; replaced the automatic certificate line), and was
- * re-locked after merging main (#235, then #236) into that branch.
+ * re-locked after merging main (#235, then #236) into that branch. It moved
+ * again for R3 member actions, which only ADDED keys (the MemberActions bundle
+ * and Admin.tasks.memberSupport) and changed no existing string.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -183,7 +185,7 @@ const TIER_BENEFITS = {
 // AiTransparency.sections[0] (no WhatsApp promise while no number is configured),
 // the Larry Lam LinkedIn url (tracking
 // query dropped), Committees.emptyBiography (removed) and Partners.unavailable (added).
-const NON_ALLOWLIST_FINGERPRINT = "082e0392c5cf6cb2814c1b96e85e6ae5bfed58ee644f0317d0910f089722cd92";
+const NON_ALLOWLIST_FINGERPRINT = "c421b5e4f724e845697381885ba52beefcd9642e4939c29228ef146be164227f";
 
 type MessageTree = Record<string, unknown>;
 

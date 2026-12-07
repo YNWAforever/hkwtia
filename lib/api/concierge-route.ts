@@ -22,6 +22,9 @@ import {
   m4aAcceptanceOrigin,
 } from "@/lib/ai/m4a-acceptance-boundary";
 import {createConciergeTools} from "@/lib/ai/tools/registry";
+import {createOpenSupplementLister} from "@/lib/db/repos/member-action-intents";
+import {createMemberActionBinding} from "@/lib/member-actions/binding";
+import {memberActionsEnabled} from "@/lib/member-actions/flag";
 import {getActor} from "@/lib/auth/actor";
 import {aiEnv, appEnv} from "@/lib/config/env";
 import {agentRunsRepository} from "@/lib/db/repos/agent-runs";
@@ -350,6 +353,18 @@ async function productionHandler(request: Request): Promise<Response> {
       createOpenAIEmbeddingAdapter(env.openaiApiKey ?? ""),
     createTools: createConciergeTools,
     audit: async () => undefined,
+    // R3 pilot: prepare-only. The profile comes from the route's own session
+    // lookup (the agent actor), never from the model's tool input.
+    memberActions: (actor) => {
+      if (!memberActionsEnabled() || actor.profileId === null) return null;
+      const profileId = actor.profileId;
+      const listOpen = createOpenSupplementLister();
+      const binding = createMemberActionBinding();
+      return {
+        prepare: (input) => binding.prepare({profileId, origin: "concierge", conversationId: actor.conversationId}, input),
+        openSupplements: () => listOpen(profileId),
+      };
+    },
   });
   return createConciergePostHandler({
     expectedOrigin,

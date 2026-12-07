@@ -601,3 +601,55 @@ describe("Concierge service", () => {
     expect(seenSignal?.aborted).toBe(true);
   });
 });
+
+describe("Concierge member-action pilot (R3)", () => {
+  const card = {
+    intentId: "33333333-3333-4333-8333-333333333333",
+    kind: "support_request" as const,
+    scope: {kind: "personal" as const},
+    payloadHash: "a".repeat(64),
+    expiresAt: "2026-07-27T10:10:00.000Z",
+    preview: {kind: "support_request" as const, topic: "billing" as const, message: "Card declined"},
+  };
+  const port = {prepare: vi.fn(), openSupplements: vi.fn(async () => [])};
+
+  // The fake tool set "runs" the prepare tool while it is built, which is
+  // where the real runtime would call it during the turn.
+  const preparingTools = vi.fn((context: Parameters<ConciergeServiceDependencies["createTools"]>[0]) => {
+    context.memberActions?.onPrepared(card);
+    return {};
+  });
+
+  it("carries prepared cards on done for a completed signed-in web turn", async () => {
+    const deps = dependencies({memberActions: () => port, createTools: preparingTools});
+    const turn = await createConciergeService(deps).startTurn({
+      owner: OWNER, profileId: OWNER.profileId, conversationId: CONVERSATION_ID,
+      message: "What is WTIA?", locale: "en", trigger: "web",
+    });
+    const done = (await eventsOf(turn)).at(-1);
+    expect(done).toMatchObject({event: "done", data: {actions: [card]}});
+  });
+
+  it("drops the cards when the turn escalates, so no card outlives its text", async () => {
+    const runtime = runtimeDouble(finish({status: "escalated", code: "low_confidence"}), ["I will ask staff."]);
+    const deps = dependencies({memberActions: () => port, createTools: preparingTools, getRuntime: vi.fn(() => runtime.runtime)});
+    const turn = await createConciergeService(deps).startTurn({
+      owner: OWNER, profileId: OWNER.profileId, message: "Unclear fact", locale: "en", trigger: "web",
+    });
+    expect((await eventsOf(turn)).at(-1)).toEqual({event: "done", data: {citations: [], escalationId: "WTIA-task-1"}});
+  });
+
+  it("offers no member-action port to anonymous or WhatsApp turns", async () => {
+    const memberActions = vi.fn(() => port);
+    for (const input of [
+      {owner: {kind: "anonymous" as const, ownerHash: "a".repeat(64)}, profileId: null, trigger: "web" as const},
+      {owner: OWNER, profileId: OWNER.profileId, trigger: "whatsapp" as const},
+    ]) {
+      const createTools = vi.fn((_context: Parameters<ConciergeServiceDependencies["createTools"]>[0]) => ({}));
+      const deps = dependencies({memberActions, createTools});
+      await eventsOf(await createConciergeService(deps).startTurn({...input, message: "What is WTIA?", locale: "en"} as never));
+      expect(createTools.mock.calls[0]?.[0]).not.toHaveProperty("memberActions");
+    }
+    expect(memberActions).not.toHaveBeenCalled();
+  });
+});
