@@ -1,0 +1,10 @@
+# Text files are stored with LF and checked out with LF on every platform.
+#
+# The repository has always been LF, but core.autocrlf=true (the Git for Windows default)
+# rewrote the working tree to CRLF on Windows. Tests that hash or match file bytes
+# (og-route wordmark, wisetech-tokens CSS, exco-roster source fences) then failed locally
+# while passing on Linux CI, so every local run on Windows reported the same failures.
+* text=auto eol=lf
+
+# Exported evidence spreadsheets were committed with CRLF; keep their bytes exactly.
+*.csv -text
