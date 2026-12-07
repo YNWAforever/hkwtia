@@ -103,6 +103,8 @@ export type ConciergeTurnInput = Readonly<{
   trigger: "web" | "whatsapp";
   confirmedContactEmail?: string;
   fallbackContactEmail?: string;
+  /** The caller can render member-action cards; without it no prepare tool is offered. */
+  actionCards?: boolean;
   abortSignal?: AbortSignal;
 }>;
 
@@ -297,7 +299,7 @@ export function createConciergeService(
               conversation.id,
             ),
           );
-          const memberActionPort = actor.profileId !== null && input.trigger === "web"
+          const memberActionPort = actor.profileId !== null && input.trigger === "web" && input.actionCards === true
             ? dependencies.memberActions?.(actor) ?? null
             : null;
           tools = dependencies.createTools({

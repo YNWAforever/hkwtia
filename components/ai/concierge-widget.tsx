@@ -444,6 +444,8 @@ export function ConciergeWidget({
             ? {contactEmail: contactEmail.trim()}
             : {}),
           ...(turnstileToken ? {turnstileToken} : {}),
+          // Only a widget that can show action cards asks for the prepare tools.
+          ...(memberActionLabels ? {actionCards: true} : {}),
           message: normalized,
           locale,
         }),

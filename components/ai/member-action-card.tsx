@@ -238,9 +238,19 @@ export function MemberActionCardView({card, labels, locale, contextCompanyId, cu
         {status}
       </p>
       {phase.kind === "unknown" || phase.kind === "in_progress" ? (
-        <Button type="button" size="sm" variant="outline" className="mt-2 min-h-11" onClick={checkStatus}>
-          {labels.checkStatus}
-        </Button>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {phase.kind === "unknown" ? (
+            // Same request id as the first click: if the write landed, the server
+            // returns its receipt; if a transient failure stopped it before the
+            // write, this runs it again. It can never send twice.
+            <Button type="button" size="sm" className="min-h-11" onClick={confirm}>
+              {labels.retry}
+            </Button>
+          ) : null}
+          <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={checkStatus}>
+            {labels.checkStatus}
+          </Button>
+        </div>
       ) : null}
       {phase.kind === "committed" && preview.kind === "supplement_response" ? (
         <a className="mt-2 inline-flex min-h-11 items-center text-sm text-primary underline" href={localizedPath(locale, `/portal/applications/${preview.applicationId}`)}>

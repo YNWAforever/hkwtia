@@ -92,6 +92,23 @@ describe("member action cards", () => {
     expect(sent).toEqual({intentId: INTENT, expectedPayloadHash: "c".repeat(64), requestId: expect.stringMatching(/^[0-9a-f-]{36}$/)});
   });
 
+  it("retry an unknown confirm with the same request id, so a transient failure is not a dead end", async () => {
+    actions.confirmMemberAction
+      .mockResolvedValueOnce({status: "unknown", intentId: INTENT})
+      .mockResolvedValueOnce({
+        status: "committed",
+        receipt: {intentId: INTENT, operationId: "op", kind: "support_request", committedAt: "2026-12-07T10:01:00.000Z", reference: {type: "support_request", id: "abcdef12-0000-4000-8000-000000000000"}},
+      });
+    view(support);
+    fireEvent.click(screen.getByRole("button", {name: labels.confirm}));
+    await screen.findByText(labels.unknown);
+    fireEvent.click(screen.getByRole("button", {name: labels.retry}));
+    await screen.findByText(labels.committed.replace("{reference}", "ABCDEF12"));
+    expect(actions.confirmMemberAction).toHaveBeenCalledTimes(2);
+    const [[first], [second]] = actions.confirmMemberAction.mock.calls as [[{requestId: string}], [{requestId: string}]];
+    expect(second.requestId).toBe(first.requestId);
+  });
+
   it("refuse to confirm after the member switched company, without calling the server", async () => {
     view(support, () => "66666666-6666-4666-8666-666666666666");
     fireEvent.click(screen.getByRole("button", {name: labels.confirm}));

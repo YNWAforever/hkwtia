@@ -23,6 +23,7 @@ export type MemberActionCardLabels = Readonly<{
   cancelled: string;
   unknown: string;
   checkStatus: string;
+  retry: string;
   inProgress: string;
   contextChanged: string;
   disabled: string;

@@ -5387,6 +5387,7 @@
     "cancelled": "Cancelled. Nothing was sent.",
     "unknown": "We could not confirm whether this went through. Check the status before trying again.",
     "checkStatus": "Check status",
+    "retry": "Try again (it won't be sent twice)",
     "inProgress": "This is already being sent from another window. Check the status in a moment.",
     "contextChanged": "You switched to a different company after this was prepared, so it can no longer be confirmed here.",
     "disabled": "This feature is switched off at the moment. Nothing was sent.",
