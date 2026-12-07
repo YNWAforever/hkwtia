@@ -624,7 +624,7 @@ describe("Concierge member-action pilot (R3)", () => {
     const deps = dependencies({memberActions: () => port, createTools: preparingTools});
     const turn = await createConciergeService(deps).startTurn({
       owner: OWNER, profileId: OWNER.profileId, conversationId: CONVERSATION_ID,
-      message: "What is WTIA?", locale: "en", trigger: "web",
+      message: "What is WTIA?", locale: "en", trigger: "web", actionCards: true,
     });
     const done = (await eventsOf(turn)).at(-1);
     expect(done).toMatchObject({event: "done", data: {actions: [card]}});
@@ -634,16 +634,19 @@ describe("Concierge member-action pilot (R3)", () => {
     const runtime = runtimeDouble(finish({status: "escalated", code: "low_confidence"}), ["I will ask staff."]);
     const deps = dependencies({memberActions: () => port, createTools: preparingTools, getRuntime: vi.fn(() => runtime.runtime)});
     const turn = await createConciergeService(deps).startTurn({
-      owner: OWNER, profileId: OWNER.profileId, message: "Unclear fact", locale: "en", trigger: "web",
+      owner: OWNER, profileId: OWNER.profileId, message: "Unclear fact", locale: "en", trigger: "web", actionCards: true,
     });
     expect((await eventsOf(turn)).at(-1)).toEqual({event: "done", data: {citations: [], escalationId: "WTIA-task-1"}});
   });
 
-  it("offers no member-action port to anonymous or WhatsApp turns", async () => {
+  it("offers no member-action port to anonymous, WhatsApp or card-less turns", async () => {
     const memberActions = vi.fn(() => port);
     for (const input of [
-      {owner: {kind: "anonymous" as const, ownerHash: "a".repeat(64)}, profileId: null, trigger: "web" as const},
-      {owner: OWNER, profileId: OWNER.profileId, trigger: "whatsapp" as const},
+      {owner: {kind: "anonymous" as const, ownerHash: "a".repeat(64)}, profileId: null, trigger: "web" as const, actionCards: true},
+      {owner: OWNER, profileId: OWNER.profileId, trigger: "whatsapp" as const, actionCards: true},
+      // A signed-in member on a surface that cannot show cards (the public
+      // widget): offering the tools there would prepare previews nobody sees.
+      {owner: OWNER, profileId: OWNER.profileId, trigger: "web" as const},
     ]) {
       const createTools = vi.fn((_context: Parameters<ConciergeServiceDependencies["createTools"]>[0]) => ({}));
       const deps = dependencies({memberActions, createTools});

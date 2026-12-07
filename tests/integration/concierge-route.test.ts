@@ -166,6 +166,16 @@ describe("Concierge SSE route", () => {
     expect(response.status).toBe(400);
   });
 
+  it("passes the card-surface flag through only when the widget sends it, and only as true", async () => {
+    const deps = routeDependencies({getActor: vi.fn(async () => ({profileId: "profile-1"}))});
+    await createConciergePostHandler(deps)(request({message: "Hello", locale: "en", actionCards: true}));
+    await createConciergePostHandler(deps)(request({message: "Hello", locale: "en"}));
+    expect(deps.service.startTurn).toHaveBeenNthCalledWith(1, expect.objectContaining({actionCards: true}));
+    expect(deps.service.startTurn).toHaveBeenNthCalledWith(2, expect.not.objectContaining({actionCards: expect.anything()}));
+    const refused = await createConciergePostHandler(deps)(request({message: "Hello", locale: "en", actionCards: false}));
+    expect(refused.status).toBe(400);
+  });
+
   it("keeps the request schema strict for unknown fields", async () => {
     const response = await createConciergePostHandler(routeDependencies())(
       request({message: "Hello", locale: "en", unexpected: "value"}),

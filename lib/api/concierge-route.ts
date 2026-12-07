@@ -63,6 +63,11 @@ export const conciergeRequestSchema = z.object({
   locale: z.enum(["en", "zh-HK"]),
   website: z.string().max(0).optional(),
   turnstileToken: z.string().max(4096).optional(),
+  // R3 pilot: the widget sends this only on a surface that can show action
+  // cards (the portal). Without it the prepare tools are not offered, so the
+  // model never prepares a preview the member has no way to see or confirm.
+  // A client that claims it falsely only hides its own previews.
+  actionCards: z.literal(true).optional(),
 }).strict();
 
 /**
@@ -267,6 +272,7 @@ export function createConciergePostHandler(
           : {confirmedContactEmail: actor.contactEmail}),
         locale: parsed.locale,
         trigger: "web",
+        ...(parsed.actionCards ? {actionCards: true} : {}),
         abortSignal: request.signal,
       });
       return sseResponse(turn, newCookie);

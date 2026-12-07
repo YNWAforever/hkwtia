@@ -237,6 +237,8 @@ describe("ConciergeWidget", () => {
 
     const firstBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
     expect(firstBody).toMatchObject({contactEmail: "person@example.com"});
+    // No card labels (the public surface): the widget must not ask for prepare tools.
+    expect(firstBody).not.toHaveProperty("actionCards");
     expect(screen.queryByText("person@example.com")).not.toBeInTheDocument();
 
     expect(await screen.findByText("<img src=x onerror=alert(1)>Hello WTIA")).toBeVisible();
@@ -480,5 +482,25 @@ describe("ConciergeWidget", () => {
     expect(launcher).not.toHaveClass("fixed", "z-40");
     expect(launcher.className).not.toMatch(/bottom-\[calc\(1rem/);
     expect(launcher.className).not.toMatch(/right-\[calc\(1rem/);
+  });
+});
+
+describe("ConciergeWidget action-card surface (R3)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("asks for the prepare tools only when it can render action cards", async () => {
+    const {default: en} = await import("@/messages/en.json");
+    const fetchMock = vi.fn(async () => sseResponse([
+      `event: meta\ndata: {"conversationId":"${CONVERSATION_ID}","runId":"${RUN_ID}"}\n\n`,
+      'event: delta\ndata: {"text":"Hi"}\n\n',
+      'event: done\ndata: {"citations":[],"escalationId":null}\n\n',
+    ]));
+    vi.stubGlobal("fetch", fetchMock);
+    const memberActionLabels = (en as unknown as {MemberActions: NonNullable<Parameters<typeof ConciergeWidget>[0]["memberActionLabels"]>}).MemberActions;
+    render(<ConciergeWidget locale="en" labels={labels} memberActionLabels={memberActionLabels} />);
+    await openWidget();
+    submit();
+    await screen.findByText("Hi");
+    expect(JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toMatchObject({actionCards: true});
   });
 });
