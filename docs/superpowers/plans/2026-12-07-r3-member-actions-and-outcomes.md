@@ -76,6 +76,25 @@ version, status derived from actions (saved / in_progress / completed), timestam
 - Company scope is limited to owner/admin. A plain seat neither reads nor writes company outcomes.
   Personal scope works for members with no company.
 
+### As built (PR 2)
+
+Where the build differs from the sketch above:
+
+- Table `member_outcomes` (migration 0074) uses `created_by` for the creator, has no `kind` or
+  `source_refs` column (one kind exists; sources are the free-text `assumptions`), and stores
+  `request_id` with a unique index on (created_by, request_id) — that index is the idempotency.
+  A check constraint holds the actions array to 1–3 entries.
+- Ticking an action takes no requestId: the version guard already makes a retry safe. A retried
+  tick whose change already landed returns `updated`, not a conflict.
+- Saves and ticks write an `audit_events` row in the same transaction (shape only: scope, count,
+  status, version — never the member's own words).
+- `save_outcome` and the concierge tool `prepare_outcome_plan` are personal scope only. The
+  `/portal/outcomes` page and the dashboard section are personal only too. The service and store
+  already handle company scope and are tested for it; company plans need their own confirmation
+  copy before they get a UI.
+- `/portal/outcomes` returns 404 while `HKWTIA_MEMBER_ACTIONS_ENABLED` is off, and the dashboard
+  section is not rendered at all.
+
 ## Not in this phase
 
 - A real-provider evaluation of the concierge choosing the tool. Unit tests use a fake runtime; the

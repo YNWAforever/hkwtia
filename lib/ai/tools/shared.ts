@@ -20,6 +20,7 @@ export type ConciergeToolName =
   | "escalate"
   | "get_open_supplements"
   | "prepare_support_request"
+  | "prepare_outcome_plan"
   | "prepare_supplement_response";
 
 export type ConciergeToolAuditEvent = Readonly<{

@@ -5437,5 +5437,46 @@
       "rate_limited": "短時間內預覽次數過多，請稍候幾分鐘。",
       "generic": "發生錯誤，沒有發送任何內容。"
     }
+  },
+  "MemberOutcomes": {
+    "eyebrow": "會員專區",
+    "title": "我的計劃",
+    "lead": "你在這裡寫下或與助理一起準備並儲存的簡短計劃。每個計劃最多三項行動，完成後逐項剔選。",
+    "empty": "尚未儲存任何計劃。你可以在下方撰寫，或請助理準備一個讓你檢查後儲存。",
+    "loadError": "暫時未能載入你的計劃，請稍後再試。",
+    "older": "顯示較早的計劃",
+    "status": {
+      "saved": "未開始",
+      "in_progress": "進行中",
+      "completed": "已完成"
+    },
+    "doneWhen": "完成標準：{text}",
+    "owner": " · 負責人：{name}",
+    "dueOn": " · 限期 {date}",
+    "assumptions": "有待確認的假設",
+    "actionsLegend": "行動",
+    "updating": "正在儲存…",
+    "staleVersion": "此計劃已在另一個視窗更改，現已顯示最新版本；如仍需要，請再次剔選。",
+    "updateFailed": "未能儲存這項更改，請再試一次。",
+    "form": {
+      "heading": "撰寫計劃",
+      "title": "計劃標題",
+      "brief": "你想達成甚麼（選填）",
+      "actionLegend": "行動 {n}",
+      "actionTitle": "要做甚麼",
+      "actionDoneWhen": "怎樣才算完成",
+      "addAction": "加入另一項行動",
+      "removeAction": "移除這項行動",
+      "save": "儲存計劃",
+      "saving": "正在儲存…",
+      "saved": "計劃已儲存。",
+      "invalid": "請為計劃填寫標題，並為每項行動填寫要做甚麼及怎樣才算完成。",
+      "failed": "未能儲存計劃，沒有任何內容被儲存，請再試一次。"
+    },
+    "dashboard": {
+      "heading": "你的計劃",
+      "viewAll": "查看所有計劃",
+      "start": "撰寫計劃"
+    }
   }
 }

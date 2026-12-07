@@ -185,7 +185,10 @@ const TIER_BENEFITS = {
 // AiTransparency.sections[0] (no WhatsApp promise while no number is configured),
 // the Larry Lam LinkedIn url (tracking
 // query dropped), Committees.emptyBiography (removed) and Partners.unavailable (added).
-const NON_ALLOWLIST_FINGERPRINT = "c421b5e4f724e845697381885ba52beefcd9642e4939c29228ef146be164227f";
+// Re-locked for R3 (2026-12-07): additions only — the MemberActions and MemberOutcomes namespaces
+// and Admin.tasks.memberSupport*. No existing value changed; locale parity for the new namespaces is
+// pinned in member-action-card.test.tsx and member-outcomes-ui.test.tsx.
+const NON_ALLOWLIST_FINGERPRINT = "c19568ae15c8017378f8dfd6ca4db6fa40eeafd6674b24246b8c7234d550e512";
 
 type MessageTree = Record<string, unknown>;
 
