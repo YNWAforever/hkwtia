@@ -3743,6 +3743,7 @@
       }
     },
     "tasks": {
+      "memberSupport": "會員查詢",
       "eyebrow": "升級個案",
       "title": "員工任務",
       "description": "等待真人處理的禮賓轉介及自動化跟進。",
@@ -5384,5 +5385,58 @@
     "conflict": "要求已變更，請重新載入。",
     "unknown": "結果未明，重試前請查核操作收據。",
     "receipt": "操作收據"
+  },
+  "MemberActions": {
+    "previewTitle": {
+      "supplement_response": "回覆補交文件要求",
+      "support_request": "向商會職員發送訊息",
+      "save_outcome": "儲存此計劃"
+    },
+    "notSentYet": "尚未發送任何內容。請核對資料，然後確認。",
+    "validUntil": "此預覽有效至{time}。",
+    "scopePersonal": "個人",
+    "scopeCompany": "公司",
+    "topic": "主題",
+    "topics": {
+      "application": "會籍申請",
+      "billing": "帳單及付款",
+      "events": "活動及門票",
+      "account": "帳戶及登入",
+      "other": "其他"
+    },
+    "message": "訊息",
+    "answer": "你的回覆",
+    "link": "連結：{url}",
+    "actionDoneWhen": "完成條件：{text}",
+    "confirm": "確認",
+    "confirming": "發送中…",
+    "cancel": "取消",
+    "committed": "已完成。參考編號：{reference}。",
+    "viewApplication": "查看申請",
+    "viewOutcomes": "查看我的計劃",
+    "cancelled": "已取消，沒有發送任何內容。",
+    "unknown": "未能確認是否已發送。請先查看狀態，再決定是否重試。",
+    "retry": "再試一次（不會重複發送）",
+    "checkStatus": "查看狀態",
+    "inProgress": "此項目正由另一個視窗發送中，請稍後查看狀態。",
+    "contextChanged": "準備此項目後你已切換至另一間公司，因此不能在這裡確認。",
+    "disabled": "此功能暫時關閉，沒有發送任何內容。",
+    "errors": {
+      "forbidden": "你目前登入的帳戶不能確認此項目。",
+      "invalid_input": "部分資料缺漏或無效。請讓助理重新準備。",
+      "unsupported_kind": "助理不能在這裡處理此操作。",
+      "unsupported_scope": "此操作不適用於公司。",
+      "kind_unavailable": "此功能暫時關閉，沒有發送任何內容。",
+      "not_found": "找不到此預覽，它可能屬於另一個帳戶。",
+      "expired": "此預覽已過期。請讓助理重新準備。",
+      "payload_changed": "預覽顯示後資料已有改動。請讓助理重新準備。",
+      "scope_changed": "你已不再管理此項目所屬的公司。",
+      "stale_version": "此要求在預覽後已更新。請重新開啟以查看最新版本。",
+      "invalid_state": "此項目在目前狀態下已不能發送。",
+      "already_closed": "此預覽已被取消。",
+      "duplicate_open_request": "你在此主題已有一個未處理的查詢，職員會回覆該查詢。",
+      "rate_limited": "短時間內預覽次數過多，請稍候幾分鐘。",
+      "generic": "發生錯誤，沒有發送任何內容。"
+    }
   }
 }

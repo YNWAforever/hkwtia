@@ -36,6 +36,8 @@ type Labels = Readonly<{
   applicationCase?: string;
   openApplicationCase?: string;
   caseNextActions?: Readonly<Record<string, string>>;
+  memberSupport?: string;
+  memberSupportTopics?: Readonly<Record<string, string>>;
 }>;
 
 function taskSummary(task: OpenStaffTask, labels: Labels): string {
@@ -45,6 +47,8 @@ function taskSummary(task: OpenStaffTask, labels: Labels): string {
       labels.supportCase ??
       labels.summary
     );
+  if (task.kind === "member_support_request")
+    return labels.memberSupportTopics?.[task.summaryCode] ?? labels.summary;
   if (task.kind === "membership_application")
     return (
       labels.caseNextActions?.[task.summaryCode] ??
@@ -133,7 +137,9 @@ export function TaskTable({
                         ? (labels.supportCase ?? labels.kind)
                         : task.kind === "membership_application"
                           ? (labels.applicationCase ?? labels.kind)
-                          : task.kind}
+                          : task.kind === "member_support_request"
+                            ? (labels.memberSupport ?? labels.kind)
+                            : task.kind}
                 </td>
                 <td className="p-3">
                   <div>{taskSummary(task, labels)}</div>
@@ -154,6 +160,12 @@ export function TaskTable({
                   ) : null}
                   {notice ? (
                     <div className="text-muted-foreground">{notice}</div>
+                  ) : null}
+                  {/* The member's own words, confirmed by them from a preview card. */}
+                  {task.kind === "member_support_request" && task.context.handoffNote ? (
+                    <p className="mt-1 whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">
+                      {task.context.handoffNote}
+                    </p>
                   ) : null}
                   {task.context.orderId ? (
                     <div className="text-muted-foreground">

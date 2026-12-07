@@ -28,6 +28,8 @@ import type {
 } from "@/lib/ai/tools/registry";
 import type {ConciergeToolRepositories} from "@/lib/db/repos/agent-tools";
 import type {ConversationOwner} from "@/lib/db/repos/conversations";
+import type {ConciergeMemberActionPort} from "@/lib/ai/tools/member-actions";
+import type {MemberActionCard} from "@/lib/member-actions/types";
 
 type Conversation = Readonly<{
   id: string;
@@ -84,6 +86,9 @@ export type ConciergeServiceDependencies = Readonly<{
   getEmbedding: () => EmbeddingAdapter;
   createTools: (context: ConciergeToolContext) => AgentToolSet;
   audit: (event: ConciergeToolAuditEvent) => Promise<void>;
+  /** R3 pilot. Returns the prepare/read port for a signed-in web turn, or null
+   * when member actions are off; absent means off. */
+  memberActions?: (actor: ConciergeAgentActor) => Omit<ConciergeMemberActionPort, "onPrepared"> | null;
   getApprovedFacts?: (input: Readonly<{actor: ConciergeAgentActor; locale: ConciergeLocale; conversationId: string; citations: readonly AgentCitation[]; asOf: Date}>) => Promise<ApprovedFactPack>;
   createRunId?: () => string;
   now?: () => Date;
@@ -98,6 +103,8 @@ export type ConciergeTurnInput = Readonly<{
   trigger: "web" | "whatsapp";
   confirmedContactEmail?: string;
   fallbackContactEmail?: string;
+  /** The caller can render member-action cards; without it no prepare tool is offered. */
+  actionCards?: boolean;
   abortSignal?: AbortSignal;
 }>;
 
@@ -112,6 +119,8 @@ export type ConciergeSseEvent =
     data: Readonly<{
       citations: readonly AgentCitation[];
       escalationId: string | null;
+      /** Preview cards prepared this turn, awaiting the member's own confirm. */
+      actions?: readonly MemberActionCard[];
     }>;
   }>
   | Readonly<{event: "disabled"; data: Readonly<{taskId: string}>}>
@@ -277,6 +286,7 @@ export function createConciergeService(
         throw error;
       }
       let tools: AgentToolSet = {};
+      const preparedActions: MemberActionCard[] = [];
       let messages: AgentMessage[] = [{
         role: "user",
         content: input.message,
@@ -289,8 +299,14 @@ export function createConciergeService(
               conversation.id,
             ),
           );
+          const memberActionPort = actor.profileId !== null && input.trigger === "web" && input.actionCards === true
+            ? dependencies.memberActions?.(actor) ?? null
+            : null;
           tools = dependencies.createTools({
             actor,
+            ...(memberActionPort === null
+              ? {}
+              : {memberActions: {...memberActionPort, onPrepared: (card) => preparedActions.push(card)}}),
             locale,
             repositories: dependencies.agentTools as ConciergeToolRepositories,
             embedding: dependencies.getEmbedding(),
@@ -499,9 +515,14 @@ export function createConciergeService(
             );
             completed = true;
             requireActiveTurn();
+            // A refused or escalated turn shows no card: its text no longer
+            // describes the preview, and an unconfirmed intent simply expires.
+            const actions = effectiveFinish.status === "completed" && !lowConfidence && !refused
+              ? preparedActions
+              : [];
             yield {
               event: "done",
-              data: {citations, escalationId},
+              data: {citations, escalationId, ...(actions.length > 0 ? {actions: [...actions]} : {})},
             };
           } catch (error) {
             await runtimeTurn.fail(error);

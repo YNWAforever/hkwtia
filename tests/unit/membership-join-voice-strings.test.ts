@@ -20,7 +20,9 @@ import zh from "@/messages/zh-HK.json";
  * English tagline joins Hong and Kong with a non-breaking space. It moved
  * again for the CPAI correction (removed programmes audience, issuer, and
  * course-partner labels; replaced the automatic certificate line), and was
- * re-locked after merging main (#235, then #236) into that branch.
+ * re-locked after merging main (#235, then #236) into that branch. It moved
+ * again for R3 member actions, which only ADDED keys (the MemberActions bundle
+ * and Admin.tasks.memberSupport) and changed no existing string.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -183,7 +185,10 @@ const TIER_BENEFITS = {
 // AiTransparency.sections[0] (no WhatsApp promise while no number is configured),
 // the Larry Lam LinkedIn url (tracking
 // query dropped), Committees.emptyBiography (removed) and Partners.unavailable (added).
-const NON_ALLOWLIST_FINGERPRINT = "082e0392c5cf6cb2814c1b96e85e6ae5bfed58ee644f0317d0910f089722cd92";
+// Re-locked for R3 (2026-12-07): additions only — the MemberActions namespace (including its
+// retry label) and Admin.tasks.memberSupport*. No existing value changed; locale parity for the
+// new namespace is pinned in member-action-card.test.tsx.
+const NON_ALLOWLIST_FINGERPRINT = "5c9e65388fe0abf62d77b085ba94ad74fd56257a38bdaaaec0c1938a40cb5142";
 
 type MessageTree = Record<string, unknown>;
 

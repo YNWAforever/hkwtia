@@ -6,10 +6,13 @@ import {usePathname} from "next/navigation";
 import {type FormEvent, useEffect, useId, useRef, useState} from "react";
 
 import {ConciergeLauncher} from "@/components/ai/concierge-launcher";
+import {MemberActionCardView, parseMemberActionCards} from "@/components/ai/member-action-card";
 import {Button} from "@/components/ui/button";
 import {Arrow} from "@/components/wt/arrow";
 import type {ConciergeLabels} from "@/lib/ai/concierge-labels";
 import {CONCIERGE_OPEN_EVENT} from "@/lib/ai/concierge-open";
+import type {MemberActionCardLabels} from "@/lib/member-actions/labels";
+import type {MemberActionCard} from "@/lib/member-actions/types";
 import {type ConciergePrompts, resolveConciergePromptSection} from "@/lib/ai/concierge-prompts";
 import {localizedPath} from "@/lib/urls";
 import {cn} from "@/lib/utils";
@@ -29,7 +32,17 @@ type TranscriptMessage = Readonly<{
   runId?: string;
   citations?: readonly Citation[];
   escalationId?: string | null;
+  /** R3 preview cards, each confirmable only by the member's own click. */
+  actions?: readonly MemberActionCard[];
+  actionContextCompanyId?: string;
 }>;
+
+/** The portal company context (`?companyId=`), read from the address bar rather
+ * than useSearchParams: this widget is also prerendered on static public pages. */
+function currentPortalCompanyId(): string {
+  if (typeof window === "undefined") return "";
+  return new URLSearchParams(window.location.search).get("companyId") ?? "";
+}
 
 type ErrorState = Readonly<{
   message: string;
@@ -74,6 +87,8 @@ export type ConciergeWidgetProps = Readonly<{
    */
   prompts?: ConciergePrompts;
   transparencyLabel?: string;
+  /** Present only in the portal while the R3 pilot is on; absent means cards never render. */
+  memberActionLabels?: MemberActionCardLabels;
 }>;
 
 const TURNSTILE_SCRIPT_SRC =
@@ -228,6 +243,7 @@ export function ConciergeWidget({
   turnstileSiteKey,
   prompts,
   transparencyLabel,
+  memberActionLabels,
   initialOpen = false,
   initialInvoker = null,
 }: ConciergeWidgetProps) {
@@ -393,6 +409,9 @@ export function ConciergeWidget({
     activeControllerRef.current = controller;
     const sequence = ++sequenceRef.current;
     const assistantId = `concierge-assistant-${sequence}`;
+    // Context epoch: cards that arrive after the member switched company are
+    // dropped, so a late result can never appear under the new company.
+    const companyAtStart = currentPortalCompanyId();
     let runId: string | undefined;
     let errorEscalationId: string | undefined;
     let terminal = false;
@@ -425,6 +444,8 @@ export function ConciergeWidget({
             ? {contactEmail: contactEmail.trim()}
             : {}),
           ...(turnstileToken ? {turnstileToken} : {}),
+          // Only a widget that can show action cards asks for the prepare tools.
+          ...(memberActionLabels ? {actionCards: true} : {}),
           message: normalized,
           locale,
         }),
@@ -452,9 +473,13 @@ export function ConciergeWidget({
           }));
         } else if (event === "done") {
           terminal = true;
+          const actions = memberActionLabels && currentPortalCompanyId() === companyAtStart
+            ? parseMemberActionCards(input.actions)
+            : [];
           updateAssistant(assistantId, (assistant) => ({
             ...assistant,
             ...(runId ? {runId} : {}),
+            ...(actions.length > 0 ? {actions, actionContextCompanyId: companyAtStart} : {}),
             citations: citations(input.citations),
             escalationId: typeof input.escalationId === "string"
               ? input.escalationId
@@ -676,6 +701,18 @@ export function ConciergeWidget({
                       </p>
                     </div>
                   ) : null}
+                  {memberActionLabels && message.actions?.length
+                    ? message.actions.map((card) => (
+                      <MemberActionCardView
+                        key={card.intentId}
+                        card={card}
+                        labels={memberActionLabels}
+                        locale={locale}
+                        contextCompanyId={message.actionContextCompanyId ?? ""}
+                        currentCompanyId={currentPortalCompanyId}
+                      />
+                    ))
+                    : null}
                   {message.citations?.length ? (
                     <div className="mt-3 border-t border-border pt-3">
                       <p className="text-xs font-semibold">{labels.sources}</p>

@@ -83,6 +83,12 @@ For Stripe test-mode acceptance work, use test-mode values for `STRIPE_TEST_SECR
   per-attempt deduplication, send claims/timeouts, provider field bounds,
   and transactional audit records. Unsupported audience filters must fail
   closed, never widen a recipient set.
+- Member actions (R3, `lib/member-actions/`): the concierge may only
+  *prepare* an intent; confirming is always the member's own server action.
+  Handlers must be idempotent on the intent, and a kind is registered only
+  once its service and tests exist. Everything sits behind
+  `HKWTIA_MEMBER_ACTIONS_ENABLED`. Plan:
+  `docs/superpowers/plans/2026-12-07-r3-member-actions-and-outcomes.md`.
 - Existing database isolation, test-mode, approval and verification
   requirements above remain mandatory. A plan, mocked provider result or
   skipped acceptance check is not live acceptance evidence.

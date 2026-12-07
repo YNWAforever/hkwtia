@@ -9,6 +9,7 @@ import { APPLICATION_NEXT_ACTIONS } from "@/lib/admin/application-case-types";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { TaskTable } from "@/components/admin/task-table";
+import { SUPPORT_TOPICS } from "@/lib/member-actions/types";
 import type { AppLocale } from "@/i18n/routing";
 import { listOpenTasks } from "@/lib/admin/inbox";
 import { requireAdminPageActor } from "@/lib/admin/page-auth";
@@ -29,6 +30,10 @@ export default async function AdminTasksPage({ params,searchParams }: Props) {
   const caseT = await getTranslations({
     locale,
     namespace: "Admin.applicationCase",
+  });
+  const memberActionsT = await getTranslations({
+    locale,
+    namespace: "MemberActions",
   });
   const header = (
     <header className="space-y-3">
@@ -86,6 +91,13 @@ export default async function AdminTasksPage({ params,searchParams }: Props) {
             ]),
           ),
           applicationCase: caseT("title"),
+          memberSupport: t("memberSupport"),
+          memberSupportTopics: Object.fromEntries(
+            SUPPORT_TOPICS.map((topic) => [
+              `member_support_${topic}`,
+              memberActionsT(`topics.${topic}`),
+            ]),
+          ),
           openApplicationCase: caseT("open"),
           caseNextActions: Object.fromEntries(
             APPLICATION_NEXT_ACTIONS.map((key) => [

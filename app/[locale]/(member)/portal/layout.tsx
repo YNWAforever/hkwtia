@@ -13,6 +13,8 @@ import "../../../styles/wisetech-experience.css";
 import "../../../styles/wisetech-portal.css";
 
 import {ConciergeWidget} from "@/components/ai/concierge-widget";
+import {memberActionsEnabled} from "@/lib/member-actions/flag";
+import type {MemberActionCardLabels} from "@/lib/member-actions/labels";
 import {PortalNavigation, type PortalNavGroup} from "@/components/portal/portal-navigation";
 import {PortalShell} from "@/components/portal/portal-shell";
 import {portalNavigationGroups} from "@/config/internal-navigation";
@@ -84,6 +86,10 @@ export default async function PortalLayout({children, params}: Props) {
     getPortalNavigationAccess(actor),
   ]);
   const conciergeLabels = localizeConcierge((key) => concierge.raw(key));
+  // R3 pilot: without these labels the widget renders no action cards at all.
+  const memberActionLabels = memberActionsEnabled()
+    ? (messages as unknown as {MemberActions: MemberActionCardLabels}).MemberActions
+    : undefined;
   const {turnstileSiteKey} = publicEnv();
   const groups: readonly PortalNavGroup[] = portalNavigationGroups.map((group) => ({
     id: group.id,
@@ -131,6 +137,7 @@ export default async function PortalLayout({children, params}: Props) {
       <ConciergeWidget
         locale={locale}
         labels={conciergeLabels}
+        {...(memberActionLabels === undefined ? {} : {memberActionLabels})}
         {...(turnstileSiteKey === undefined ? {} : {turnstileSiteKey})}
       />
     </NextIntlClientProvider>

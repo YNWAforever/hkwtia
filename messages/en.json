@@ -3741,6 +3741,7 @@
       }
     },
     "tasks": {
+      "memberSupport": "Member support request",
       "eyebrow": "Escalations",
       "title": "Staff tasks",
       "description": "Concierge hand-offs and automation follow-ups waiting for a person.",
@@ -5354,5 +5355,58 @@
     "conflict": "This request changed. Reload before trying again.",
     "unknown": "Outcome unknown. Check the operation receipt before retrying.",
     "receipt": "Operation receipt"
+  },
+  "MemberActions": {
+    "previewTitle": {
+      "supplement_response": "Reply to a document request",
+      "support_request": "Message to WTIA staff",
+      "save_outcome": "Save this plan"
+    },
+    "notSentYet": "Nothing has been sent yet. Check the details, then confirm.",
+    "validUntil": "This preview is valid until {time}.",
+    "scopePersonal": "For you",
+    "scopeCompany": "For your company",
+    "topic": "Topic",
+    "topics": {
+      "application": "Membership application",
+      "billing": "Billing and payment",
+      "events": "Events and tickets",
+      "account": "Account and sign-in",
+      "other": "Something else"
+    },
+    "message": "Message",
+    "answer": "Your answer",
+    "link": "Link: {url}",
+    "actionDoneWhen": "Done when: {text}",
+    "confirm": "Confirm",
+    "confirming": "Sending…",
+    "cancel": "Cancel",
+    "committed": "Done. Your reference is {reference}.",
+    "viewApplication": "View application",
+    "viewOutcomes": "View my plans",
+    "cancelled": "Cancelled. Nothing was sent.",
+    "unknown": "We could not confirm whether this went through. Check the status before trying again.",
+    "checkStatus": "Check status",
+    "retry": "Try again (it won't be sent twice)",
+    "inProgress": "This is already being sent from another window. Check the status in a moment.",
+    "contextChanged": "You switched to a different company after this was prepared, so it can no longer be confirmed here.",
+    "disabled": "This feature is switched off at the moment. Nothing was sent.",
+    "errors": {
+      "forbidden": "You can't confirm this from the account you are signed in with.",
+      "invalid_input": "Some details are missing or not valid. Ask the assistant to prepare it again.",
+      "unsupported_kind": "The assistant can't do that here.",
+      "unsupported_scope": "This can't be done for a company.",
+      "kind_unavailable": "This is switched off at the moment. Nothing was sent.",
+      "not_found": "We couldn't find this preview. It may belong to another account.",
+      "expired": "This preview has expired. Ask the assistant to prepare it again.",
+      "payload_changed": "The details changed after the preview was shown. Ask the assistant to prepare it again.",
+      "scope_changed": "You no longer manage the company this was prepared for.",
+      "stale_version": "The request was updated after this preview was made. Open it again to see the latest version.",
+      "invalid_state": "This can no longer be sent in its current state.",
+      "already_closed": "This preview was already cancelled.",
+      "duplicate_open_request": "You already have an open request on this topic. Staff will reply to that one.",
+      "rate_limited": "Too many previews in a short time. Please wait a few minutes.",
+      "generic": "Something went wrong. Nothing was sent."
+    }
   }
 }

@@ -22,6 +22,9 @@ import {
   m4aAcceptanceOrigin,
 } from "@/lib/ai/m4a-acceptance-boundary";
 import {createConciergeTools} from "@/lib/ai/tools/registry";
+import {createOpenSupplementLister} from "@/lib/db/repos/member-action-intents";
+import {createMemberActionBinding} from "@/lib/member-actions/binding";
+import {memberActionsEnabled} from "@/lib/member-actions/flag";
 import {getActor} from "@/lib/auth/actor";
 import {aiEnv, appEnv} from "@/lib/config/env";
 import {agentRunsRepository} from "@/lib/db/repos/agent-runs";
@@ -60,6 +63,11 @@ export const conciergeRequestSchema = z.object({
   locale: z.enum(["en", "zh-HK"]),
   website: z.string().max(0).optional(),
   turnstileToken: z.string().max(4096).optional(),
+  // R3 pilot: the widget sends this only on a surface that can show action
+  // cards (the portal). Without it the prepare tools are not offered, so the
+  // model never prepares a preview the member has no way to see or confirm.
+  // A client that claims it falsely only hides its own previews.
+  actionCards: z.literal(true).optional(),
 }).strict();
 
 /**
@@ -264,6 +272,7 @@ export function createConciergePostHandler(
           : {confirmedContactEmail: actor.contactEmail}),
         locale: parsed.locale,
         trigger: "web",
+        ...(parsed.actionCards ? {actionCards: true} : {}),
         abortSignal: request.signal,
       });
       return sseResponse(turn, newCookie);
@@ -350,6 +359,18 @@ async function productionHandler(request: Request): Promise<Response> {
       createOpenAIEmbeddingAdapter(env.openaiApiKey ?? ""),
     createTools: createConciergeTools,
     audit: async () => undefined,
+    // R3 pilot: prepare-only. The profile comes from the route's own session
+    // lookup (the agent actor), never from the model's tool input.
+    memberActions: (actor) => {
+      if (!memberActionsEnabled() || actor.profileId === null) return null;
+      const profileId = actor.profileId;
+      const listOpen = createOpenSupplementLister();
+      const binding = createMemberActionBinding();
+      return {
+        prepare: (input) => binding.prepare({profileId, origin: "concierge", conversationId: actor.conversationId}, input),
+        openSupplements: () => listOpen(profileId),
+      };
+    },
   });
   return createConciergePostHandler({
     expectedOrigin,

@@ -2474,3 +2474,36 @@ export const applicationSupplementReceipts = pgTable("application_supplement_rec
   primaryKey({columns: [t.actor,t.operationRequestId]}),
   check("application_supplement_receipt_kind", sql`${t.kind} IN ('create','publish','respond','close','cancel')`),
 ]);
+
+/**
+ * R3 member actions (docs/superpowers/plans/2026-12-07-r3-member-actions-and-outcomes.md).
+ * One row per prepared action. Only the member's own session moves it past
+ * `prepared`; the receipt is what a lost response recovers from.
+ */
+export const memberActionIntents = pgTable("member_action_intents", {
+  id: uuid("id").primaryKey(),
+  profileId: text("profile_id").notNull().references(() => profiles.id, {onDelete: "cascade"}),
+  companyId: uuid("company_id").references(() => companies.id, {onDelete: "cascade"}),
+  kind: text("kind").$type<import("@/lib/member-actions/types").MemberActionKind>().notNull(),
+  targetId: text("target_id"),
+  payload: jsonb("payload").$type<unknown>().notNull(),
+  payloadHash: text("payload_hash").notNull(),
+  sourceVersion: integer("source_version"),
+  origin: text("origin").$type<import("@/lib/member-actions/types").MemberActionOrigin>().notNull(),
+  conversationId: uuid("conversation_id"),
+  status: text("status").$type<import("@/lib/member-actions/types").MemberActionStatus>().notNull(),
+  failureCode: text("failure_code"),
+  expiresAt: timestamp("expires_at", {withTimezone: true}).notNull(),
+  commitRequestId: uuid("commit_request_id"),
+  receipt: jsonb("receipt").$type<import("@/lib/member-actions/types").MemberActionReceipt>(),
+  createdAt: createdAt("created_at"),
+  updatedAt: updatedAt("updated_at"),
+}, t => [
+  uniqueIndex("member_action_intents_commit_request").on(t.profileId, t.commitRequestId),
+  index("member_action_intents_profile_created_idx").on(t.profileId, t.createdAt),
+  check("member_action_intents_kind", sql`${t.kind} IN ('supplement_response','support_request','save_outcome')`),
+  check("member_action_intents_origin", sql`${t.origin} IN ('portal','concierge')`),
+  check("member_action_intents_status", sql`${t.status} IN ('prepared','committing','committed','cancelled','failed')`),
+  check("member_action_intents_claim", sql`${t.status} IN ('prepared','cancelled') OR ${t.commitRequestId} IS NOT NULL`),
+  check("member_action_intents_receipt", sql`${t.status} <> 'committed' OR ${t.receipt} IS NOT NULL`),
+]);
