@@ -160,6 +160,7 @@ export function InboxComposer({
     void restore();
     const clear=()=>{sequence.current++;setDraft(EMPTY_DRAFT);setAttemptId(newAttemptId());};
     window.addEventListener("hkwtia:inbox-drafts-cleared",clear);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sequence is a version counter, not a DOM ref: cleanup must bump the live value so an in-flight restore started by this effect sees it is stale.
     return()=>{active=false;sequence.current++;window.removeEventListener("hkwtia:inbox-drafts-cleared",clear);};
   },[identity,conversationId,encryptedKey,protectionEnabled,restoreProtected]);
   useEffect(()=>{setDirty(Boolean(draft.content));return()=>setDirty(false);},[draft.content,setDirty]);

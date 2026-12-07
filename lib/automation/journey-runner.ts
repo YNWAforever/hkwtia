@@ -478,14 +478,6 @@ async function sendEmail(
   return true;
 }
 
-function whatsappVariables(
-  variables: EmailVariables,
-): Readonly<Record<string, string>> {
-  return Object.fromEntries(
-    Object.entries(variables).map(([key, value]) => [key, String(value)]),
-  );
-}
-
 /**
  * Two gates, reconciled 2026-09-12. **B-5:** the member's own language decides
  * the template, not the step. A step whose template is registered as a

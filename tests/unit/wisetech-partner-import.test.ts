@@ -35,9 +35,9 @@ function fakeDependencies(overrides: Partial<PartnerImportDependencies> = {}): P
     })),
     uploadLogo: vi.fn(async () => ({etag: "\"fake-etag\""})),
     transaction: vi.fn(async (work) => work({
-      insertMedia: async (row: unknown) => ({id: `media-generated`}),
-      insertPartner: async (row: unknown) => ({id: `partner-generated`}),
-      insertAudit: async (row: unknown) => {},
+      insertMedia: async (_row: unknown) => ({id: `media-generated`}),
+      insertPartner: async (_row: unknown) => ({id: `partner-generated`}),
+      insertAudit: async (_row: unknown) => {},
     })),
     generateId: vi.fn(() => `generated-id`),
     log: vi.fn(),

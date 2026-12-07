@@ -3,7 +3,7 @@ import {createHash} from "node:crypto";
 import {z} from "zod";
 import {isAdminActor} from "@/lib/auth/authorize";
 import type {Actor} from "@/lib/membership/lifecycle";
-import {knowledgeRefSchema,type KnowledgeRef} from "./contracts";
+import type {KnowledgeRef} from "./contracts";
 export {knowledgeRefSchema,type KnowledgeRef} from "./contracts";
 export type KnowledgeChunk=Readonly<{content:string;offsetStart:number;offsetEnd:number}>;
 export const structuredKnowledgeFactsSchema=z.record(z.string().regex(/^[a-z][a-zA-Z0-9_.-]{0,63}$/),z.union([z.string().max(500),z.number().finite(),z.boolean(),z.null()])).refine(value=>Object.keys(value).length<=64,"KNOWLEDGE_FACTS_TOO_MANY");

@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- next/image is stubbed with a plain img so the static fixture carries the logo inline */
 /**
  * Fixture writer for tests/e2e/portal-experience.spec.ts. RUN THIS FIRST:
  *

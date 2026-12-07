@@ -37,7 +37,7 @@ vi.mock("next-intl", () => ({
   },
 }));
 
-// eslint-disable-next-line import/first -- must follow the vi.mock calls above so the mocked modules are in place first.
+// Imported after the vi.mock calls above so the mocked modules are in place first.
 import {AdminNav} from "@/components/admin/admin-nav";
 
 describe("admin presentation", () => {

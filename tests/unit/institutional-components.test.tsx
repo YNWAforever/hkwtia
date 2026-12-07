@@ -14,7 +14,6 @@ import {StorySection} from "@/components/marketing/story-section";
 vi.mock("next/image", () => ({
   default: ({alt, priority, ...props}: React.ImgHTMLAttributes<HTMLImageElement> & {priority?: boolean}) => {
     void priority;
-    // eslint-disable-next-line @next/next/no-img-element -- unit-test projection of next/image
     return <img alt={alt} {...props} />;
   },
 }));
