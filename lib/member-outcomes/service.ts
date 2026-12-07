@@ -29,7 +29,9 @@ export interface MemberOutcomeStore {
   insertOnce(outcome: StoredOutcome): Promise<StoredOutcome>;
   findByRequest(profileId: string, requestId: string): Promise<StoredOutcome | null>;
   find(outcomeId: string): Promise<StoredOutcome | null>;
-  list(input: Readonly<{profileId: string; scope: OutcomeScope; before?: Readonly<{updatedAt: string; id: string}>; limit: number}>): Promise<readonly StoredOutcome[]>;
+  /** unfinishedOnly drops completed plans in the query itself, before the limit,
+   * so recently finished plans cannot push older open ones past the page. */
+  list(input: Readonly<{profileId: string; scope: OutcomeScope; before?: Readonly<{updatedAt: string; id: string}>; limit: number; unfinishedOnly?: boolean}>): Promise<readonly StoredOutcome[]>;
   /** Writes the new actions only if the version still matches; null when it did not.
    * actorProfileId is who ticked it, for the audit row: on a company outcome
    * that may be a different manager from the creator. */
@@ -47,6 +49,7 @@ const listSchema = z.object({
   scope: scopeSchema,
   cursor: z.string().max(200).optional(),
   limit: z.number().int().min(1).max(50).default(20),
+  unfinishedOnly: z.boolean().optional(),
 }).strict();
 const setActionSchema = z.object({
   outcomeId: uuid,
@@ -141,7 +144,13 @@ export function createMemberOutcomeService(dependencies: Readonly<{
       const {scope, limit} = parsed.data;
       if (!await canUse(actor, scope)) return null;
       const before = decodeCursor(parsed.data.cursor);
-      const rows = await store.list({profileId: actor.profileId, scope, ...(before ? {before} : {}), limit: limit + 1});
+      const rows = await store.list({
+        profileId: actor.profileId,
+        scope,
+        ...(before ? {before} : {}),
+        ...(parsed.data.unfinishedOnly ? {unfinishedOnly: true} : {}),
+        limit: limit + 1,
+      });
       const page = rows.slice(0, limit);
       return {
         items: page.map(publicView),

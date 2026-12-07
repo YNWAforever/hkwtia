@@ -1,6 +1,6 @@
 import "server-only";
 
-import {and, desc, eq, inArray, isNull, lt, or} from "drizzle-orm";
+import {and, desc, eq, inArray, isNull, lt, ne, or} from "drizzle-orm";
 
 import type {MemberOutcomeStore, StoredOutcome} from "@/lib/member-outcomes/service";
 import {auditEvents, companyMembers, memberOutcomes} from "@/lib/db/server-schema";
@@ -90,7 +90,7 @@ export function createMemberOutcomeStore(load: () => Promise<Database> = getDb):
       return row ? toOutcome(row) : null;
     },
 
-    async list({profileId, scope, before, limit}) {
+    async list({profileId, scope, before, limit, unfinishedOnly}) {
       const db = await load();
       const owner = scope.kind === "personal"
         ? and(eq(memberOutcomes.createdBy, profileId), isNull(memberOutcomes.companyId))
@@ -102,7 +102,7 @@ export function createMemberOutcomeStore(load: () => Promise<Database> = getDb):
         )
         : undefined;
       const rows = await db.select().from(memberOutcomes)
-        .where(page ? and(owner, page) : owner)
+        .where(and(owner, page, unfinishedOnly ? ne(memberOutcomes.status, "completed") : undefined))
         .orderBy(desc(memberOutcomes.updatedAt), desc(memberOutcomes.id))
         .limit(limit);
       return rows.map(toOutcome);

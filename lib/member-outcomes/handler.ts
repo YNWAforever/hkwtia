@@ -30,10 +30,19 @@ export function createSaveOutcomeHandler(ports: Readonly<{
           targetId: null,
           sourceVersion: null,
           payload: draft,
+          // The preview carries every field the save will keep, so nothing
+          // the model wrote is first seen after it is already saved.
           preview: {
             kind: "save_outcome",
             title: draft.title,
-            actions: draft.actions.map((action) => ({title: action.title, doneWhen: action.doneWhen})),
+            brief: draft.brief,
+            actions: draft.actions.map((action) => ({
+              title: action.title,
+              doneWhen: action.doneWhen,
+              ...(action.owner ? {owner: action.owner} : {}),
+              ...(action.dueOn ? {dueOn: action.dueOn} : {}),
+            })),
+            assumptions: draft.assumptions,
           },
         },
       };

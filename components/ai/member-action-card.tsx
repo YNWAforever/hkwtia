@@ -61,10 +61,13 @@ export function parseMemberActionCards(value: unknown): readonly MemberActionCar
         return !item || !text(item.label, 500) || !text(item.text, 2000) || (item.url !== undefined && !text(item.url, 2048));
       })) return [];
     } else if (preview.kind === "save_outcome") {
-      if (!text(preview.title, 200) || !Array.isArray(preview.actions) || preview.actions.length < 1 || preview.actions.length > 3) return [];
+      if (!text(preview.title, 200) || !text(preview.brief, 1000) || !Array.isArray(preview.actions) || preview.actions.length < 1 || preview.actions.length > 3) return [];
+      if (!Array.isArray(preview.assumptions) || preview.assumptions.length > 5 || preview.assumptions.some((item: unknown) => !text(item, 300))) return [];
       if (preview.actions.some((action: unknown) => {
         const item = action as Record<string, unknown> | null;
-        return !item || !text(item.title, 200) || !text(item.doneWhen, 500);
+        return !item || !text(item.title, 200) || !text(item.doneWhen, 500)
+          || (item.owner !== undefined && !text(item.owner, 80))
+          || (item.dueOn !== undefined && !(text(item.dueOn, 10) && /^\d{4}-\d{2}-\d{2}$/.test(item.dueOn)));
       })) return [];
     } else {
       return [];
@@ -209,12 +212,28 @@ export function MemberActionCardView({card, labels, locale, contextCompanyId, cu
             <div>
               <dd className="font-medium [overflow-wrap:anywhere]">{preview.title}</dd>
             </div>
+            {preview.brief ? (
+              <div>
+                <dt className="text-xs font-semibold">{labels.outcomeBrief}</dt>
+                <dd className="whitespace-pre-wrap [overflow-wrap:anywhere]">{preview.brief}</dd>
+              </div>
+            ) : null}
             {preview.actions.map((action, index) => (
               <div key={`${card.intentId}-${index}`}>
                 <dt className="[overflow-wrap:anywhere]">{action.title}</dt>
                 <dd className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{interpolate(labels.actionDoneWhen, {text: action.doneWhen})}</dd>
+                {action.owner ? <dd className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{interpolate(labels.actionOwner, {name: action.owner})}</dd> : null}
+                {action.dueOn ? <dd className="text-xs text-muted-foreground">{interpolate(labels.actionDueOn, {date: action.dueOn})}</dd> : null}
               </div>
             ))}
+            {preview.assumptions.length ? (
+              <div>
+                <dt className="text-xs font-semibold">{labels.outcomeAssumptions}</dt>
+                {preview.assumptions.map((assumption, index) => (
+                  <dd key={`${card.intentId}-assumption-${index}`} className="[overflow-wrap:anywhere]">{assumption}</dd>
+                ))}
+              </div>
+            ) : null}
           </>
         ) : null}
       </dl>

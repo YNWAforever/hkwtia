@@ -42,6 +42,13 @@ describe("member outcome SQL store", () => {
     for (const {query} of statements) expect(query).toMatch(/order by "member_outcomes"\."updated_at" desc, "member_outcomes"\."id" desc limit \$\d+/);
   });
 
+  it("drops completed plans in the query, before the limit, when asked for unfinished only", async () => {
+    const {statements, load} = capture();
+    await createMemberOutcomeStore(load).list({profileId: PROFILE, scope: {kind: "personal"}, limit: 3, unfinishedOnly: true});
+    expect(statements[0]!.query).toMatch(/"member_outcomes"\."status" <> \$\d+.* order by .* limit \$\d+/);
+    expect(statements[0]!.params).toEqual(expect.arrayContaining([PROFILE, "completed", 3]));
+  });
+
   it("finds a retried save only among the member's own rows", async () => {
     const {statements, load} = capture();
     await createMemberOutcomeStore(load).findByRequest(PROFILE, REQUEST);

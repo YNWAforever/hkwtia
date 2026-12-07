@@ -27,8 +27,9 @@ function memoryStore(managers: Record<string, readonly string[]> = {}) {
       const row = rows.find((item) => item.id === outcomeId);
       return row ? structuredClone(row) : null;
     },
-    async list({profileId, scope, before, limit}) {
+    async list({profileId, scope, before, limit, unfinishedOnly}) {
       return rows
+        .filter((row) => !unfinishedOnly || row.status !== "completed")
         .filter((row) => scope.kind === "personal"
           ? row.scope.kind === "personal" && row.createdBy === profileId
           : row.scope.kind === "company" && row.scope.companyId === scope.companyId)
@@ -153,6 +154,21 @@ describe("member outcome service", () => {
     const titles = [...first!.items, ...second!.items, ...third!.items].map((item) => item.title);
     expect(titles).toEqual(["Plan 4", "Plan 3", "Plan 2", "Plan 1", "Plan 0"]);
     expect(third!.nextCursor).toBeNull();
+  });
+
+  it("can list unfinished plans only, filtered before the limit", async () => {
+    const {store} = memoryStore();
+    const service = createMemberOutcomeService({store, id: ids, now: clock});
+    const open = await service.save(A, {scope: {kind: "personal"}, draft: {...draft, title: "Still open"}, requestId: ids()});
+    // Five newer plans, all finished: they must not hide the older open one.
+    for (let index = 0; index < 5; index += 1) {
+      const saved = await service.save(A, {scope: {kind: "personal"}, draft: {...draft, title: `Done ${index}`, actions: [draft.actions[0]!]}, requestId: ids()});
+      if (saved.status !== "saved") throw new Error();
+      await service.setActionStatus(A, {outcomeId: saved.outcome.id, actionId: saved.outcome.actions[0]!.id, status: "done", expectedVersion: 1});
+    }
+    if (open.status !== "saved") throw new Error();
+    const page = await service.list(A, {scope: {kind: "personal"}, limit: 3, unfinishedOnly: true});
+    expect(page?.items.map((item) => item.title)).toEqual(["Still open"]);
   });
 
   it("derives status only from the actions", () => {

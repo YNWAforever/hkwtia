@@ -31,6 +31,15 @@ describe("save_outcome handler", () => {
     const {handler: save, outcomes} = handler();
     const prepared = await save.prepare({profileId: "profile-a", origin: "concierge"}, {kind: "personal"}, draft);
     expect(prepared).toMatchObject({ok: true, target: {preview: {kind: "save_outcome", title: draft.title, actions: [{title: "Set an away message", doneWhen: "Weekend messages get an instant reply"}]}}});
+    // Everything the save keeps is in the preview the member approves.
+    const full = {
+      title: "Answer enquiries faster",
+      brief: "Weekend enquiries go unanswered.",
+      actions: [{title: "Set an away message", doneWhen: "Instant weekend reply", owner: "Ops lead", dueOn: "2026-12-14"}],
+      assumptions: ["Weekend volume is about 40 messages"],
+    };
+    const detailed = await save.prepare({profileId: "profile-a", origin: "concierge"}, {kind: "personal"}, full);
+    expect(detailed).toEqual({ok: true, target: {targetId: null, sourceVersion: null, payload: full, preview: {kind: "save_outcome", ...full}}});
     await expect(save.prepare({profileId: "profile-a", origin: "concierge"}, {kind: "personal"}, {...draft, actions: []}))
       .resolves.toEqual({ok: false, code: "invalid_input"});
     expect(outcomes.save).not.toHaveBeenCalled();

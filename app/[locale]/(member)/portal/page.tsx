@@ -148,13 +148,13 @@ export default async function PortalPage({params}: Props) {
   if (memberActionsEnabled() && actor.kind === "member") {
     const [page, messages] = await Promise.all([
       createMemberOutcomeBinding()
-        .list({kind: "member", profileId: actor.profileId}, {scope: {kind: "personal"}, limit: 10})
+        .list({kind: "member", profileId: actor.profileId}, {scope: {kind: "personal"}, limit: 3, unfinishedOnly: true})
         .catch(() => null),
       getMessages(),
     ]);
     if (page) {
       outcomes = {
-        items: page.items.filter((outcome) => outcome.status !== "completed").slice(0, 3),
+        items: page.items,
         labels: (messages as unknown as {MemberOutcomes: MemberOutcomeLabels}).MemberOutcomes,
       };
     }
