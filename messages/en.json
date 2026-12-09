@@ -539,7 +539,7 @@
         },
         "partners": {
           "label": "Partner network",
-          "copy": "Published partner records, and how to start a partnership with a defined purpose."
+          "copy": "Meet our partners, and how to start a partnership."
         },
         "programmes": {
           "label": "Programmes & awards",
@@ -1491,13 +1491,6 @@
       "count": "{count, plural, one {# published record} other {# published records}}"
     },
     "record": {
-      "relationshipCopy": {
-        "supporting": "Listed by WTIA as a supporting organisation.",
-        "regional": "Listed by WTIA as a regional partner.",
-        "media": "Listed by WTIA as a media partner.",
-        "programme": "Listed by WTIA as a programme partner.",
-        "sponsor": "Listed by WTIA as a sponsor."
-      },
       "tileSince": "Since {year}",
       "tileWindow": "{start}–{end}"
     },
@@ -1508,7 +1501,6 @@
       "action": "Contact the team"
     },
     "update": {
-      "eyebrow": "Update a record",
       "title": "Represent one of these organisations?",
       "copy": "Contact the team to confirm the present relationship, correct a listing or discuss a new collaboration.",
       "action": "Contact the team"

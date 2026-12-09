@@ -39,7 +39,7 @@ export async function MarketProducts({locale, copyOverrides, embedded = false}: 
         <article className={cn('product-panel', `${panel.key}-panel`)} key={panel.key}>
           <div className="product-panel-head">
             <span>{panel.index}</span>
-            <StatusLabel>{t(`${panel.key}.label`)}</StatusLabel>
+            {panel.key === "directory" ? <StatusLabel>{t("directory.label")}</StatusLabel> : null}
           </div>
           <PanelHeading>{t(`${panel.key}.title`)}</PanelHeading>
           <p>{t(`${panel.key}.${availability[panel.key] === "unavailable" ? "copyUnavailable" : availability[panel.key] === "available" ? "copyAvailable" : "copyEmpty"}`)}</p>

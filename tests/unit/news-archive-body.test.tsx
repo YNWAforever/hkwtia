@@ -36,20 +36,29 @@ describe("news archive figure limits", () => {
   });
 
   it("withholds a current public file that is not proven identical to the export", () => {
-    render(<NewsArchiveBody blocks={[figure({byteClaim: "current-url-not-wxr-proven"})]} labels={labels} />);
+    const {container} = render(<NewsArchiveBody blocks={[figure({byteClaim: "current-url-not-wxr-proven"})]} labels={labels} />);
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.getByText(labels.unprovenPhoto)).toBeTruthy();
+    expect(screen.queryByText(labels.unprovenPhoto)).toBeNull();
+    expect(container.querySelector("p")).toBeNull();
   });
 
   it("withholds a member portrait while consent is open", () => {
-    render(<NewsArchiveBody blocks={[figure({consent: "open-member-portrait"})]} labels={labels} />);
+    const {container} = render(<NewsArchiveBody blocks={[figure({consent: "open-member-portrait"})]} labels={labels} />);
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.getByText(labels.consentOpen)).toBeTruthy();
+    expect(screen.queryByText(labels.consentOpen)).toBeNull();
+    expect(container.querySelector("p")).toBeNull();
   });
 
-  it("does not substitute a file for the open ExCo photograph", () => {
-    render(<NewsArchiveBody blocks={[figure({localPath: null, originalPath: null, sha256: null, assetStatus: "open", error: "open-awaiting-parent-file", byteClaim: undefined})]} labels={labels} />);
+  it("does not substitute a file or a note for the open ExCo photograph", () => {
+    const {container} = render(<NewsArchiveBody blocks={[figure({localPath: null, originalPath: null, sha256: null, assetStatus: "open", error: "open-awaiting-parent-file", byteClaim: undefined})]} labels={labels} />);
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.getByText(labels.openPhoto)).toBeTruthy();
+    expect(screen.queryByText(labels.openPhoto)).toBeNull();
+    expect(container.querySelector("p")).toBeNull();
+  });
+
+  it("still names a missing photograph that is not one of the withheld cases", () => {
+    render(<NewsArchiveBody blocks={[figure({localPath: null, originalPath: null, sha256: null, assetStatus: "unresolved", byteClaim: undefined})]} labels={labels} />);
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getByText(labels.missingPhoto)).toBeTruthy();
   });
 });

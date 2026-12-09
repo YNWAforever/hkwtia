@@ -238,7 +238,8 @@ describe("page copy scope", () => {
       // QC 2026-12-05: unavailable.title/copy for a failed read. 34 + 2 = 36.
       // The confirmation line was removed. 36 - 1 = 35.
       // Hero lead, source-note eyebrow, and source-note consent copy removed. 35 - 3 = 32.
-      Partners: 32,
+      // Category relationship sentences (5) and the update eyebrow (1). 32 - 6 = 26.
+      Partners: 26,
       // WP-5 added one editable field: the footer tagline, moved out of the
       // deliberately-excluded structural Footer namespace into this new,
       // narrowly-scoped one so it alone (not the rest of Footer) is staff-editable.
@@ -265,7 +266,8 @@ describe("page copy scope", () => {
     // Outcome frameworkLabel removed. 659 - 1 = 658.
     // Partner consent lines: Home.legacyNetwork.note (1) and Partners hero.lead,
     // sourceNote.eyebrow, sourceNote.copy (3). 658 - 4 = 654.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(654);
+    // Category relationship sentences and the update eyebrow. 654 - 6 = 648.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(648);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

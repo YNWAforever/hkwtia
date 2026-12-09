@@ -89,12 +89,14 @@ describe("PartnersPage", () => {
     const second = screen.getByRole("heading", {name: "Partner 2"}).closest("article")!;
     expect(second.textContent).not.toContain("Published record");
     expect(second.textContent).not.toContain("Confirmed by WTIA.");
-    expect(second.textContent).not.toContain(bundles.en.Partners.record.relationshipCopy.supporting);
+    expect(second.textContent).not.toContain("Listed by WTIA as a supporting organisation.");
     expect(document.querySelectorAll(".partner-tile")).toHaveLength(3);
     const supporting = document.getElementById("partners-supporting")!;
-    const shared = supporting.textContent!;
-    expect(shared.split(bundles.en.Partners.record.relationshipCopy.supporting)).toHaveLength(2);
-    expect(shared).not.toContain("Confirmed by WTIA.");
+    const summary = supporting.querySelector(".partner-record-summary");
+    expect(summary?.querySelectorAll("p")).toHaveLength(1);
+    expect(summary?.textContent).not.toContain("Listed by WTIA as a supporting organisation.");
+    expect(summary?.textContent).not.toContain("Confirmed by WTIA.");
+    expect(document.querySelector(".partner-confirmation .eyebrow")).toBeNull();
 
     const third = screen.getByRole("heading", {name: "Partner 3"}).closest("article")!;
     expect(third.textContent).toContain("2021");
@@ -105,14 +107,16 @@ describe("PartnersPage", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("states the group's relationship once and does not add a confirmation line", async () => {
+  it("keeps the category count and does not add a relationship or confirmation line", async () => {
     listPublished.mockResolvedValue([row("1", "supporting")]);
     const {default: PartnersPage} = await import("@/app/[locale]/(public)/partners/page");
     render(await PartnersPage({params: Promise.resolve({locale: "zh-HK"})}));
-    const zh = bundles["zh-HK"].Partners.record;
-    const shared = document.querySelector("#partners-supporting .partner-record-summary p:last-child")!;
-    expect(shared.textContent).toBe(zh.relationshipCopy.supporting);
-    expect(shared.textContent).not.toContain("已由 WTIA 確認。");
+    const paragraphs = document.querySelectorAll("#partners-supporting .partner-record-summary p");
+    expect(paragraphs).toHaveLength(1);
+    expect(paragraphs[0]?.textContent).not.toContain("由 WTIA 列為");
+    expect(document.body.textContent).not.toContain("已由 WTIA 確認。");
+    expect(document.querySelector(".partner-confirmation .eyebrow")).toBeNull();
+    expect(screen.getByRole("heading", {name: "你是否代表以上機構？"})).toBeVisible();
   });
 
   it("renders the honest empty state, and no category nav, when nothing is published", async () => {

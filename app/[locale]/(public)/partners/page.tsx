@@ -96,10 +96,6 @@ export default async function PartnersPage({params}: Props) {
                   </div>
                   <div className="partner-record-summary">
                     <p>{t('group.count', {count: group.partners.length})}</p>
-                    {/* Said once for the group. Repeated on each card it made /partners
-                        30,016px tall on phones (round 18). The confirmation line was removed
-                        with the wording polish; the relationship sentence stays. */}
-                    <p>{t(`record.relationshipCopy.${group.category}`)}</p>
                   </div>
                 </div>
                 <div className="partner-record-grid partner-tile-grid">
@@ -130,7 +126,6 @@ export default async function PartnersPage({params}: Props) {
         )}
         <div className="partner-confirmation">
           <div>
-            <Eyebrow light>{t('update.eyebrow')}</Eyebrow>
             <h2>{t('update.title')}</h2>
             <p>{t('update.copy')}</p>
           </div>

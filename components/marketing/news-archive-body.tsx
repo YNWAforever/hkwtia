@@ -43,9 +43,13 @@ function renderBlock(block: ArchiveBlock, index: number, labels: {externalHint: 
     );
   }
   if (block.type === "figure") {
-    if (block.consent === "open-member-portrait") return <p key={key}>{labels.consentOpen}</p>;
-    if (block.byteClaim === "current-url-not-wxr-proven") return <p key={key}>{labels.unprovenPhoto}</p>;
-    if (!block.localPath) return <p key={key}>{block.assetStatus === "open" ? labels.openPhoto : labels.missingPhoto}</p>;
+    // These three cases stay unpublished. Render nothing, not a staff note and not the file.
+    if (block.consent === "open-member-portrait") return null;
+    if (block.byteClaim === "current-url-not-wxr-proven") return null;
+    if (!block.localPath) {
+      if (block.assetStatus === "open") return null;
+      return <p key={key}>{labels.missingPhoto}</p>;
+    }
     const alt = block.alt || labels.photoAlt;
     return (
       <figure key={key}>

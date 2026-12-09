@@ -540,7 +540,7 @@
         },
         "partners": {
           "label": "夥伴網絡",
-          "copy": "已發布的夥伴紀錄，以及如何以清晰目的展開合作。"
+          "copy": "認識合作夥伴，以及如何展開合作。"
         },
         "programmes": {
           "label": "計劃及獎項",
@@ -1492,13 +1492,6 @@
       "count": "{count} 項已發布紀錄"
     },
     "record": {
-      "relationshipCopy": {
-        "supporting": "由 WTIA 列為支持機構。",
-        "regional": "由 WTIA 列為區域夥伴。",
-        "media": "由 WTIA 列為媒體夥伴。",
-        "programme": "由 WTIA 列為計劃夥伴。",
-        "sponsor": "由 WTIA 列為贊助機構。"
-      },
       "tileSince": "自 {year} 年起",
       "tileWindow": "{start} 至 {end}"
     },
@@ -1509,7 +1502,6 @@
       "action": "聯絡團隊"
     },
     "update": {
-      "eyebrow": "更新紀錄",
       "title": "你是否代表以上機構？",
       "copy": "請聯絡團隊確認現時關係、修正名單，或洽談新合作。",
       "action": "聯絡團隊"
