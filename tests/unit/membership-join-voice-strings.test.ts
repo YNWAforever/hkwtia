@@ -26,6 +26,7 @@ import zh from "@/messages/zh-HK.json";
  * again for the approved site wording polish (t723u, 10 Dec 2026): homepage
  * evidence lead-in and staff labels removed, Showcase holding copy, CPAI path
  * FAQ removed, programmes CPAI label, and the homepage pathway sentences.
+ * t728u then removed the leftover past-events definition in both bundles.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -192,10 +193,9 @@ const TIER_BENEFITS = {
 // retry and plan-preview labels), the MemberOutcomes namespace and Admin.tasks.memberSupport*. No existing value
 // changed; locale parity for the new namespaces is pinned in member-action-card.test.tsx and
 // member-outcomes-ui.test.tsx.
-// Re-locked for the t723u wording polish (10 Dec 2026). Membership and Join
-// allowlisted cells are unchanged; the fingerprint moves only for the approved
-// homepage, contact, programmes, and CPAI copy.
-const NON_ALLOWLIST_FINGERPRINT = "491c4f1ea464755dea68c751807c85b6567850305a3310e7b71ccafac73e1e50";
+// Re-locked for the t723u wording polish (10 Dec 2026), then again for t728u,
+// which removed only Home.impact.pastEvents.definition in both bundles.
+const NON_ALLOWLIST_FINGERPRINT = "760af4a6ebdd64a3c384672ca215d1e1833db859ba4f7efe357a22414e85164c";
 
 type MessageTree = Record<string, unknown>;
 

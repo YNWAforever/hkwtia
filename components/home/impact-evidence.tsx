@@ -10,14 +10,13 @@ import {loadImpactMetrics} from '@/lib/home/impact-metrics';
 // record -- so they are one chapter, with the figures as its evidence line.
 //
 // Approved wording polish t723u (10 Dec 2026) removed the staff lead-in (eyebrow, title,
-// intro), the source-note card, and the partner and region definition lines. Numbers, labels
-// and dates stay. The past-events definition was not in that removal list, so it still renders.
-// There is no replacement heading, so the strip is not its own labelled landmark; when embedded
-// it sits inside the archive section that already names the chapter.
+// intro), the source-note card, and the partner and region definition lines. t728u removed
+// the past-events definition the same way. Numbers, labels and dates stay. There is no
+// replacement heading, so the strip is not its own labelled landmark; when embedded it sits
+// inside the archive section that already names the chapter.
 type EvidenceTile = {
   value: number;
   label: string;
-  definition?: string;
   period: string;
 };
 
@@ -30,7 +29,6 @@ export async function ImpactEvidence({locale, copyOverrides, embedded = false}: 
     metrics.pastEvents ? {
       value: metrics.pastEvents.value,
       label: t('pastEvents.label'),
-      definition: t('pastEvents.definition'),
       period: t('pastEvents.period', {date: formatDate(metrics.pastEvents.asOf)}),
     } : null,
     metrics.publishedPartners ? {
@@ -53,11 +51,8 @@ export async function ImpactEvidence({locale, copyOverrides, embedded = false}: 
         <div key={tile.label}>
           <strong>{tile.value}</strong>
           <span>{tile.label}</span>
-          {/* Period stays in its own element so a test can read it without the definition.
-              The past-events definition, when present, stays a sibling span for the same reason. */}
+          {/* Period stays in its own element. No definition line, so no separator. */}
           <small>
-            {tile.definition ? <span>{tile.definition}</span> : null}
-            {tile.definition ? ' · ' : null}
             <span>{tile.period}</span>
           </small>
         </div>

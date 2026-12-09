@@ -157,7 +157,8 @@ describe("page copy scope", () => {
       // Wording polish t723u removed eight Home leaves that no longer render:
       // pathways.routeLead, impact eyebrow/title/intro/sourceLabel/source, and the
       // publishedPartners and asaRegions definition lines. 204 - 8 = 196.
-      Home: 196,
+      // t728u removed pastEvents.definition the same way. 196 - 1 = 195.
+      Home: 195,
       About: 19,
       Chairman: 8,
       // The ExCo roster added Committees.roster: name and bio for 12 members (24),
@@ -254,7 +255,8 @@ describe("page copy scope", () => {
     // QC 2026-12-05: emptyBiography removed (no visible placeholder), Partners.unavailable (2) added. 673 - 1 + 2 = 674.
     // The CPAI claim correction removed three programmes leaves. 674 - 3 = 671.
     // Wording polish t723u removed eight Home leaves (see Home above). 671 - 8 = 663.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(663);
+    // t728u removed pastEvents.definition. 663 - 1 = 662.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(662);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

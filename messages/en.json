@@ -713,7 +713,6 @@
       "sourceLink": "Visit hkwtia.org",
       "pastEvents": {
         "label": "completed event records",
-        "definition": "Definition: completed WTIA events published on this site",
         "period": "As of {date}"
       },
       "publishedPartners": {

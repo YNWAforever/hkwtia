@@ -714,7 +714,6 @@
       "sourceLink": "瀏覽 hkwtia.org",
       "pastEvents": {
         "label": "個已完成活動紀錄",
-        "definition": "定義：本網站已發布的已完成 WTIA 活動",
         "period": "截至 {date}"
       },
       "publishedPartners": {

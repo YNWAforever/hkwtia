@@ -43,6 +43,7 @@ const removedLeadIn = [
   "Source: hkwtia.org published records.",
   "Definition: published partner records across supporting, regional and media categories",
   "Definition: regions represented in the most recent Asia Smart Innovation Awards edition with a recorded count",
+  "Definition: completed WTIA events published on this site",
 ] as const;
 
 describe("ImpactEvidence", () => {
@@ -62,9 +63,29 @@ describe("ImpactEvidence", () => {
     expect(screen.getByText(bundles.en.Home.impact.asaRegions.label)).toBeInTheDocument();
     expect(screen.getByText("2024 edition")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
-    expect(screen.getByText(bundles.en.Home.impact.pastEvents.definition)).toBeInTheDocument();
+    expect(screen.getByText(bundles.en.Home.impact.pastEvents.label)).toBeInTheDocument();
+    const pastPeriod = screen.getByText("As of September 1, 2026");
+    expect(pastPeriod.closest("small")?.textContent).toBe("As of September 1, 2026");
     expect(screen.getByText(bundles.en.Home.impact.sourceLink)).toBeInTheDocument();
+    expect(bundles.en.Home.impact.pastEvents).not.toHaveProperty("definition");
+    expect(bundles["zh-HK"].Home.impact.pastEvents).not.toHaveProperty("definition");
     for (const line of removedLeadIn) expect(screen.queryByText(line)).not.toBeInTheDocument();
+  });
+
+  it("keeps the Chinese past-events number, label and date without the definition", async () => {
+    loadImpactMetrics.mockResolvedValueOnce({
+      pastEvents: {value: 3, asOf: new Date("2026-09-01T00:00:00.000Z")},
+      publishedPartners: null,
+      asaRegions: null,
+    });
+    const {ImpactEvidence} = await import("@/components/home/impact-evidence");
+    render(await ImpactEvidence({locale: "zh-HK"}));
+
+    expect(screen.getByText("3")).toBeInTheDocument();
+    expect(screen.getByText(bundles["zh-HK"].Home.impact.pastEvents.label)).toBeInTheDocument();
+    const period = screen.getByText("截至 2026年9月1日");
+    expect(period.closest("small")?.textContent).toBe("截至 2026年9月1日");
+    expect(screen.queryByText("定義：本網站已發布的已完成 WTIA 活動")).not.toBeInTheDocument();
   });
 
   it("embedded, sits in the archive strip without its own heading", async () => {
@@ -79,7 +100,10 @@ describe("ImpactEvidence", () => {
     expect(container.querySelector("section")).toBeNull();
     expect(container.querySelector(".evidence-strip")).not.toBeNull();
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
-    expect(screen.getByText(bundles.en.Home.impact.pastEvents.definition)).toBeInTheDocument();
+    expect(screen.getByText("3")).toBeInTheDocument();
+    expect(screen.getByText(bundles.en.Home.impact.pastEvents.label)).toBeInTheDocument();
+    expect(screen.getByText("As of September 1, 2026").closest("small")?.textContent).toBe("As of September 1, 2026");
+    expect(screen.queryByText("Definition: completed WTIA events published on this site")).not.toBeInTheDocument();
     expect(screen.queryByText("Published evidence")).not.toBeInTheDocument();
   });
 
