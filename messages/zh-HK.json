@@ -592,16 +592,15 @@
       "marketplace": {
         "label": "會員展示",
         "title": "會員展示",
-        "copyEmpty": "會員展示 — 經會員同意後刊登的方案。",
-        "copyUnavailable": "會員展示 — 經會員同意後刊登的方案。",
-        "copyAvailable": "會員展示 — 經會員同意後刊登的方案。",
+        "copyEmpty": "會員展示頁目前尚未刊登會員方案。",
+        "copyUnavailable": "會員展示頁目前尚未刊登會員方案。",
+        "copyAvailable": "會員展示頁目前尚未刊登會員方案。",
         "action": "瀏覽計劃"
       }
     },
     "outcomes": {
       "eyebrow": "成果故事",
       "title": "成果故事",
-      "frameworkLabel": "發布框架",
       "frameworkSteps": "挑戰 → 連結 → 行動 → 成果",
       "statusLabel": "目前狀態",
       "emptyTitle": "目前尚未有公開案例。",
@@ -770,7 +769,7 @@
     "metaDescription": "關於香港無線科技商會（WTIA／Wireless）：自2001年起服務香港無線及新興科技業界的非牟利商會。",
     "eyebrow": "關於 WTIA",
     "title": "凝聚無線科技業界的共同力量。",
-    "summary": "香港無線科技商會（WTIA／Wireless）匯聚會員、夥伴及公共持份者，推動香港創科生態發展。",
+    "summary": "香港無線科技商會（WTIA／Wireless）連繫會員、夥伴及公共機構，促進業界合作。",
     "identityQuestion": "這裡的WTIA／WIRELESS指哪個機構？",
     "identity": "這裡的WTIA／WIRELESS指香港無線科技商會（Hong Kong Wireless Technology Industry Association）。",
     "imageAlt": "產業嘉賓及主辦團隊在亞洲智慧創新大獎 2025 背景板前分兩排合照。",
@@ -791,7 +790,7 @@
     "foundedTitle": "成立於2001年",
     "foundedBody": "香港無線科技商會（WTIA／Wireless）成立於2001年，是一個非牟利商會，服務香港無線、流動及新興科技社群。",
     "missionTitle": "我們的使命",
-    "missionBody": "推動無線、流動及新興科技發展，加速其實際應用，協助香港發展成為頂尖創科樞紐。",
+    "missionBody": "推動無線、流動及新興科技發展，加速其實際應用，並支援香港創科發展。",
     "historyLink": "閱讀我們的歷史"
   },
   "Chairman": {
@@ -1749,8 +1748,7 @@
     "eyebrow": "活動",
     "title": "活動",
     "description": "掌握即將舉行的 WTIA 聚會及交流機會。",
-    "checkQuestion": "在哪裡查閱活動資訊？",
-    "checkAnswer": "可先到「活動」頁查看。安排行程前，請確認個別活動的日期、地點或形式、語言、參加資格、費用及報名狀態。",
+    "checkAnswer": "報名前請確認日期、形式、語言、資格、費用及報名狀態。",
     "heroImageAlt": "參加 WTIA Tech Connect 香港實體社群活動的現場觀眾",
     "breadcrumbCurrent": "活動",
     "resultsHeading": "活動列表",
@@ -1827,7 +1825,7 @@
         },
         "showcase": {
           "title": "會員展示",
-          "copy": "經會員同意後刊登的方案。",
+          "copy": "會員展示頁目前尚未刊登會員方案。",
           "cta": "瀏覽會員展示"
         },
         "membership": {

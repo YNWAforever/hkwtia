@@ -9,7 +9,6 @@ import { EventFilterPanel } from "@/components/marketing/event-filter-panel";
 import { EventViewSwitch } from "@/components/marketing/event-view-switch";
 import { InterestForm } from "@/components/marketing/interest-form";
 import { WhatsAppLink } from "@/components/marketing/whatsapp-link";
-import { CoreAnswer } from "@/components/seo/core-answer";
 import { StructuredData } from "@/components/seo/structured-data";
 import { Arrow } from "@/components/wt/arrow";
 import { ClosingBand } from "@/components/wt/closing-band";
@@ -168,7 +167,12 @@ export default async function EventsPage({ params, searchParams }: Props) {
         title={t("title")}
         variant="inner"
       />
-      <CoreAnswer id="events-check" question={t("checkQuestion")} answer={t("checkAnswer")} />
+      {/* One confirmation line. The circular question used to be an h2 via CoreAnswer. */}
+      <div className="section">
+        <div className="shell">
+          <p className="max-w-3xl text-lg leading-relaxed">{t("checkAnswer")}</p>
+        </div>
+      </div>
       <Section id="events-results" labelledBy="events-results-title">
         <h2 className="sr-only" id="events-results-title">
           {t("resultsHeading")}

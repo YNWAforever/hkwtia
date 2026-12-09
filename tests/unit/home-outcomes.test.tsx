@@ -34,7 +34,7 @@ describe("Outcomes", () => {
     expect(screen.queryByText(/A case is published only when/)).not.toBeInTheDocument();
     expect(screen.queryByText(/The Association will add outcome stories only after/)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", {level: 3, name: bundles.en.Home.outcomes.emptyTitle})).toBeInTheDocument();
-    expect(screen.getByText(bundles.en.Home.outcomes.frameworkLabel)).toBeInTheDocument();
+    expect(screen.queryByText("Publishing framework")).not.toBeInTheDocument();
     expect(screen.getByText(bundles.en.Home.outcomes.frameworkSteps)).toBeInTheDocument();
     expect(screen.getByRole("link", {name: bundles.en.Home.outcomes.action})).toHaveAttribute("href", "/contact");
   });

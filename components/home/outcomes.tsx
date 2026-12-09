@@ -17,7 +17,6 @@ export async function Outcomes({locale}: Readonly<{locale: AppLocale}>) {
       <SectionHeading eyebrow={t('eyebrow')} title={t('title')} headingId="outcomes-title" variant="split" />
       <div className="outcome-template">
         <div className="outcome-visual">
-          <span>{t('frameworkLabel')}</span>
           <b>{t('frameworkSteps')}</b>
         </div>
         <div>

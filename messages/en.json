@@ -591,16 +591,15 @@
       "marketplace": {
         "label": "Member Showcase",
         "title": "Member Showcase",
-        "copyEmpty": "Member Showcase — member solutions, listed with each member's consent.",
-        "copyUnavailable": "Member Showcase — member solutions, listed with each member's consent.",
-        "copyAvailable": "Member Showcase — member solutions, listed with each member's consent.",
+        "copyEmpty": "No member solutions are published on Showcase yet.",
+        "copyUnavailable": "No member solutions are published on Showcase yet.",
+        "copyAvailable": "No member solutions are published on Showcase yet.",
         "action": "See programmes"
       }
     },
     "outcomes": {
       "eyebrow": "Outcome stories",
       "title": "Outcome stories",
-      "frameworkLabel": "Publishing framework",
       "frameworkSteps": "Challenge → Connection → Action → Result",
       "statusLabel": "Current availability",
       "emptyTitle": "No public case study is available yet.",
@@ -769,7 +768,7 @@
     "metaDescription": "About WTIA / Wireless（香港無線科技商會）— Hong Kong's not-for-profit wireless and emerging technology association since 2001.",
     "eyebrow": "About WTIA",
     "title": "A connected voice for wireless technology.",
-    "summary": "WTIA / Wireless（香港無線科技商會） convenes members, partners and public stakeholders to advance Hong Kong's technology ecosystem.",
+    "summary": "WTIA / Wireless（香港無線科技商會） connects members, partners and public bodies so Hong Kong’s wireless and technology community can work together.",
     "identityQuestion": "What do the names WTIA and WIRELESS refer to here?",
     "identity": "WTIA / WIRELESS refers here to the Hong Kong Wireless Technology Industry Association, 香港無線科技商會.",
     "imageAlt": "Industry guests and organisers in two rows before the Asia Smart Innovation Awards 2025 backdrop.",
@@ -790,7 +789,7 @@
     "foundedTitle": "Established 2001",
     "foundedBody": "Established in 2001, WTIA / Wireless（香港無線科技商會） is a not-for-profit trade association serving Hong Kong's wireless, mobile and emerging technology community.",
     "missionTitle": "Our mission",
-    "missionBody": "To advance wireless, mobile and emerging technologies, accelerate their real-world adoption, and help shape Hong Kong into a top-class innovation and technology hub.",
+    "missionBody": "To advance wireless, mobile and emerging technologies, accelerate their real-world adoption, and support Hong Kong’s innovation and technology development.",
     "historyLink": "Read our history"
   },
   "Chairman": {
@@ -1748,8 +1747,7 @@
     "eyebrow": "Events",
     "title": "Events",
     "description": "Stay connected to upcoming WTIA gatherings and opportunities.",
-    "checkQuestion": "Where should I check event information?",
-    "checkAnswer": "Use the Events page as a starting point. Confirm an event’s date, location or format, language, eligibility, fee and registration status before making arrangements.",
+    "checkAnswer": "Confirm date, format, language, eligibility, fee and registration status before you register.",
     "heroImageAlt": "Audience attending an in-person WTIA Tech Connect community session in Hong Kong",
     "breadcrumbCurrent": "Events",
     "resultsHeading": "Event results",
@@ -1826,7 +1824,7 @@
         },
         "showcase": {
           "title": "Member Showcase",
-          "copy": "Member solutions, listed with each member's consent.",
+          "copy": "No member solutions are published on Showcase yet.",
           "cta": "View the Member Showcase"
         },
         "membership": {

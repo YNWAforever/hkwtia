@@ -30,6 +30,8 @@ import zh from "@/messages/zh-HK.json";
  * The next approved batch removed the history path FAQ, staff-authored
  * wording, the partner confirmation line, and the outcome publishing paragraphs,
  * and replaced the partnership bullet and the contact routes description.
+ * Batch 3 replaced the events confirmation line, About blurb and mission,
+ * and the empty Showcase sentences, and removed the outcome framework label.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -196,9 +198,9 @@ const TIER_BENEFITS = {
 // retry and plan-preview labels), the MemberOutcomes namespace and Admin.tasks.memberSupport*. No existing value
 // changed; locale parity for the new namespaces is pinned in member-action-card.test.tsx and
 // member-outcomes-ui.test.tsx.
-// Re-locked for the t723u wording polish, t728u, and the six-item batch that
-// followed. Membership and Join allowlisted cells are unchanged.
-const NON_ALLOWLIST_FINGERPRINT = "5fdcaf2006596811d16da9324b4563d73ed0c61e9c26ec5af7046a2dab6c7502";
+// Re-locked through the six-item batch and batch 3. Membership and Join
+// allowlisted cells are unchanged.
+const NON_ALLOWLIST_FINGERPRINT = "53281843cd35c7bb713e52f4758ef71d6b0b103c00f28d2aaa97562b421e723e";
 
 type MessageTree = Record<string, unknown>;
 

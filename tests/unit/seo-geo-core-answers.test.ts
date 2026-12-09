@@ -25,8 +25,7 @@ const VERIFIED = {
     "Membership.faq.1.question": "What are the annual membership fees for 2026–27?",
     "Membership.faq.1.answer": "The 2026–27 annual fees are HK$500 for Individual membership, HK$1,800 for Corporate membership and HK$4,800 for Platinum membership.",
     "Membership.tiersIntro": "The 2026–27 annual fees are HK$500 for Individual membership, HK$1,800 for Corporate membership and HK$4,800 for Platinum membership.",
-    "Events.checkQuestion": "Where should I check event information?",
-    "Events.checkAnswer": "Use the Events page as a starting point. Confirm an event’s date, location or format, language, eligibility, fee and registration status before making arrangements.",
+    "Events.checkAnswer": "Confirm date, format, language, eligibility, fee and registration status before you register.",
   },
   "zh-HK": {
     "Home.identityQuestion": "WTIA是甚麼？",
@@ -38,8 +37,7 @@ const VERIFIED = {
     "Membership.faq.1.question": "2026–27年度會籍年費是多少？",
     "Membership.faq.1.answer": "2026–27年度年費為：個人會籍HK$500、企業會籍HK$1,800、白金會籍HK$4,800。",
     "Membership.tiersIntro": "2026–27年度年費為：個人會籍HK$500、企業會籍HK$1,800、白金會籍HK$4,800。",
-    "Events.checkQuestion": "在哪裡查閱活動資訊？",
-    "Events.checkAnswer": "可先到「活動」頁查看。安排行程前，請確認個別活動的日期、地點或形式、語言、參加資格、費用及報名狀態。",
+    "Events.checkAnswer": "報名前請確認日期、形式、語言、資格、費用及報名狀態。",
   },
 } as const;
 
@@ -102,6 +100,8 @@ describe("verified bilingual core answers (t578s2629)", () => {
     expect(en.History).not.toHaveProperty("announcementNote");
     expect(zh.History).not.toHaveProperty("announcementQuestion");
     expect(zh.History).not.toHaveProperty("announcementNote");
+    expect(en.Events).not.toHaveProperty("checkQuestion");
+    expect(zh.Events).not.toHaveProperty("checkQuestion");
   });
 
   it("keeps HOLD wording out of those answers and keeps the three public fees", () => {

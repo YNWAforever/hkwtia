@@ -159,7 +159,8 @@ describe("page copy scope", () => {
       // publishedPartners and asaRegions definition lines. 204 - 8 = 196.
       // t728u removed pastEvents.definition the same way. 196 - 1 = 195.
       // Outcome stories dropped intro and emptyCopy. 195 - 2 = 193.
-      Home: 193,
+      // The framework label no longer renders. 193 - 1 = 192.
+      Home: 192,
       About: 19,
       Chairman: 8,
       // The ExCo roster added Committees.roster: name and bio for 12 members (24),
@@ -259,7 +260,8 @@ describe("page copy scope", () => {
     // Wording polish t723u removed eight Home leaves (see Home above). 671 - 8 = 663.
     // t728u removed pastEvents.definition. 663 - 1 = 662.
     // Outcome intro/emptyCopy (2) and Partners.record.confirmed (1). 662 - 3 = 659.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(659);
+    // Outcome frameworkLabel removed. 659 - 1 = 658.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(658);
   });
 
   it("offers a Chinese placeholder for every English field", () => {
