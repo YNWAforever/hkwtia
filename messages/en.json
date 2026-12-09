@@ -488,7 +488,7 @@
     "pathways": {
       "eyebrow": "Your pathway",
       "title": "Where do you want to create impact?",
-      "intro": "Different ambitions need different routes. Start with the outcome you want, not the structure of an institution.",
+      "intro": "Choose who you are, then pick a page to start.",
       "items": {
         "corporates": {
           "title": "For Corporates",
@@ -523,7 +523,6 @@
       },
       "legend": "Choose who you are",
       "routeEyebrow": "Your route",
-      "routeLead": "Three places to start — each one a page you can act on today.",
       "primaryLabel": "Start here",
       "destinations": {
         "membership": {
@@ -532,7 +531,7 @@
         },
         "showcase": {
           "label": "Member Showcase",
-          "copy": "Browse reviewed member solutions by use case and deployment approach."
+          "copy": "No member solutions are published on Showcase yet."
         },
         "events": {
           "label": "Events",
@@ -558,7 +557,7 @@
     },
     "eventsJourney": {
       "eyebrow": "Upcoming Events & Activities",
-      "title": "A useful event is a journey, not a single date.",
+      "title": "Before, during and after an event.",
       "intro": "See how discovery, preparation and follow-through work, or explore what is currently open.",
       "stages": {
         "before": {
@@ -648,7 +647,7 @@
       "title": "Participation that turns into progress",
       "intro": "Explore WTIA programmes, awards and credentials, with edition records and details of how to take part.",
       "eventSeriesLabel": "Event series",
-      "credentialLabel": "Credential",
+      "credentialLabel": "Learning programme",
       "editionsFact": "{count, plural, one {# edition} other {# editions}} since {year}",
       "credentialFact": "Certificate details are set out in the programme terms.",
       "action": "View programme",
@@ -711,11 +710,6 @@
       "copy": "GBA and overseas connections through events and delegations."
     },
     "impact": {
-      "eyebrow": "Published evidence",
-      "title": "Clear facts, with their context attached.",
-      "intro": "These figures describe available WTIA programme, event and network records. They are not presented as current Association-wide totals.",
-      "sourceLabel": "Source note",
-      "source": "Source: hkwtia.org published records.",
       "sourceLink": "Visit hkwtia.org",
       "pastEvents": {
         "label": "completed event records",
@@ -724,12 +718,10 @@
       },
       "publishedPartners": {
         "label": "published partner records",
-        "definition": "Definition: published partner records across supporting, regional and media categories",
         "period": "As of {date}"
       },
       "asaRegions": {
         "label": "Asian regions represented",
-        "definition": "Definition: regions represented in the most recent Asia Smart Innovation Awards edition with a recorded count",
         "period": "{year} edition"
       }
     },
@@ -760,7 +752,7 @@
         "catalogPricesLabel": "Current online plan fees",
         "label": "Membership",
         "title": "Build an active route into the ecosystem.",
-        "copy": "Compare currently available plans and fees on the membership page. Ask WTIA about eligibility and arrangements that differ from the published catalog.",
+        "copy": "Compare plans and fees on the membership page. Email WTIA if your situation is different.",
         "points": ["Relevant activities and knowledge", "Profile and visibility choices", "A practical first-90-day journey"],
         "primaryAction": "Compare Membership",
         "secondaryAction": "Prepare a membership enquiry"
@@ -1389,9 +1381,7 @@
     "cpai": {
       "title": "CPAI",
       "description": "A focused WTIA programme supporting applied innovation.",
-      "status": "Contact WTIA for the current programme timetable and how to take part.",
-      "listedTopicsQuestion": "What topics does the published CPAI page list?",
-      "listedTopics": "The CPAI page (/programs/cpai) lists strategic frameworks for enterprise AI adoption, hands-on generative AI content creation, cybersecurity and compliance essentials, and AI case studies across industries. Confirm the applicable intake’s syllabus before enrolling."
+      "status": "Contact WTIA for the current programme timetable and how to take part."
     },
     "hkict": {
       "title": "ICT Startup Award",
@@ -2077,7 +2067,7 @@
       },
       "showcase": {
         "title": "Members and solutions",
-        "description": "Explore published member technology solutions."
+        "description": "No member solutions are published on Showcase yet."
       },
       "about": {
         "title": "About WTIA",

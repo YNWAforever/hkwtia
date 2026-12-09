@@ -35,23 +35,39 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 vi.mock("@/lib/home/impact-metrics", () => ({loadImpactMetrics}));
 
+const removedLeadIn = [
+  "Published evidence",
+  "Clear facts, with their context attached.",
+  "These figures describe available WTIA programme, event and network records. They are not presented as current Association-wide totals.",
+  "Source note",
+  "Source: hkwtia.org published records.",
+  "Definition: published partner records across supporting, regional and media categories",
+  "Definition: regions represented in the most recent Asia Smart Innovation Awards edition with a recorded count",
+] as const;
+
 describe("ImpactEvidence", () => {
-  it("renders one tile per surviving metric, each with its value, definition and period", async () => {
+  it("keeps numbers, labels and dates, and drops the staff lead-in", async () => {
     loadImpactMetrics.mockResolvedValueOnce({
       pastEvents: {value: 3, asOf: new Date("2026-09-01T00:00:00.000Z")},
-      publishedPartners: null,
-      asaRegions: {value: 17, year: 2025},
+      publishedPartners: {value: 79, asOf: new Date("2026-12-10T00:00:00.000Z")},
+      asaRegions: {value: 16, year: 2024},
     });
     const {ImpactEvidence} = await import("@/components/home/impact-evidence");
     render(await ImpactEvidence({locale: "en"}));
 
+    expect(screen.getByText("79")).toBeInTheDocument();
+    expect(screen.getByText(bundles.en.Home.impact.publishedPartners.label)).toBeInTheDocument();
+    expect(screen.getByText("As of December 10, 2026")).toBeInTheDocument();
+    expect(screen.getByText("16")).toBeInTheDocument();
+    expect(screen.getByText(bundles.en.Home.impact.asaRegions.label)).toBeInTheDocument();
+    expect(screen.getByText("2024 edition")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
     expect(screen.getByText(bundles.en.Home.impact.pastEvents.definition)).toBeInTheDocument();
-    expect(screen.getByText("17")).toBeInTheDocument();
-    expect(screen.queryByText(bundles.en.Home.impact.publishedPartners.definition)).not.toBeInTheDocument();
+    expect(screen.getByText(bundles.en.Home.impact.sourceLink)).toBeInTheDocument();
+    for (const line of removedLeadIn) expect(screen.queryByText(line)).not.toBeInTheDocument();
   });
 
-  it("embedded, renders a labelled group with an h3 instead of its own section", async () => {
+  it("embedded, sits in the archive strip without its own heading", async () => {
     loadImpactMetrics.mockResolvedValueOnce({
       pastEvents: {value: 3, asOf: new Date("2026-09-01T00:00:00.000Z")},
       publishedPartners: null,
@@ -61,9 +77,10 @@ describe("ImpactEvidence", () => {
     const {container} = render(await ImpactEvidence({locale: "en", embedded: true}));
 
     expect(container.querySelector("section")).toBeNull();
-    expect(screen.getByRole("group", {name: bundles.en.Home.impact.title})).toBeInTheDocument();
-    expect(screen.getByRole("heading", {level: 3, name: bundles.en.Home.impact.title})).toBeInTheDocument();
+    expect(container.querySelector(".evidence-strip")).not.toBeNull();
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
     expect(screen.getByText(bundles.en.Home.impact.pastEvents.definition)).toBeInTheDocument();
+    expect(screen.queryByText("Published evidence")).not.toBeInTheDocument();
   });
 
   it("renders nothing when every tile is omitted", async () => {

@@ -96,7 +96,6 @@ export async function Pathways({locale, copyOverrides}: HomeCopyProps) {
                 </Link>
               </div>
               <div className="route-destinations">
-                <p className="route-lead">{t('routeLead')}</p>
                 <ol>
                   {item.destinations.map((destination) => (
                     <li key={destination}>

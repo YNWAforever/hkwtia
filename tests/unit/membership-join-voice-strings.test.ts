@@ -22,7 +22,10 @@ import zh from "@/messages/zh-HK.json";
  * course-partner labels; replaced the automatic certificate line), and was
  * re-locked after merging main (#235, then #236) into that branch. It moved
  * again for R3 member actions, which only ADDED keys (the MemberActions bundle
- * and Admin.tasks.memberSupport) and changed no existing string.
+ * and Admin.tasks.memberSupport) and changed no existing string. It moved
+ * again for the approved site wording polish (t723u, 10 Dec 2026): homepage
+ * evidence lead-in and staff labels removed, Showcase holding copy, CPAI path
+ * FAQ removed, programmes CPAI label, and the homepage pathway sentences.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -189,7 +192,10 @@ const TIER_BENEFITS = {
 // retry and plan-preview labels), the MemberOutcomes namespace and Admin.tasks.memberSupport*. No existing value
 // changed; locale parity for the new namespaces is pinned in member-action-card.test.tsx and
 // member-outcomes-ui.test.tsx.
-const NON_ALLOWLIST_FINGERPRINT = "fa1d4f49e4807d043091eedaa40102f73874438685f7a60d7b92f41d2a214261";
+// Re-locked for the t723u wording polish (10 Dec 2026). Membership and Join
+// allowlisted cells are unchanged; the fingerprint moves only for the approved
+// homepage, contact, programmes, and CPAI copy.
+const NON_ALLOWLIST_FINGERPRINT = "491c4f1ea464755dea68c751807c85b6567850305a3310e7b71ccafac73e1e50";
 
 type MessageTree = Record<string, unknown>;
 

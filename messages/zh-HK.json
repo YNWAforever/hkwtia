@@ -489,7 +489,7 @@
     "pathways": {
       "eyebrow": "你的路徑",
       "title": "你希望在哪裡創造影響？",
-      "intro": "不同目標需要不同路徑。先從你希望達成的成果開始，而非機構架構。",
+      "intro": "先選擇你的身份，再揀一個起步頁面。",
       "items": {
         "corporates": {
           "title": "企業",
@@ -524,7 +524,6 @@
       },
       "legend": "選擇你的身份",
       "routeEyebrow": "你的路徑",
-      "routeLead": "三個起步點，每一個都是今天就可以行動的頁面。",
       "primaryLabel": "由此開始",
       "destinations": {
         "membership": {
@@ -533,7 +532,7 @@
         },
         "showcase": {
           "label": "會員展示",
-          "copy": "按應用場景及部署方式，瀏覽已審核的會員方案。"
+          "copy": "會員展示頁目前尚未刊登會員方案。"
         },
         "events": {
           "label": "活動",
@@ -559,7 +558,7 @@
     },
     "eventsJourney": {
       "eyebrow": "即將舉行活動及參與機會",
-      "title": "有用活動是一段旅程，而不只是一個日期。",
+      "title": "活動前、活動中及活動後。",
       "intro": "了解活動發現、準備及跟進流程，或瀏覽現正開放的活動。",
       "stages": {
         "before": {
@@ -649,7 +648,7 @@
       "title": "把參與轉化為進步",
       "intro": "探索 WTIA 計劃、獎項及專業資格，查看歷屆紀錄與參與詳情。",
       "eventSeriesLabel": "活動系列",
-      "credentialLabel": "專業資格",
+      "credentialLabel": "學習計劃",
       "editionsFact": "自 {year} 年起共 {count} 屆",
       "credentialFact": "證書安排以課程條款為準。",
       "action": "查看計劃",
@@ -712,11 +711,6 @@
       "copy": "透過活動及考察團，連繫大灣區及海外夥伴。"
     },
     "impact": {
-      "eyebrow": "已公布資料",
-      "title": "每項數據，都附有清晰脈絡。",
-      "intro": "以下數字描述現有 WTIA 計劃、活動及網絡紀錄，並不代表商會現時的整體總數。",
-      "sourceLabel": "來源說明",
-      "source": "來源：hkwtia.org 已發布紀錄。",
       "sourceLink": "瀏覽 hkwtia.org",
       "pastEvents": {
         "label": "個已完成活動紀錄",
@@ -725,12 +719,10 @@
       },
       "publishedPartners": {
         "label": "個已發布夥伴紀錄",
-        "definition": "定義：已發布的支持機構、區域及媒體夥伴紀錄",
         "period": "截至 {date}"
       },
       "asaRegions": {
         "label": "個亞洲地區參與",
-        "definition": "定義：最近一屆有記錄地區數目的亞洲智慧創新大獎所涵蓋地區",
         "period": "{year} 年度"
       }
     },
@@ -761,7 +753,7 @@
         "catalogPricesLabel": "現行網上計劃會費",
         "label": "會員計劃",
         "title": "建立持續參與生態系統的路徑。",
-        "copy": "請在會籍頁比較現時可用的計劃及會費。如需確認資格或公布目錄以外的安排，請聯絡 WTIA。",
+        "copy": "請在會籍頁比較計劃及會費。如你的情況不同，請電郵 WTIA。",
         "points": ["相關活動及知識", "專頁及可見度選擇", "實用的首 90 天旅程"],
         "primaryAction": "比較會員計劃",
         "secondaryAction": "準備會員查詢"
@@ -1390,9 +1382,7 @@
     "cpai": {
       "title": "CPAI",
       "description": "支援應用創新的 WTIA 計劃。",
-      "status": "請聯絡 WTIA 了解最新計劃時間表及參與方法。",
-      "listedTopicsQuestion": "CPAI公開頁列有哪些主題？",
-      "listedTopics": "CPAI頁（/programs/cpai）列出的課綱主題包括企業採用AI的策略框架、生成式AI內容創作實作、網絡安全與合規要點，以及跨行業AI案例。報讀前請確認適用期數的課綱。"
+      "status": "請聯絡 WTIA 了解最新計劃時間表及參與方法。"
     },
     "hkict": {
       "title": "資訊科技初創企業獎",
@@ -2078,7 +2068,7 @@
       },
       "showcase": {
         "title": "會員及方案",
-        "description": "探索已發布的會員科技方案。"
+        "description": "會員展示頁目前尚未刊登會員方案。"
       },
       "about": {
         "title": "關於 WTIA",

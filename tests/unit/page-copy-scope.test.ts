@@ -27,8 +27,6 @@ describe("page copy scope", () => {
     ["About", "identityQuestion"],
     ["Chairman", "term"],
     ["Chairman", "termQuestion"],
-    ["programs", "cpai.listedTopics"],
-    ["programs", "cpai.listedTopicsQuestion"],
   ] as const)("keeps the t578s2629 verified answer out of CMS: %s.%s", (namespace, keyPath) => {
     expect(pageCopyCatalog(namespace).some((leaf) => leaf.keyPath === keyPath)).toBe(false);
     expect(pageCopyEnglishRejection({namespace, keyPath, value: "Rewritten."})).toBe("KEY_PATH_UNKNOWN");
@@ -156,7 +154,10 @@ describe("page copy scope", () => {
       // P0 trust flagship strip added 20 Home.flagships leaves: eyebrow/title/intro,
       // plus label/blurb/primaryLabel on five cards, and secondaryLabel on HKICT and TCT.
       // 184 + 20 = 204.
-      Home: 204,
+      // Wording polish t723u removed eight Home leaves that no longer render:
+      // pathways.routeLead, impact eyebrow/title/intro/sourceLabel/source, and the
+      // publishedPartners and asaRegions definition lines. 204 - 8 = 196.
+      Home: 196,
       About: 19,
       Chairman: 8,
       // The ExCo roster added Committees.roster: name and bio for 12 members (24),
@@ -252,7 +253,8 @@ describe("page copy scope", () => {
     // winnersOffSiteArchived added one programs.record leaf. 672 + 1 = 673.
     // QC 2026-12-05: emptyBiography removed (no visible placeholder), Partners.unavailable (2) added. 673 - 1 + 2 = 674.
     // The CPAI claim correction removed three programmes leaves. 674 - 3 = 671.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(671);
+    // Wording polish t723u removed eight Home leaves (see Home above). 671 - 8 = 663.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(663);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

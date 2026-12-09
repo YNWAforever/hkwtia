@@ -27,8 +27,6 @@ const VERIFIED = {
     "Membership.faq.1.question": "What are the annual membership fees for 2026–27?",
     "Membership.faq.1.answer": "The 2026–27 annual fees are HK$500 for Individual membership, HK$1,800 for Corporate membership and HK$4,800 for Platinum membership.",
     "Membership.tiersIntro": "The 2026–27 annual fees are HK$500 for Individual membership, HK$1,800 for Corporate membership and HK$4,800 for Platinum membership.",
-    "programs.cpai.listedTopicsQuestion": "What topics does the published CPAI page list?",
-    "programs.cpai.listedTopics": "The CPAI page (/programs/cpai) lists strategic frameworks for enterprise AI adoption, hands-on generative AI content creation, cybersecurity and compliance essentials, and AI case studies across industries. Confirm the applicable intake’s syllabus before enrolling.",
     "Events.checkQuestion": "Where should I check event information?",
     "Events.checkAnswer": "Use the Events page as a starting point. Confirm an event’s date, location or format, language, eligibility, fee and registration status before making arrangements.",
   },
@@ -44,8 +42,6 @@ const VERIFIED = {
     "Membership.faq.1.question": "2026–27年度會籍年費是多少？",
     "Membership.faq.1.answer": "2026–27年度年費為：個人會籍HK$500、企業會籍HK$1,800、白金會籍HK$4,800。",
     "Membership.tiersIntro": "2026–27年度年費為：個人會籍HK$500、企業會籍HK$1,800、白金會籍HK$4,800。",
-    "programs.cpai.listedTopicsQuestion": "CPAI公開頁列有哪些主題？",
-    "programs.cpai.listedTopics": "CPAI頁（/programs/cpai）列出的課綱主題包括企業採用AI的策略框架、生成式AI內容創作實作、網絡安全與合規要點，以及跨行業AI案例。報讀前請確認適用期數的課綱。",
     "Events.checkQuestion": "在哪裡查閱活動資訊？",
     "Events.checkAnswer": "可先到「活動」頁查看。安排行程前，請確認個別活動的日期、地點或形式、語言、參加資格、費用及報名狀態。",
   },
@@ -92,6 +88,17 @@ describe("verified bilingual core answers (t578s2629)", () => {
       expect(messageAt(en, path), `en ${path}`).toBe(VERIFIED.en[path]);
       expect(messageAt(zh, path), `zh-HK ${path}`).toBe(VERIFIED["zh-HK"][path]);
     }
+  });
+
+  it("does not publish the CPAI path FAQ removed by t723u", () => {
+    expect(en.programs.cpai).not.toHaveProperty("listedTopics");
+    expect(en.programs.cpai).not.toHaveProperty("listedTopicsQuestion");
+    expect(zh.programs.cpai).not.toHaveProperty("listedTopics");
+    expect(zh.programs.cpai).not.toHaveProperty("listedTopicsQuestion");
+    const published = `${JSON.stringify(en.programs.cpai)}\n${JSON.stringify(zh.programs.cpai)}`;
+    expect(published).not.toContain("/programs/cpai");
+    expect(published).not.toContain("What topics does the published CPAI page list?");
+    expect(published).not.toContain("CPAI公開頁列有哪些主題？");
   });
 
   it("keeps HOLD wording out of those answers and keeps the three public fees", () => {
