@@ -1092,12 +1092,12 @@ export const milestones: MilestoneRecord[] = milestoneSchema.array().parse([
     titleEn: 'Tech To Connect: Robotics & Automation Leadership Forum 2026',
     titleZh: '智創互聯 2026：機械人與自動化領袖峰會',
     bodyEn: 'On 8 December 2026, the Tech To Connect: Robotics & Automation Leadership Forum 2026 was held at the Hong Kong Productivity Council (HKPC). Willy Lai, Chairman of WTIA, gave the welcoming speech, moderated Panel Discussion 1, and moderated the ICT Award Winner Circle.',
-    bodyZh: '2026 年 12 月 8 日，「智創互聯 2026：機械人與自動化領袖峰會」於香港生產力促進局（HKPC）舉行。WTIA 主席賴志偉致歡迎辭，並主持小組討論 1 及 ICT Award Winner Circle（精英會）。',
+    bodyZh: '2026 年 12 月 8 日，「智創互聯 2026：機械人與自動化領袖峰會」於香港生產力促進局（HKPC）舉行。WTIA 主席賴志偉致歡迎辭，並主持小組討論 1 及 ICT Award Winner Circle。',
     images: [
       {src: '/images/history/2026-tech-to-connect-forum-welcome-wide-122.jpg', altEn: 'Willy Lai giving the welcoming speech at the Tech To Connect: Robotics & Automation Leadership Forum 2026.', altZh: '賴志偉在智創互聯 2026 機械人與自動化領袖峰會致歡迎辭。'},
       {src: '/images/history/2026-tech-to-connect-forum-kickoff-184.jpg', altEn: 'Willy Lai with guests on stage at the Tech To Connect: Robotics & Automation Leadership Forum 2026.', altZh: '賴志偉與嘉賓在智創互聯 2026 機械人與自動化領袖峰會的台上合照。'},
       {src: '/images/history/2026-tech-to-connect-forum-group-195.jpg', altEn: 'Group photo at the Tech To Connect: Robotics & Automation Leadership Forum 2026, including Willy Lai.', altZh: '智創互聯 2026 機械人與自動化領袖峰會大合照，賴志偉在列。'},
-      {src: '/images/history/2026-tech-to-connect-forum-ict-674.jpg', altEn: 'Willy Lai with guests holding Winner Circle signs at the Tech To Connect: Robotics & Automation Leadership Forum 2026.', altZh: '賴志偉與嘉賓在智創互聯 2026 機械人與自動化領袖峰會手持 Winner Circle（精英會）牌子合照。'}
+      {src: '/images/history/2026-tech-to-connect-forum-ict-674.jpg', altEn: 'Willy Lai with guests holding Winner Circle signs at the Tech To Connect: Robotics & Automation Leadership Forum 2026.', altZh: '賴志偉與嘉賓在智創互聯 2026 機械人與自動化領袖峰會手持 Winner Circle 牌子合照。'}
     ],
     legacyPath: null,
     featured: true,

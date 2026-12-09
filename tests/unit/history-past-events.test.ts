@@ -170,7 +170,8 @@ describe("past-event history milestones", () => {
     expect(forum.bodyZh).toContain("香港生產力促進局");
     expect(forum.bodyZh).toContain("機械人與自動化領袖峰會");
     expect(forum.bodyZh).toContain("WTIA 主席賴志偉");
-    expect(forum.bodyZh).toContain("精英會");
+    expect(forum.bodyZh).toContain("ICT Award Winner Circle");
+    expect(`${forum.bodyZh} ${forum.images.map((image) => image.altZh).join(" ")}`).not.toContain("精英會");
     expect(forum.images.map(({src}) => src)).toEqual([
       "/images/history/2026-tech-to-connect-forum-welcome-wide-122.jpg",
       "/images/history/2026-tech-to-connect-forum-kickoff-184.jpg",
