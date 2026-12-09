@@ -140,6 +140,18 @@ describe("PartnersPage", () => {
     const {default:PartnersPage}=await import("@/app/[locale]/(public)/partners/page");
     render(await PartnersPage({params:Promise.resolve({locale})}));
     expect(screen.getByRole("heading",{name:title})).toBeVisible();
+    const hero = document.querySelector(".page-hero");
+    expect(hero?.querySelector("h1")).not.toBeNull();
+    expect([...(hero?.querySelectorAll("p") ?? [])].map((paragraph) => paragraph.textContent?.trim())).toEqual([
+      locale === "en" ? "Partner ecosystem" : "夥伴生態系統",
+    ]);
+    expect(document.querySelector(".partner-source-note .eyebrow")).toBeNull();
+    expect(document.body.textContent).not.toContain(locale === "en"
+      ? "Logos are not shown until written consent is confirmed for each organisation."
+      : "在逐一取得書面同意前，不會展示標誌。");
+    expect(document.body.textContent).not.toContain(locale === "en"
+      ? "Logos stay off this page until written consent is confirmed for that organisation."
+      : "在取得該機構書面同意前，本頁不展示標誌。");
     expect(document.querySelector("main")?.textContent??document.body.textContent).not.toMatch(/scraped logo wall|抓取而來的標誌牆|VERIFIED WTIA ARCHIVE|price_[a-z0-9]+/i);
   });
 

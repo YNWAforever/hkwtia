@@ -13,7 +13,8 @@ type PageHeroProps = Readonly<{
   /** Omitted when a page has no approved short label above the title. */
   eyebrow?: string;
   title: string;
-  lead: string;
+  /** Omitted when a page has no approved lead under the title. */
+  lead?: string;
   variant?: 'page' | 'inner';
   image?: Readonly<{src: string; alt: string; caption?: string}>;
   artMark?: string;
@@ -103,7 +104,7 @@ export function PageHero({eyebrow, title, lead, variant = 'page', image, artMark
       <Shell>
         {eyebrow ? <Eyebrow light>{eyebrow}</Eyebrow> : null}
         <h1 lang={titleLang}><OfficialName name={title} /></h1>
-        <p>{lead}</p>
+        {lead ? <p>{lead}</p> : null}
         {actions && actions.length > 0 ? (
           <div className="inner-hero-actions">
             {actions.map((action, index) => (

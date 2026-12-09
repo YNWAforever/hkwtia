@@ -160,7 +160,8 @@ describe("page copy scope", () => {
       // t728u removed pastEvents.definition the same way. 196 - 1 = 195.
       // Outcome stories dropped intro and emptyCopy. 195 - 2 = 193.
       // The framework label no longer renders. 193 - 1 = 192.
-      Home: 192,
+      // The homepage partner-network consent note no longer renders. 192 - 1 = 191.
+      Home: 191,
       About: 19,
       Chairman: 8,
       // The ExCo roster added Committees.roster: name and bio for 12 members (24),
@@ -236,7 +237,8 @@ describe("page copy scope", () => {
       // 38 - 6 + 2 = 34. Production had no overrides on any Partners.record key.
       // QC 2026-12-05: unavailable.title/copy for a failed read. 34 + 2 = 36.
       // The confirmation line was removed. 36 - 1 = 35.
-      Partners: 35,
+      // Hero lead, source-note eyebrow, and source-note consent copy removed. 35 - 3 = 32.
+      Partners: 32,
       // WP-5 added one editable field: the footer tagline, moved out of the
       // deliberately-excluded structural Footer namespace into this new,
       // narrowly-scoped one so it alone (not the rest of Footer) is staff-editable.
@@ -261,7 +263,9 @@ describe("page copy scope", () => {
     // t728u removed pastEvents.definition. 663 - 1 = 662.
     // Outcome intro/emptyCopy (2) and Partners.record.confirmed (1). 662 - 3 = 659.
     // Outcome frameworkLabel removed. 659 - 1 = 658.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(658);
+    // Partner consent lines: Home.legacyNetwork.note (1) and Partners hero.lead,
+    // sourceNote.eyebrow, sourceNote.copy (3). 658 - 4 = 654.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(654);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

@@ -731,7 +731,6 @@
     "legacyNetwork": {
       "eyebrow": "Built on real relationships",
       "title": "A network with history — and a future.",
-      "note": "Published WTIA partner records are listed on the partners page. Logos are not shown until written consent is confirmed.",
       "viewAllAction": "View all partners",
       "previewNote": "Showing {shown} of {total} records in this category.",
       "tabs": {
@@ -1473,13 +1472,10 @@
     "hero": {
       "eyebrow": "Partner ecosystem",
       "title": "The organisations WTIA works with, on the record.",
-      "lead": "Published WTIA partner records. Logos are not shown until written consent is confirmed for each organisation.",
       "breadcrumbCurrent": "Partners"
     },
     "sourceNote": {
-      "eyebrow": "Relationship context",
       "title": "Meet our partners",
-      "copy": "A record is a published WTIA partner listing. Logos stay off this page until written consent is confirmed for that organisation.",
       "count": "{count, plural, one {# published partner record} other {# published partner records}}"
     },
     "categories": {

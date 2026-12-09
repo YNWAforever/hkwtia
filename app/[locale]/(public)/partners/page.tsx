@@ -57,20 +57,19 @@ export default async function PartnersPage({params}: Props) {
         className="defer-following-sections"
         eyebrow={t('hero.eyebrow')}
         title={t('hero.title')}
-        lead={t('hero.lead')}
         breadcrumb={{homeHref: '/', homeLabel: common('breadcrumbHome'), current: t('hero.breadcrumbCurrent')}}
         breadcrumbLabel={common('breadcrumbLabel')}
       />
       <Section className="partner-directory-page" labelledBy="partners-source-title">
         <div className="partner-source-note">
           <div>
-            <Eyebrow>{t('sourceNote.eyebrow')}</Eyebrow>
             <h2 id="partners-source-title">{t('sourceNote.title')}</h2>
           </div>
-          <div>
-            <p>{t('sourceNote.copy')}</p>
-            {partners ? <p>{t('sourceNote.count', {count: partners.length})}</p> : null}
-          </div>
+          {partners ? (
+            <div>
+              <p>{t('sourceNote.count', {count: partners.length})}</p>
+            </div>
+          ) : null}
         </div>
         {partners === null ? (
           <HonestEmpty variant="inner" label={t('empty.label')} title={t('unavailable.title')} copy={t('unavailable.copy')} actions={[{href: '/contact', label: t('empty.action')}]} />
