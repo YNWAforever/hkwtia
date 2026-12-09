@@ -189,7 +189,11 @@ const TIER_BENEFITS = {
 // retry and plan-preview labels), the MemberOutcomes namespace and Admin.tasks.memberSupport*. No existing value
 // changed; locale parity for the new namespaces is pinned in member-action-card.test.tsx and
 // member-outcomes-ui.test.tsx.
-const NON_ALLOWLIST_FINGERPRINT = "fa1d4f49e4807d043091eedaa40102f73874438685f7a60d7b92f41d2a214261";
+// Re-locked for the news category choice (2026-12-09): additions only — News.categoryLabel,
+// categoryAll, categoryChairmanNotes, and categoryChairmanNotesEmpty in both bundles.
+// No existing value changed. The choice and empty state are pinned in
+// tests/unit/news-listing-category.test.tsx.
+const NON_ALLOWLIST_FINGERPRINT = "b8f8b05b64cdc9d1f86df50795cf6faf98e3130fc147bce2a1230c42aa55567f";
 
 type MessageTree = Record<string, unknown>;
 

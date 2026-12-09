@@ -2036,6 +2036,10 @@
       "title": "How WTIA reports",
       "body": "Historical items are the association's dated archive, kept in the original wording. Items written on this site are staff-authored, dated and attributed."
     },
+    "categoryLabel": "News category",
+    "categoryAll": "All",
+    "categoryChairmanNotes": "Chairman’s notes",
+    "categoryChairmanNotesEmpty": "No Chairman’s notes are published yet.",
     "searchLabel": "Search news",
     "searchSubmit": "Search",
     "previous": "Previous page",
