@@ -1032,6 +1032,9 @@ export const milestones: MilestoneRecord[] = milestoneSchema.array().parse([
       {src: '/images/history/2026-tech-to-connect-2026-kick-off-3.jpg', altEn: 'Guests networking at the Tech to Connect 2026 kick-off', altZh: '「智創互聯 2026」啟動禮嘉賓交流'}
     ],
     legacyPath: null,
+    // Stays a featured archive record. The homepage grid is four cards and now
+    // leads with the 19 November 2026 ICT ceremony and the 8 December 2026
+    // leadership forum, so this May kick-off is the highlight that no longer fits.
     featured: true,
   },
   {
@@ -1050,5 +1053,53 @@ export const milestones: MilestoneRecord[] = milestoneSchema.array().parse([
     ],
     legacyPath: null,
     featured: false,
+  },
+  {
+    slug: '2026-hong-kong-ict-awards-presentation',
+    kind: 'milestone',
+    year: 2026,
+    month: '11',
+    titleEn: 'Hong Kong ICT Awards 2026 Awards Presentation Ceremony',
+    titleZh: '2026 香港資訊及通訊科技獎頒獎典禮',
+    bodyEn: 'On 19 November 2026, the Hong Kong ICT Awards held its Awards Presentation Ceremony, marking the 20th anniversary of the Awards. WTIA was Leading Organiser of the ICT Startup Award. Willy Lai, Chairman of WTIA, gave the welcoming remarks.',
+    bodyZh: '2026 年 11 月 19 日，香港資訊及通訊科技獎舉行頒獎典禮，適逢該獎項 20 周年。WTIA 擔任資訊科技初創企業獎的領辦機構（Leading Organiser）。WTIA 主席賴志偉致歡迎辭。',
+    images: [
+      {src: '/images/history/2026-hong-kong-ict-awards-01-podium-close-004.jpg', altEn: 'Willy Lai, Chairman of WTIA, speaking at the podium at the Hong Kong ICT Awards 2026 Awards Presentation Ceremony.', altZh: 'WTIA 主席賴志偉在 2026 香港資訊及通訊科技獎頒獎典禮的講台上發言。'},
+      {
+        src: '/images/history/2026-hong-kong-ict-awards-02-welcoming-screen-005.jpg',
+        altEn: 'Willy Lai giving the welcoming remarks at the Hong Kong ICT Awards 2026, with the screen reading Welcoming Remarks by Leading Organiser, Mr. Willy Lai, Chairman.',
+        altZh: '賴志偉在 2026 香港資訊及通訊科技獎致歡迎辭，屏幕顯示 Welcoming Remarks by Leading Organiser、Mr. Willy Lai、Chairman。',
+        // 1067×1600. The gallery must keep this frame: the screen line is at the top and his face is below it.
+        width: 1067,
+        height: 1600
+      },
+      {src: '/images/history/2026-hong-kong-ict-awards-03-podium-smile-007.jpg', altEn: 'Willy Lai smiling at the podium during the Hong Kong ICT Awards 2026 Awards Presentation Ceremony.', altZh: 'WTIA 主席賴志偉在 2026 香港資訊及通訊科技獎頒獎典禮的講台上微笑。'},
+      {src: '/images/history/2026-hong-kong-ict-awards-04-wtia-backdrop-016.jpg', altEn: 'Willy Lai in front of the WTIA Leading Organiser backdrop for the Hong Kong ICT Awards 2026 ICT Startup Award.', altZh: '賴志偉站在 2026 香港資訊及通訊科技獎資訊科技初創企業獎的 WTIA 領辦機構背景板前。'},
+      {src: '/images/history/2026-hong-kong-ict-awards-05-award-presentation-014.jpg', altEn: 'Willy Lai at an award presentation during the Hong Kong ICT Awards 2026 Awards Presentation Ceremony.', altZh: '賴志偉出席 2026 香港資訊及通訊科技獎頒獎典禮的頒獎環節。'},
+      {src: '/images/history/2026-hong-kong-ict-awards-06-vip-startup-009.jpg', altEn: 'Willy Lai with the ICT Startup Award VIP group at the Hong Kong ICT Awards 2026.', altZh: '賴志偉與資訊科技初創企業獎貴賓在 2026 香港資訊及通訊科技獎合照。'},
+      {src: '/images/history/2026-hong-kong-ict-awards-07-20th-vip-line-023.jpg', altEn: 'Willy Lai on the 20th anniversary stage at the Hong Kong ICT Awards 2026 Awards Presentation Ceremony.', altZh: '賴志偉站在 2026 香港資訊及通訊科技獎 20 周年頒獎典禮的舞台上。'},
+      {src: '/images/history/2026-hong-kong-ict-awards-08-goh-close-036.jpg', altEn: 'Willy Lai with guests on stage at the Hong Kong ICT Awards 2026 Awards Presentation Ceremony.', altZh: '賴志偉與嘉賓在 2026 香港資訊及通訊科技獎頒獎典禮的舞台上合照。'},
+      {src: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038.jpg', altEn: 'The ICT Startup Award group at the Hong Kong ICT Awards 2026, with Willy Lai in the centre of the back row.', altZh: '2026 香港資訊及通訊科技獎資訊科技初創企業獎合照，賴志偉站在後排中間。'}
+    ],
+    legacyPath: null,
+    featured: true,
+  },
+  {
+    slug: '2026-tech-to-connect-robotics-automation-leadership-forum',
+    kind: 'milestone',
+    year: 2026,
+    month: '12',
+    titleEn: 'Tech To Connect: Robotics & Automation Leadership Forum 2026',
+    titleZh: '智創互聯 2026：機械人與自動化領袖峰會',
+    bodyEn: 'On 8 December 2026, the Tech To Connect: Robotics & Automation Leadership Forum 2026 was held at the Hong Kong Productivity Council (HKPC). Willy Lai, Chairman of WTIA, gave the welcoming speech, moderated Panel Discussion 1, and moderated the ICT Award Winner Circle.',
+    bodyZh: '2026 年 12 月 8 日，「智創互聯 2026：機械人與自動化領袖峰會」於香港生產力促進局（HKPC）舉行。WTIA 主席賴志偉致歡迎辭，並主持小組討論 1 及 ICT Award Winner Circle（精英會）。',
+    images: [
+      {src: '/images/history/2026-tech-to-connect-forum-welcome-wide-122.jpg', altEn: 'Willy Lai giving the welcoming speech at the Tech To Connect: Robotics & Automation Leadership Forum 2026.', altZh: '賴志偉在智創互聯 2026 機械人與自動化領袖峰會致歡迎辭。'},
+      {src: '/images/history/2026-tech-to-connect-forum-kickoff-184.jpg', altEn: 'Willy Lai with guests on stage at the Tech To Connect: Robotics & Automation Leadership Forum 2026.', altZh: '賴志偉與嘉賓在智創互聯 2026 機械人與自動化領袖峰會的台上合照。'},
+      {src: '/images/history/2026-tech-to-connect-forum-group-195.jpg', altEn: 'Group photo at the Tech To Connect: Robotics & Automation Leadership Forum 2026, including Willy Lai.', altZh: '智創互聯 2026 機械人與自動化領袖峰會大合照，賴志偉在列。'},
+      {src: '/images/history/2026-tech-to-connect-forum-ict-674.jpg', altEn: 'Willy Lai with guests holding Winner Circle signs at the Tech To Connect: Robotics & Automation Leadership Forum 2026.', altZh: '賴志偉與嘉賓在智創互聯 2026 機械人與自動化領袖峰會手持 Winner Circle（精英會）牌子合照。'}
+    ],
+    legacyPath: null,
+    featured: true,
   },
 ]);

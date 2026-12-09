@@ -16,12 +16,14 @@ function bySlug(slug: string) {
 }
 
 describe("past-event history milestones", () => {
-  it("features only Willy's three highlights, each with a photo", () => {
+  it("keeps the older highlights featured and adds the two recent events after them", () => {
     const featured = milestonesOnly(milestones).filter(({featured: isFeatured}) => isFeatured);
     expect(featured.map(({slug}) => slug)).toEqual([
       "2023-asia-smart-app-awards-2022-23",
       "asia-smart-innovation-awards-2025",
       "2026-tech-to-connect-2026-kick-off",
+      "2026-hong-kong-ict-awards-presentation",
+      "2026-tech-to-connect-robotics-automation-leadership-forum",
     ]);
     for (const record of featured) expect(record.images.length, record.slug).toBeGreaterThan(0);
   });
@@ -114,6 +116,73 @@ describe("past-event history milestones", () => {
     expect(record.bodyEn).not.toContain("Speakers:");
     expect(record.bodyZh).not.toContain("講者：");
     expect(record.images).toHaveLength(1);
+  });
+
+  it("records the November 2026 ICT ceremony and the December 2026 forum without extra claims", () => {
+    const ict = bySlug("2026-hong-kong-ict-awards-presentation");
+    expect(ict).toMatchObject({
+      year: 2026,
+      month: "11",
+      titleEn: "Hong Kong ICT Awards 2026 Awards Presentation Ceremony",
+      titleZh: "2026 香港資訊及通訊科技獎頒獎典禮",
+      featured: true,
+      legacyPath: null,
+    });
+    expect(ict.bodyEn).toContain("19 November 2026");
+    expect(ict.bodyEn).toContain("20th anniversary");
+    expect(ict.bodyEn).toContain("Leading Organiser of the ICT Startup Award");
+    expect(ict.bodyEn).toContain("Willy Lai, Chairman of WTIA, gave the welcoming remarks");
+    expect(ict.bodyZh).toContain("2026 年 11 月 19 日");
+    expect(ict.bodyZh).toContain("20 周年");
+    expect(ict.bodyZh).toContain("領辦機構");
+    expect(ict.bodyZh).toContain("資訊科技初創企業獎");
+    expect(ict.bodyZh).toContain("WTIA 主席賴志偉致歡迎辭");
+    expect(ict.images.map(({src}) => src)).toEqual([
+      "/images/history/2026-hong-kong-ict-awards-01-podium-close-004.jpg",
+      "/images/history/2026-hong-kong-ict-awards-02-welcoming-screen-005.jpg",
+      "/images/history/2026-hong-kong-ict-awards-03-podium-smile-007.jpg",
+      "/images/history/2026-hong-kong-ict-awards-04-wtia-backdrop-016.jpg",
+      "/images/history/2026-hong-kong-ict-awards-05-award-presentation-014.jpg",
+      "/images/history/2026-hong-kong-ict-awards-06-vip-startup-009.jpg",
+      "/images/history/2026-hong-kong-ict-awards-07-20th-vip-line-023.jpg",
+      "/images/history/2026-hong-kong-ict-awards-08-goh-close-036.jpg",
+      "/images/history/2026-hong-kong-ict-awards-09-startup-group-038.jpg",
+    ]);
+    const portrait = ict.images[1]!;
+    expect(portrait).toMatchObject({width: 1067, height: 1600});
+    expect(portrait.src).toMatch(/02-welcoming-screen-005\.jpg$/);
+
+    const forum = bySlug("2026-tech-to-connect-robotics-automation-leadership-forum");
+    expect(forum).toMatchObject({
+      year: 2026,
+      month: "12",
+      titleEn: "Tech To Connect: Robotics & Automation Leadership Forum 2026",
+      titleZh: "智創互聯 2026：機械人與自動化領袖峰會",
+      featured: true,
+      legacyPath: null,
+    });
+    expect(forum.bodyEn).toContain("8 December 2026");
+    expect(forum.bodyEn).toContain("Hong Kong Productivity Council (HKPC)");
+    expect(forum.bodyEn).toContain("gave the welcoming speech");
+    expect(forum.bodyEn).toContain("Panel Discussion 1");
+    expect(forum.bodyEn).toContain("ICT Award Winner Circle");
+    expect(forum.bodyZh).toContain("2026 年 12 月 8 日");
+    expect(forum.bodyZh).toContain("香港生產力促進局");
+    expect(forum.bodyZh).toContain("機械人與自動化領袖峰會");
+    expect(forum.bodyZh).toContain("WTIA 主席賴志偉");
+    expect(forum.bodyZh).toContain("精英會");
+    expect(forum.images.map(({src}) => src)).toEqual([
+      "/images/history/2026-tech-to-connect-forum-welcome-wide-122.jpg",
+      "/images/history/2026-tech-to-connect-forum-kickoff-184.jpg",
+      "/images/history/2026-tech-to-connect-forum-group-195.jpg",
+      "/images/history/2026-tech-to-connect-forum-ict-674.jpg",
+    ]);
+
+    for (const record of [ict, forum]) {
+      const text = `${record.titleEn} ${record.titleZh} ${record.bodyEn} ${record.bodyZh} ${record.images.map((image) => `${image.altEn} ${image.altZh}`).join(" ")}`;
+      expect(text, record.slug).not.toMatch(/會長|WiseTech|drive\.google|photo-gallery|hkictawards\.hk|seventh consecutive|座位/i);
+      expect(record.titleEn + record.titleZh, record.slug).not.toMatch(/chair|主席|會長/i);
+    }
   });
 
   it("ships a file for every image a published milestone names", () => {

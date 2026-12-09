@@ -9,11 +9,27 @@ import {featuredOnly} from '@/lib/history/milestones';
 import {readableMilestoneBody} from '@/lib/history/readable-body';
 import {cn} from '@/lib/utils';
 
-/** D-9: the top 4 featured milestones with at least one image. */
+/**
+ * Homepage order. Featured records otherwise follow content order, which still
+ * starts in 2023. These two lead; the rest of the featured row follows in the
+ * order it already had. D-9 keeps four cards, so the fifth featured record
+ * stays in the archive and drops off this grid.
+ */
+const HOMEPAGE_HIGHLIGHT_LEAD = [
+  "2026-hong-kong-ict-awards-presentation",
+  "2026-tech-to-connect-robotics-automation-leadership-forum",
+] as const;
+
+/** D-9: four featured milestones with at least one image. */
 export function homeArchiveStories() {
-  return featuredOnly(milestones)
-    .filter((milestone) => milestone.images.length > 0)
-    .slice(0, 4);
+  const featured = featuredOnly(milestones).filter((milestone) => milestone.images.length > 0);
+  const leadSlugs = new Set<string>(HOMEPAGE_HIGHLIGHT_LEAD);
+  const lead = HOMEPAGE_HIGHLIGHT_LEAD.flatMap((slug) => {
+    const match = featured.find((milestone) => milestone.slug === slug);
+    return match ? [match] : [];
+  });
+  const rest = featured.filter((milestone) => !leadSlugs.has(milestone.slug));
+  return [...lead, ...rest].slice(0, 4);
 }
 
 // D-9: hidden entirely when no featured milestone has an image. app/styles/wisetech.css:517

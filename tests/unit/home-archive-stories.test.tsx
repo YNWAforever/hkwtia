@@ -5,8 +5,12 @@ import {render, screen} from "@testing-library/react";
 import type {ReactNode} from "react";
 import {describe, expect, it, vi} from "vitest";
 
-import {milestones} from "@/content/milestones";
-import {featuredOnly} from "@/lib/history/milestones";
+const homepageHighlightOrder = [
+  "2026-hong-kong-ict-awards-presentation",
+  "2026-tech-to-connect-robotics-automation-leadership-forum",
+  "2023-asia-smart-app-awards-2022-23",
+  "asia-smart-innovation-awards-2025",
+] as const;
 
 const bundles = {
   en: JSON.parse(readFileSync(resolve(process.cwd(), "messages/en.json"), "utf8")),
@@ -37,18 +41,39 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 describe("ArchiveStories", () => {
-  it("renders one card per featured milestone that has an image, capped at 4, linking to its history page", async () => {
-    const {ArchiveStories} = await import("@/components/home/archive-stories");
+  it("leads with the two recent events, then the older highlights that still fit the four cards", async () => {
+    const {ArchiveStories, homeArchiveStories} = await import("@/components/home/archive-stories");
     render(await ArchiveStories({locale: "en"}));
 
-    const featured = featuredOnly(milestones).filter((milestone) => milestone.images.length > 0);
+    const shown = homeArchiveStories();
+    expect(shown.map(({slug}) => slug)).toEqual([...homepageHighlightOrder]);
     const cards = document.querySelectorAll(".archive-photo-card");
-    expect(cards).toHaveLength(Math.min(4, featured.length));
+    expect(cards).toHaveLength(4);
 
-    const first = featured[0]!;
-    expect(screen.getByRole("heading", {level: 3, name: first.titleEn})).toBeInTheDocument();
-    expect(screen.getByRole("link", {name: new RegExp(escapeRegExp(first.titleEn))})).toHaveAttribute("href", `/about/history/${first.slug}`);
+    const headings = screen.getAllByRole("heading", {level: 3}).map((heading) => heading.textContent);
+    expect(headings).toEqual(shown.map(({titleEn}) => titleEn));
+    expect(headings[0]).toBe("Hong Kong ICT Awards 2026 Awards Presentation Ceremony");
+    expect(headings[1]).toBe("Tech To Connect: Robotics & Automation Leadership Forum 2026");
+    expect(screen.queryByRole("heading", {level: 3, name: "Tech to Connect 2026 Kick-off and Robotics & Automation Seminar"})).not.toBeInTheDocument();
+
+    const cover = cards[0]?.querySelector("img");
+    expect(cover).toHaveAttribute("src", shown[0]?.images[0]?.src);
+    expect(cover?.getAttribute("src")).toMatch(/01-podium-close-004\.jpg$/);
+    expect(cards[1]?.querySelector("img")?.getAttribute("src")).toMatch(/welcome-wide-122\.jpg$/);
+    expect(screen.getByRole("link", {name: new RegExp(escapeRegExp(shown[0]!.titleEn))})).toHaveAttribute("href", `/about/history/${shown[0]!.slug}`);
     expect(screen.getByRole("link", {name: bundles.en.Home.archiveStories.galleryAction})).toHaveAttribute("href", "https://hkwtia.org/photo-gallery/");
+  });
+
+  it("renders the same two leads in Traditional Chinese", async () => {
+    const {ArchiveStories} = await import("@/components/home/archive-stories");
+    render(await ArchiveStories({locale: "zh-HK"}));
+
+    const headings = screen.getAllByRole("heading", {level: 3}).map((heading) => heading.textContent);
+    expect(headings[0]).toBe("2026 香港資訊及通訊科技獎頒獎典禮");
+    expect(headings[1]).toBe("智創互聯 2026：機械人與自動化領袖峰會");
+    expect(headings).toHaveLength(4);
+    expect(document.body.textContent).not.toContain("會長");
+    expect(document.body.textContent).not.toContain("WiseTech");
   });
 
   // The card used to drop the whole body into one <p>. Bodies are multi-paragraph
@@ -75,14 +100,12 @@ describe("ArchiveStories", () => {
   });
 
   it("renders only the lead paragraph of a multi-paragraph body", async () => {
-    const {ArchiveStories} = await import("@/components/home/archive-stories");
+    const {ArchiveStories, homeArchiveStories} = await import("@/components/home/archive-stories");
     render(await ArchiveStories({locale: "en"}));
 
-    const shown = featuredOnly(milestones)
-      .filter((milestone) => milestone.images.length > 0)
-      .slice(0, 4);
+    const shown = homeArchiveStories();
     const multiParagraph = shown.filter((milestone) => milestone.bodyEn.includes("\n\n"));
-    // Willy's three highlights are single paragraphs. The lead-only split is still
+    // The homepage highlights are single paragraphs. The lead-only split is still
     // the card's rule whenever a featured body has a break; with none, each card
     // shows that single paragraph and nothing is left to spill.
     if (multiParagraph.length === 0) {
