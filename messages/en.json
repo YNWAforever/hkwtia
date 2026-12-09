@@ -599,13 +599,11 @@
     },
     "outcomes": {
       "eyebrow": "Outcome stories",
-      "title": "Results should be specific, attributable and permission-cleared.",
-      "intro": "A case is published only when the participating organisation, challenge, action, reporting period and result can be stated responsibly.",
+      "title": "Outcome stories",
       "frameworkLabel": "Publishing framework",
       "frameworkSteps": "Challenge → Connection → Action → Result",
       "statusLabel": "Current availability",
       "emptyTitle": "No public case study is available yet.",
-      "emptyCopy": "The Association will add outcome stories only after the evidence, attribution and permission to publish have been confirmed. This avoids turning participation into an unsupported success claim.",
       "action": "Discuss a measurable initiative"
     },
     "ecosystem": {
@@ -760,7 +758,7 @@
         "label": "Partnership",
         "title": "Co-create a useful industry initiative.",
         "copy": "Work with the Association on a business challenge, programme, knowledge initiative, event or market-access pathway with a defined purpose.",
-        "points": ["Purpose and audience defined first", "Roles and public claims agreed", "Next steps and outcomes made clear"],
+        "points": ["Purpose and audience defined first", "Roles and what we say publicly, agreed in writing", "Next steps and outcomes made clear"],
         "primaryAction": "Start a Partnership",
         "secondaryAction": "Meet the Network"
       }
@@ -909,8 +907,6 @@
     "eyebrow": "Since 2001",
     "title": "Our history",
     "intro": "Milestones from twenty-five years of Hong Kong's wireless and technology industry, starting in 2001.",
-    "announcementQuestion": "Are the historical summaries original announcements?",
-    "announcementNote": "The History page (/about/history) presents summaries of past programmes and activities. These summaries are distinct from the original WTIA news announcements; use the original announcement when you need its exact wording and publication context.",
     "storyTitle": "Milestone story",
     "readMore": "Read more",
     "compass": {
@@ -1507,7 +1503,6 @@
         "programme": "Listed by WTIA as a programme partner.",
         "sponsor": "Listed by WTIA as a sponsor."
       },
-      "confirmed": "Confirmed by WTIA.",
       "tileSince": "Since {year}",
       "tileWindow": "{start}–{end}"
     },
@@ -2023,7 +2018,7 @@
     "quality": {
       "eyebrow": "Editorial standards",
       "title": "How WTIA reports",
-      "body": "Historical items are the association's dated archive, kept in the original wording. Items written on this site are staff-authored, dated and attributed."
+      "body": "Historical items are the association's dated archive, kept in the original wording. New items on this site are dated and signed."
     },
     "searchLabel": "Search news",
     "searchSubmit": "Search",
@@ -2053,7 +2048,7 @@
     "channelsTitle": "Contact WTIA directly",
     "address": "contact@hkwtia.org",
     "routesTitle": "Choose the right next step",
-    "routesDescription": "Use an established WTIA journey to find current information or take action.",
+    "routesDescription": "Pick a page below for events, membership, or about WTIA.",
     "viewLabel": "View",
     "routes": {
       "events": {
@@ -2074,7 +2069,7 @@
       },
       "news": {
         "title": "News",
-        "description": "Read staff-authored WTIA news and notices."
+        "description": "Read WTIA news and notices."
       }
     },
     "emailTopics": {

@@ -20,8 +20,6 @@ const VERIFIED = {
     "Home.identity": "WTIA is the Hong Kong Wireless Technology Industry Association.",
     "About.identityQuestion": "What do the names WTIA and WIRELESS refer to here?",
     "About.identity": "WTIA / WIRELESS refers here to the Hong Kong Wireless Technology Industry Association, 香港無線科技商會.",
-    "History.announcementQuestion": "Are the historical summaries original announcements?",
-    "History.announcementNote": "The History page (/about/history) presents summaries of past programmes and activities. These summaries are distinct from the original WTIA news announcements; use the original announcement when you need its exact wording and publication context.",
     "Chairman.termQuestion": "Who is WTIA’s Chairman?",
     "Chairman.term": "Willy Lai (賴志偉) has served as WTIA Chairman since 7 October 2026. His term is 2026–2028.",
     "Membership.faq.1.question": "What are the annual membership fees for 2026–27?",
@@ -35,8 +33,6 @@ const VERIFIED = {
     "Home.identity": "WTIA是香港無線科技商會。",
     "About.identityQuestion": "這裡的WTIA／WIRELESS指哪個機構？",
     "About.identity": "這裡的WTIA／WIRELESS指香港無線科技商會（Hong Kong Wireless Technology Industry Association）。",
-    "History.announcementQuestion": "歷史摘要是否等同原公告？",
-    "History.announcementNote": "「歷史」頁（/about/history）載有過往項目及活動的摘要，與WTIA原新聞公告不同。如需引用準確原文及發布背景，應查閱原公告。",
     "Chairman.termQuestion": "WTIA主席是誰？",
     "Chairman.term": "賴志偉（Willy Lai）自2026年10月7日起出任WTIA主席，任期為2026–2028年。",
     "Membership.faq.1.question": "2026–27年度會籍年費是多少？",
@@ -99,6 +95,13 @@ describe("verified bilingual core answers (t578s2629)", () => {
     expect(published).not.toContain("/programs/cpai");
     expect(published).not.toContain("What topics does the published CPAI page list?");
     expect(published).not.toContain("CPAI公開頁列有哪些主題？");
+  });
+
+  it("does not publish the history path FAQ", () => {
+    expect(en.History).not.toHaveProperty("announcementQuestion");
+    expect(en.History).not.toHaveProperty("announcementNote");
+    expect(zh.History).not.toHaveProperty("announcementQuestion");
+    expect(zh.History).not.toHaveProperty("announcementNote");
   });
 
   it("keeps HOLD wording out of those answers and keeps the three public fees", () => {

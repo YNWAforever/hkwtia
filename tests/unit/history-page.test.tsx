@@ -334,10 +334,13 @@ describe("history page", () => {
       expect(screen.getByRole("heading", {level: 1, name: expected.title})).toBeVisible();
       expect(screen.getAllByText(expected.eyebrow).length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText(expected.intro)).toBeVisible();
-      const bundle = locale === "en" ? en.History : zh.History;
-      expect(screen.getByText(bundle.announcementNote)).toBeVisible();
+      expect(screen.queryByRole("heading", {
+        name: locale === "en"
+          ? "Are the historical summaries original announcements?"
+          : "歷史摘要是否等同原公告？",
+      })).not.toBeInTheDocument();
+      expect(screen.queryByText(locale === "en" ? /The History page/ : /「歷史」頁/)).not.toBeInTheDocument();
       expect(screen.getAllByRole("heading", {level: 2}).map(({textContent}) => textContent)).toEqual([
-        bundle.announcementQuestion,
         "2010",
       ]);
       expect(screen.getByText(locale === "en" ? "Body EN" : "正文")).toBeVisible();

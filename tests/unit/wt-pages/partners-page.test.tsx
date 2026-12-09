@@ -88,13 +88,13 @@ describe("PartnersPage", () => {
     // 30,016px tall because 79 cards each repeated badge, relationship and status.
     const second = screen.getByRole("heading", {name: "Partner 2"}).closest("article")!;
     expect(second.textContent).not.toContain("Published record");
-    expect(second.textContent).not.toContain(bundles.en.Partners.record.confirmed);
+    expect(second.textContent).not.toContain("Confirmed by WTIA.");
     expect(second.textContent).not.toContain(bundles.en.Partners.record.relationshipCopy.supporting);
     expect(document.querySelectorAll(".partner-tile")).toHaveLength(3);
     const supporting = document.getElementById("partners-supporting")!;
     const shared = supporting.textContent!;
     expect(shared.split(bundles.en.Partners.record.relationshipCopy.supporting)).toHaveLength(2);
-    expect(shared.split(bundles.en.Partners.record.confirmed)).toHaveLength(2);
+    expect(shared).not.toContain("Confirmed by WTIA.");
 
     const third = screen.getByRole("heading", {name: "Partner 3"}).closest("article")!;
     expect(third.textContent).toContain("2021");
@@ -105,14 +105,14 @@ describe("PartnersPage", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
-  // Round 19: joining the two sentences with a literal space left a visible 「。 」 gap in Chinese.
-  it("joins the group's shared sentences without a space after full-width punctuation in Chinese", async () => {
+  it("states the group's relationship once and does not add a confirmation line", async () => {
     listPublished.mockResolvedValue([row("1", "supporting")]);
     const {default: PartnersPage} = await import("@/app/[locale]/(public)/partners/page");
     render(await PartnersPage({params: Promise.resolve({locale: "zh-HK"})}));
     const zh = bundles["zh-HK"].Partners.record;
     const shared = document.querySelector("#partners-supporting .partner-record-summary p:last-child")!;
-    expect(shared.textContent).toBe(`${zh.relationshipCopy.supporting}${zh.confirmed}`);
+    expect(shared.textContent).toBe(zh.relationshipCopy.supporting);
+    expect(shared.textContent).not.toContain("已由 WTIA 確認。");
   });
 
   it("renders the honest empty state, and no category nav, when nothing is published", async () => {

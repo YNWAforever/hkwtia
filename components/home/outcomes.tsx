@@ -14,7 +14,7 @@ export async function Outcomes({locale}: Readonly<{locale: AppLocale}>) {
 
   return (
     <Section labelledBy="outcomes-title" id="outcomes">
-      <SectionHeading eyebrow={t('eyebrow')} title={t('title')} headingId="outcomes-title" variant="split" lead={t('intro')} />
+      <SectionHeading eyebrow={t('eyebrow')} title={t('title')} headingId="outcomes-title" variant="split" />
       <div className="outcome-template">
         <div className="outcome-visual">
           <span>{t('frameworkLabel')}</span>
@@ -23,7 +23,6 @@ export async function Outcomes({locale}: Readonly<{locale: AppLocale}>) {
         <div>
           <StatusLabel>{t('statusLabel')}</StatusLabel>
           <h3>{t('emptyTitle')}</h3>
-          <p>{t('emptyCopy')}</p>
           <ActionLink href="/contact" variant="text-link">{t('action')}</ActionLink>
         </div>
       </div>

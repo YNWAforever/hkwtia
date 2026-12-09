@@ -158,7 +158,8 @@ describe("page copy scope", () => {
       // pathways.routeLead, impact eyebrow/title/intro/sourceLabel/source, and the
       // publishedPartners and asaRegions definition lines. 204 - 8 = 196.
       // t728u removed pastEvents.definition the same way. 196 - 1 = 195.
-      Home: 195,
+      // Outcome stories dropped intro and emptyCopy. 195 - 2 = 193.
+      Home: 193,
       About: 19,
       Chairman: 8,
       // The ExCo roster added Committees.roster: name and bio for 12 members (24),
@@ -233,7 +234,8 @@ describe("page copy scope", () => {
       // relationship, website, status, since and window and added tileSince/tileWindow:
       // 38 - 6 + 2 = 34. Production had no overrides on any Partners.record key.
       // QC 2026-12-05: unavailable.title/copy for a failed read. 34 + 2 = 36.
-      Partners: 36,
+      // The confirmation line was removed. 36 - 1 = 35.
+      Partners: 35,
       // WP-5 added one editable field: the footer tagline, moved out of the
       // deliberately-excluded structural Footer namespace into this new,
       // narrowly-scoped one so it alone (not the rest of Footer) is staff-editable.
@@ -256,7 +258,8 @@ describe("page copy scope", () => {
     // The CPAI claim correction removed three programmes leaves. 674 - 3 = 671.
     // Wording polish t723u removed eight Home leaves (see Home above). 671 - 8 = 663.
     // t728u removed pastEvents.definition. 663 - 1 = 662.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(662);
+    // Outcome intro/emptyCopy (2) and Partners.record.confirmed (1). 662 - 3 = 659.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(659);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

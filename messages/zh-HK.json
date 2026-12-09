@@ -600,13 +600,11 @@
     },
     "outcomes": {
       "eyebrow": "成果故事",
-      "title": "成果必須具體、有清晰歸屬並獲授權公開。",
-      "intro": "只有在參與機構、挑戰、行動、報告期及成果均可負責任地交代時，案例才會發布。",
+      "title": "成果故事",
       "frameworkLabel": "發布框架",
       "frameworkSteps": "挑戰 → 連結 → 行動 → 成果",
       "statusLabel": "目前狀態",
       "emptyTitle": "目前尚未有公開案例。",
-      "emptyCopy": "商會只會在證據、歸屬及發布許可獲確認後加入成果故事，避免把參與誤寫成未獲支持的成功聲稱。",
       "action": "洽談可量度項目"
     },
     "ecosystem": {
@@ -761,7 +759,7 @@
         "label": "夥伴合作",
         "title": "共同設計有用的產業項目。",
         "copy": "與商會就業務挑戰、計劃、知識項目、活動或市場拓展路徑合作，並清楚界定目的。",
-        "points": ["先界定目的及受眾", "協定角色及公開聲稱", "清楚列明下一步及成果"],
+        "points": ["先界定目的及受眾", "以書面協定各方角色及對外說法", "清楚列明下一步及成果"],
         "primaryAction": "展開合作",
         "secondaryAction": "認識夥伴網絡"
       }
@@ -910,8 +908,6 @@
     "eyebrow": "自2001年",
     "title": "我們的歷史",
     "intro": "回顧自 2001 年起，香港無線及科技產業二十五年的發展里程碑。",
-    "announcementQuestion": "歷史摘要是否等同原公告？",
-    "announcementNote": "「歷史」頁（/about/history）載有過往項目及活動的摘要，與WTIA原新聞公告不同。如需引用準確原文及發布背景，應查閱原公告。",
     "storyTitle": "里程碑故事",
     "readMore": "閱讀更多",
     "compass": {
@@ -1508,7 +1504,6 @@
         "programme": "由 WTIA 列為計劃夥伴。",
         "sponsor": "由 WTIA 列為贊助機構。"
       },
-      "confirmed": "已由 WTIA 確認。",
       "tileSince": "自 {year} 年起",
       "tileWindow": "{start} 至 {end}"
     },
@@ -2024,7 +2019,7 @@
     "quality": {
       "eyebrow": "編採標準",
       "title": "WTIA 的報道方式",
-      "body": "歷史稿件是本會已註明日期的存檔，保留原文。在本網站撰寫的稿件由職員撰寫、註明日期及作者。"
+      "body": "歷史稿件是本會已註明日期的存檔，保留原文。本網站新稿均註明日期及作者。"
     },
     "searchLabel": "搜尋消息",
     "searchSubmit": "搜尋",
@@ -2054,7 +2049,7 @@
     "channelsTitle": "直接聯絡 WTIA",
     "address": "contact@hkwtia.org",
     "routesTitle": "選擇合適的下一步",
-    "routesDescription": "前往現有的 WTIA 服務頁面，查閱最新資料或採取行動。",
+    "routesDescription": "請選擇下列頁面：活動、會籍或關於 WTIA。",
     "viewLabel": "查看",
     "routes": {
       "events": {
@@ -2075,7 +2070,7 @@
       },
       "news": {
         "title": "新聞",
-        "description": "閱讀職員撰寫的 WTIA 消息及公告。"
+        "description": "閱讀 WTIA 消息及公告。"
       }
     },
     "emailTopics": {
