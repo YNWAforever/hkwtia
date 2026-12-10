@@ -1651,7 +1651,7 @@
     "noPublishedDescription": "Email contact@hkwtia.org if you want to be listed.",
     "emptyPrimary": "To be listed in the directory, email contact@hkwtia.org.",
     "emptySecondary": "Membership",
-    "emptyTitle": "No member pages match yet",
+    "emptyTitle": "No member pages match",
     "emptyDescription": "Try a broader search.",
     "unavailableTitle": "Member pages are temporarily unavailable",
     "unavailableDescription": "Please try again shortly. Reference: {reference}.",
