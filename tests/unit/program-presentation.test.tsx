@@ -32,7 +32,7 @@ const editionCopy = {
   winnersOffSite: "The full winner list is published on the edition's own site.",
   winnersOffSiteArchived: "2020 microsite (archived)",
   winnersOffSiteLink: "View the winners",
-  winnersUnrecorded: "WTIA's archive does not record the winners for this edition.",
+  winnersUnrecorded: "The winners for this edition are not listed here.",
 } as const;
 
 function renderEditions(editions: readonly EditionView[]) {
@@ -53,7 +53,7 @@ describe("programme editorial presentation", () => {
 
     expect(screen.getByRole("heading", {level: 2, name: "Editions"})).toBeVisible();
     expect(screen.getByRole("heading", {level: 3, name: heading})).toBeVisible();
-    expect(screen.getByText("WTIA's archive does not record the winners for this edition.")).toBeVisible();
+    expect(screen.getByText("The winners for this edition are not listed here.")).toBeVisible();
   });
 
   it.each([

@@ -80,8 +80,8 @@ describe("approved website polish 1.1–1.4", () => {
     expect(zh.Programmes.metaDescription).toBe("WTIA 計劃存檔：資訊科技初創企業獎、智創互聯（Tech to Connect）、亞洲智慧創新大獎及 CPAI。");
     expect(en.Programmes.hero.title).toBe("Awards, learning and industry programmes.");
     expect(zh.Programmes.hero.title).toBe("獎項、學習及業界計劃。");
-    expect(en.Programmes.hero.lead).toBe("WTIA organises flagship awards and programmes for Hong Kong\u2019s technology community. Each page lists recorded editions and how to enquire.");
-    expect(zh.Programmes.hero.lead).toBe("WTIA 為香港科技業界舉辦重點獎項與計劃。各專頁列出已存檔的歷屆紀錄，並說明查詢途徑。");
+    expect(en.Programmes.hero.lead).toBe("WTIA organises flagship awards and programmes for Hong Kong\u2019s technology community. Each page lists past editions and how to enquire.");
+    expect(zh.Programmes.hero.lead).toBe("WTIA 為香港科技業界舉辦重點獎項與計劃。各專頁列出歷屆計劃，並說明查詢途徑。");
     expect(en.Programmes.open.title).toBe("Current openings.");
     expect(zh.Programmes.open.title).toBe("現正開放的計劃。");
     expect(en.Programmes.catalogue.title).toBe("Programmes and their editions.");

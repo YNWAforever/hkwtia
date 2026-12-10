@@ -535,7 +535,7 @@
         },
         "events": {
           "label": "Events",
-          "copy": "Upcoming sessions, and the record of the ones already held."
+          "copy": "Upcoming sessions and past events."
         },
         "partners": {
           "label": "Partner network",
@@ -642,7 +642,7 @@
     "programmeShowcase": {
       "eyebrow": "Programmes + awards",
       "title": "Participation that turns into progress",
-      "intro": "Explore WTIA programmes, awards and credentials, with edition records and details of how to take part.",
+      "intro": "Explore WTIA programmes, awards and learning programmes, and how to take part.",
       "eventSeriesLabel": "Event series",
       "credentialLabel": "Learning programme",
       "editionsFact": "{count, plural, one {# edition} other {# editions}} since {year}",
@@ -732,7 +732,7 @@
       "eyebrow": "Built on real relationships",
       "title": "A network with history — and a future.",
       "viewAllAction": "View all partners",
-      "previewNote": "Showing {shown} of {total} records in this category.",
+      "previewNote": "Showing {shown} of {total} in this category.",
       "tabs": {
         "supporting": "Supporting Organizations",
         "regional": "Regional Partners",
@@ -910,7 +910,7 @@
     "compass": {
       "foundedLabel": "Founding year",
       "foundedValue": "{year}",
-      "milestonesLabel": "Milestones recorded",
+      "milestonesLabel": "Milestones",
       "milestonesValue": "{count, plural, one {# milestone} other {# milestones}}",
       "latestLabel": "Most recent milestone",
       "latestValue": "{year}"
@@ -1408,7 +1408,7 @@
       "winnersOffSite": "The full winner list is published on the edition's own site.",
       "winnersOffSiteLink": "View the winners",
       "winnersOffSiteArchived": "2020 microsite (archived)",
-      "winnersUnrecorded": "WTIA's archive does not record the winners for this edition.",
+      "winnersUnrecorded": "The winners for this edition are not listed here.",
       "credentialPartnerCertificate": "Certificate of Completion",
       "credentialSyllabus": "Syllabus",
       "eventSeriesLabel": "Event series",
@@ -1428,7 +1428,7 @@
     "hero": {
       "eyebrow": "Programmes",
       "title": "Awards, learning and industry programmes.",
-      "lead": "WTIA organises flagship awards and programmes for Hong Kong’s technology community. Each page lists recorded editions and how to enquire.",
+      "lead": "WTIA organises flagship awards and programmes for Hong Kong’s technology community. Each page lists past editions and how to enquire.",
       "breadcrumbCurrent": "Programmes"
     },
     "groupings": {

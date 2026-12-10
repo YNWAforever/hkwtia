@@ -35,6 +35,8 @@ import zh from "@/messages/zh-HK.json";
  * Batch 4 removed the three partner logo-consent lines.
  * Batch 5 removed the partner relationship sentences and update eyebrow,
  * and replaced the homepage pathway partner sentence.
+ * Batch 6 replaced six public sentences, including the programmes hero lead
+ * and the unrecorded-winners line.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -201,8 +203,8 @@ const TIER_BENEFITS = {
 // retry and plan-preview labels), the MemberOutcomes namespace and Admin.tasks.memberSupport*. No existing value
 // changed; locale parity for the new namespaces is pinned in member-action-card.test.tsx and
 // member-outcomes-ui.test.tsx.
-// Re-locked through batch 5. Membership and Join allowlisted cells are unchanged.
-const NON_ALLOWLIST_FINGERPRINT = "578c4addd24e035a4f2eb9c089456c3364d2970ef3ac365d289483772e4b6847";
+// Re-locked through batch 6. Membership and Join allowlisted cells are unchanged.
+const NON_ALLOWLIST_FINGERPRINT = "34a88c88d7b3b53a8c33a24d248f8c2e1bfa0e7fab609058ba87b6cb94574a7c";
 
 type MessageTree = Record<string, unknown>;
 
