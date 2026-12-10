@@ -168,7 +168,6 @@ export default async function NewsPostPage({params}: Props) {
               missingFile: t("missingFile"),
               missingPhoto: t("missingPhoto"),
               openPhoto: t("openPhoto"),
-              photoAlt: t("photoAlt"),
               consentOpen: t("consentOpen"),
               unprovenPhoto: t("unprovenPhoto"),
             }}

@@ -9,7 +9,6 @@ const labels = {
   missingPhoto: "missing",
   openPhoto: "open",
   missingFile: "missing file",
-  photoAlt: "Archived photograph. The source did not include a caption.",
   consentOpen: "Member photograph withheld. Consent to publish this portrait is still open.",
   unprovenPhoto: "This photograph is not shown. The current public file is not proven identical to the export.",
 };
@@ -31,8 +30,25 @@ function figure(overrides: Partial<Extract<ArchiveBlock, {type: "figure"}>>): Ar
 
 describe("news archive figure limits", () => {
   it("shows a stored photograph whose bytes are not under a hold", () => {
-    render(<NewsArchiveBody blocks={[figure({byteClaim: "wxr-size-match"})]} labels={labels} />);
-    expect(screen.getByRole("img").getAttribute("src")).toBe("/images/news-archive/display/example.jpg");
+    const {container} = render(<NewsArchiveBody blocks={[figure({byteClaim: "wxr-size-match"})]} labels={labels} />);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/images/news-archive/display/example.jpg");
+  });
+
+  it("keeps a figure caption when the photograph has its own alt", () => {
+    render(<NewsArchiveBody blocks={[figure({alt: "Award presentation"})]} labels={labels} />);
+    expect(screen.getByRole("img", {name: "Award presentation"})).toBeTruthy();
+    const caption = screen.getByRole("link", {name: "Award presentation"});
+    expect(caption.closest("figcaption")).not.toBeNull();
+    expect(caption).toHaveAttribute("href", "/images/news-archive/original/example.jpg");
+  });
+
+  it("omits the caption and leaves the image alt empty when the figure has none", () => {
+    const {container} = render(<NewsArchiveBody blocks={[figure({alt: ""})]} labels={labels} />);
+    const image = container.querySelector("img");
+    expect(image?.getAttribute("alt")).toBe("");
+    expect(container.querySelector("figcaption")).toBeNull();
+    expect(container.querySelector("figure a")).toBeNull();
+    expect(container.textContent).not.toContain("Archived photograph");
   });
 
   it("withholds a current public file that is not proven identical to the export", () => {

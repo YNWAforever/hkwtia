@@ -1423,7 +1423,7 @@
   },
   "Programmes": {
     "metaTitle": "計劃總覽｜香港無線科技商會 WTIA",
-    "metaDescription": "WTIA 計劃存檔：資訊科技初創企業獎、智創互聯（Tech to Connect）、亞洲智慧創新大獎及 CPAI。",
+    "metaDescription": "WTIA 計劃：資訊科技初創企業獎、智創互聯（Tech to Connect）、亞洲智慧創新大獎及 CPAI。",
     "hero": {
       "eyebrow": "計劃",
       "title": "獎項、學習及業界計劃。",
@@ -1447,12 +1447,12 @@
     },
     "catalogue": {
       "eyebrow": "目錄",
-      "title": "計劃及歷屆紀錄。",
+      "title": "計劃及歷屆。",
       "intro": "按目的、對象及歷屆內容瀏覽各項計劃。"
     },
     "history": {
       "eyebrow": "計劃歷史",
-      "title": "歷屆紀錄。",
+      "title": "歷屆。",
       "intro": "由首屆到最新一屆；新計劃資訊將陸續加入。",
       "span": "{first}–{latest}",
       "editions": "{count} 屆",
@@ -1467,7 +1467,7 @@
       "copy": "請稍後再試。"
     },
     "metaTitle": "合作夥伴｜香港無線科技商會 WTIA",
-    "metaDescription": "WTIA 夥伴紀錄：支持機構、地區、媒體、項目及贊助夥伴。",
+    "metaDescription": "WTIA 合作夥伴：支持機構、地區、媒體、項目及贊助夥伴。",
     "hero": {
       "eyebrow": "夥伴生態系統",
       "title": "與 WTIA 合作的機構。",
@@ -2015,7 +2015,6 @@
     "consentOpen": "未展示會員照片。公開這張肖像的同意仍然未決。",
     "unprovenPhoto": "未展示這張照片。現時公開檔案未經證明與匯出檔相同。",
     "missingFile": "原檔未能存檔。",
-    "photoAlt": "存檔照片。來源沒有圖說。",
     "backToList": "全部消息"
   },
   "Contact": {

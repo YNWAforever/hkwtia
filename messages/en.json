@@ -1422,7 +1422,7 @@
   },
   "Programmes": {
     "metaTitle": "Programmes｜Hong Kong Wireless Technology Industry Association (WTIA)",
-    "metaDescription": "WTIA programmes on the record: ICT Startup Award, Tech to Connect, Asia Smart Innovation Awards and CPAI.",
+    "metaDescription": "WTIA programmes: ICT Startup Award, Tech to Connect, Asia Smart Innovation Awards and CPAI.",
     "hero": {
       "eyebrow": "Programmes",
       "title": "Awards, learning and industry programmes.",
@@ -1466,7 +1466,7 @@
       "copy": "Please try again shortly."
     },
     "metaTitle": "Partners｜Hong Kong Wireless Technology Industry Association (WTIA)",
-    "metaDescription": "WTIA partner records: supporting organisations, regional, media, programme and sponsor partners.",
+    "metaDescription": "WTIA partners: supporting organisations, regional, media, programme and sponsor partners.",
     "hero": {
       "eyebrow": "Partner ecosystem",
       "title": "The organisations WTIA works with.",
@@ -2014,7 +2014,6 @@
     "consentOpen": "Member photograph withheld. Consent to publish this portrait is still open.",
     "unprovenPhoto": "This photograph is not shown. The current public file is not proven identical to the export.",
     "missingFile": "The original file could not be archived.",
-    "photoAlt": "Archived photograph. The source did not include a caption.",
     "backToList": "All news"
   },
   "Contact": {

@@ -76,8 +76,8 @@ describe("approved website polish 1.1–1.4", () => {
   });
 
   it("pins Programmes meta and the 1.3 hero, catalogue, openings, and history titles", () => {
-    expect(en.Programmes.metaDescription).toBe("WTIA programmes on the record: ICT Startup Award, Tech to Connect, Asia Smart Innovation Awards and CPAI.");
-    expect(zh.Programmes.metaDescription).toBe("WTIA 計劃存檔：資訊科技初創企業獎、智創互聯（Tech to Connect）、亞洲智慧創新大獎及 CPAI。");
+    expect(en.Programmes.metaDescription).toBe("WTIA programmes: ICT Startup Award, Tech to Connect, Asia Smart Innovation Awards and CPAI.");
+    expect(zh.Programmes.metaDescription).toBe("WTIA 計劃：資訊科技初創企業獎、智創互聯（Tech to Connect）、亞洲智慧創新大獎及 CPAI。");
     expect(en.Programmes.hero.title).toBe("Awards, learning and industry programmes.");
     expect(zh.Programmes.hero.title).toBe("獎項、學習及業界計劃。");
     expect(en.Programmes.hero.lead).toBe("WTIA organises flagship awards and programmes for Hong Kong\u2019s technology community. Each page lists past editions and how to enquire.");
@@ -85,11 +85,11 @@ describe("approved website polish 1.1–1.4", () => {
     expect(en.Programmes.open.title).toBe("Current openings.");
     expect(zh.Programmes.open.title).toBe("現正開放的計劃。");
     expect(en.Programmes.catalogue.title).toBe("Programmes and their editions.");
-    expect(zh.Programmes.catalogue.title).toBe("計劃及歷屆紀錄。");
+    expect(zh.Programmes.catalogue.title).toBe("計劃及歷屆。");
     expect(en.Programmes.catalogue.intro).toBe("Browse each programme by purpose, audience and past editions.");
     expect(zh.Programmes.catalogue.intro).toBe("按目的、對象及歷屆內容瀏覽各項計劃。");
     expect(en.Programmes.history.title).toBe("Edition history.");
-    expect(zh.Programmes.history.title).toBe("歷屆紀錄。");
+    expect(zh.Programmes.history.title).toBe("歷屆。");
     expect(en.Programmes.open.emptyTitle).toBe("No programme applications are open on this site.");
     expect(zh.Programmes.open.emptyTitle).toBe("本網站目前沒有開放申請的計劃。");
   });
