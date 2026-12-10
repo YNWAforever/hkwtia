@@ -209,7 +209,8 @@ const TIER_BENEFITS = {
 // Re-locked for batch 9. Membership and Join allowlisted cells are unchanged.
 // Re-locked for batch 10. Membership and Join allowlisted cells are unchanged.
 // Re-locked for batch 11. Membership and Join allowlisted cells are unchanged.
-const NON_ALLOWLIST_FINGERPRINT = "9f84805676f3684cfc2057cad79afe9a5cb5a1a56db3affef89cc11cc45112ab";
+// Re-locked for batch 12. Membership and Join allowlisted cells are unchanged.
+const NON_ALLOWLIST_FINGERPRINT = "d49175d7ebfcfd2fc708c9adb10e3fe4babd006d3af69dbaa760677e35ffd987";
 
 type MessageTree = Record<string, unknown>;
 

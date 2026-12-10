@@ -556,7 +556,7 @@
     "eventsJourney": {
       "eyebrow": "Upcoming Events & Activities",
       "title": "Before, during and after an event.",
-      "intro": "See how discovery, preparation and follow-through work, or explore what is currently open.",
+      "intro": "See what happens before, during and after an event, or explore what is currently open.",
       "stages": {
         "before": {
           "title": "Before",
@@ -740,7 +740,7 @@
     "conversionPaths": {
       "eyebrow": "Take part",
       "title": "Choose the relationship that fits your goal.",
-      "intro": "Membership supports ongoing participation. Partnership starts with a defined audience, initiative and intended outcome.",
+      "intro": "Membership supports ongoing participation. Partnership starts with an audience, initiative and intended outcome.",
       "membership": {
         "catalogPricesLabel": "Current online plan fees",
         "label": "Membership",
@@ -1041,7 +1041,7 @@
     "sme": {
       "label": "For SMEs",
       "title": "Not sure which tier fits?",
-      "copy": "Compare the published plans and ask WTIA which membership fits your organisation and intended participation.",
+      "copy": "Compare the plans and ask WTIA which membership fits your organisation and intended participation.",
       "action": "Ask WTIA"
     },
     "pricing": {
@@ -1652,7 +1652,7 @@
     "emptyPrimary": "To be listed in the directory, email contact@hkwtia.org.",
     "emptySecondary": "Membership",
     "emptyTitle": "No member pages match yet",
-    "emptyDescription": "Member pages appear here once organisations publish them. Try a broader search.",
+    "emptyDescription": "Try a broader search.",
     "unavailableTitle": "Member pages are temporarily unavailable",
     "unavailableDescription": "Please try again shortly. Reference: {reference}.",
     "retry": "Try again",

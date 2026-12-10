@@ -64,6 +64,7 @@ describe("ProgrammesPage", () => {
     expect(cpai?.textContent).toContain("Learning programme");
     expect(cpai?.textContent).not.toContain("Credential");
     expect(screen.getByRole("status")).toHaveTextContent(bundles.en.Programmes.open.emptyTitle);
+    expect(screen.queryByText(bundles.en.Programmes.open.statusLabel)).not.toBeInTheDocument();
     expect(screen.getByRole("link", {name: new RegExp(bundles.en.Programmes.open.action)})).toHaveAttribute("href", `mailto:${siteConfig.contact.email}?subject=Programme%20enquiry`);
     expect(document.body.innerHTML).not.toContain('href="/launchpad"');
     expect(document.body.innerHTML).not.toContain('href="#launchpad"');
@@ -79,6 +80,7 @@ describe("ProgrammesPage", () => {
     expect(history.textContent).toContain(bundles.en.Programmes.history.credential);
     expect(screen.getByRole("heading", {name: "Asia Smart Innovation Awards"}).closest("article")?.textContent).toContain("10 editions since 2013");
     expect(screen.getByRole("status")).toHaveTextContent(bundles.en.Programmes.open.emptyTitle);
+    expect(screen.queryByText(bundles.en.Programmes.open.statusLabel)).not.toBeInTheDocument();
   });
 
   it("labels CPAI as a learning programme in Chinese, not a credential", async () => {

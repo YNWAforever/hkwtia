@@ -234,7 +234,6 @@ export default async function EventsPage({ params, searchParams }: Props) {
               result === null ? (
                 <HonestEmpty
                   copy={t("unavailableDescription")}
-                  label={t("statusLabel")}
                   title={t("unavailableTitle")}
                   variant="light"
                 />
@@ -320,7 +319,6 @@ export default async function EventsPage({ params, searchParams }: Props) {
                     <HonestEmpty
                       actions={[{ label: t("empty.action"), href: "/contact" }]}
                       copy={t(`empty.${status}.description`)}
-                      label={t("statusLabel")}
                       title={t(`empty.${status}.title`)}
                       variant="light"
                     />

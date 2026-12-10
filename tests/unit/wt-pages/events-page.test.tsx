@@ -270,6 +270,7 @@ describe("Events page donor markup", () => {
         name: bundles.en.Events.empty.open.title,
       }),
     ).toBeInTheDocument();
+    expect(screen.queryByText(bundles.en.Events.statusLabel)).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: bundles.en.Events.empty.action }),
     ).toHaveAttribute("href", "/contact");
