@@ -75,7 +75,7 @@ describe("ProgrammesPage", () => {
     const history = document.querySelector("#history")!;
     expect(within(history as HTMLElement).getAllByRole("listitem")).toHaveLength(4);
     expect(history.textContent).toContain("2020–2025");
-    expect(history.textContent).toContain("6 recorded editions");
+    expect(history.textContent).toContain("6 editions");
     expect(history.textContent).toContain(bundles.en.Programmes.history.credential);
     expect(screen.getByRole("heading", {name: "Asia Smart Innovation Awards"}).closest("article")?.textContent).toContain("10 editions since 2013");
     expect(screen.getByRole("status")).toHaveTextContent(bundles.en.Programmes.open.emptyTitle);

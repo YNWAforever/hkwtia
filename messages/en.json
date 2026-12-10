@@ -1452,9 +1452,9 @@
     "history": {
       "eyebrow": "Programme history",
       "title": "Edition history.",
-      "intro": "Every edition WTIA's archive records, from the first to the latest, with new programme information added as it becomes available.",
+      "intro": "Every edition, from the first to the latest, with new programme information added as it becomes available.",
       "span": "{first}–{latest}",
-      "editions": "{count, plural, one {# recorded edition} other {# recorded editions}}",
+      "editions": "{count, plural, one {# edition} other {# editions}}",
       "credential": "Certificate details are set out in the programme terms.",
       "events": "View related activities",
       "partner": "Become a programme partner"
@@ -1474,7 +1474,7 @@
     },
     "sourceNote": {
       "title": "Meet our partners",
-      "count": "{count, plural, one {# published partner record} other {# published partner records}}"
+      "count": "{count, plural, one {# partner} other {# partners}}"
     },
     "categories": {
       "label": "Partner record categories",
@@ -1486,7 +1486,7 @@
     },
     "group": {
       "eyebrow": "Category",
-      "count": "{count, plural, one {# published record} other {# published records}}"
+      "count": "{count, plural, one {# partner} other {# partners}}"
     },
     "record": {
       "tileSince": "Since {year}",
@@ -1972,8 +1972,6 @@
     "contact": "For press and media enquiries, please contact our Media Team: contact@hkwtia.org",
     "externalNote": "Links below lead to external sites.",
     "wire": "Wire distribution",
-    "inclusionHub": "Editorial review: this link is a topic hub, not one article. It stays listed and is not presented as a WTIA endorsement.",
-    "inclusionNoWtia": "Editorial review: the retrieved text does not mention WTIA. It stays listed, and no WTIA role is added.",
     "ctaExternal": "Read original article",
     "ctaExternalA11y": "Read original article (opens in a new tab, external site)",
     "ctaInternal": "Read WTIA news",

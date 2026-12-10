@@ -51,8 +51,6 @@ export default async function MediaAndPressPage({params}: Props) {
           labels={{
             externalNote: t('externalNote'),
             wire: t('wire'),
-            inclusionHub: t('inclusionHub'),
-            inclusionNoWtia: t('inclusionNoWtia'),
             ctaExternal: t('ctaExternal'),
             ctaExternalA11y: t('ctaExternalA11y'),
             ctaInternal: t('ctaInternal'),

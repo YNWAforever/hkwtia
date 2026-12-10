@@ -12,8 +12,6 @@ export function PressCoverageList({
   labels: Readonly<{
     externalNote: string;
     wire: string;
-    inclusionHub: string;
-    inclusionNoWtia: string;
     ctaExternal: string;
     ctaExternalA11y: string;
     ctaInternal: string;
@@ -49,8 +47,6 @@ function PressCardView({
   locale: AppLocale;
   labels: Readonly<{
     wire: string;
-    inclusionHub: string;
-    inclusionNoWtia: string;
     ctaExternal: string;
     ctaExternalA11y: string;
     ctaInternal: string;
@@ -75,8 +71,6 @@ function PressCardView({
         {row.dateTime ? <time dateTime={row.dateTime}>{formatPressDate(row.dateTime, locale)}</time> : <span>{row.dateLabel}</span>}
       </p>
       <h3 className="press-title" lang={titleLang}>{row.title}</h3>
-      {row.inclusionFlag === "topic_hub" ? <p className="press-inclusion" role="note">{labels.inclusionHub}</p> : null}
-      {row.inclusionFlag === "no_wtia_mention" ? <p className="press-inclusion" role="note">{labels.inclusionNoWtia}</p> : null}
       {row.summary ? <p className="press-card-summary">{row.summary}</p> : null}
       <a
         className="press-card-cta"
