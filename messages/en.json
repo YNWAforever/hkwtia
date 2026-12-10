@@ -581,7 +581,7 @@
       "directory": {
         "label": "Member Directory",
         "title": "Meet the people shaping what comes next.",
-        "copyEmpty": "Explore the member directory. Organisations decide whether to submit a public profile for WTIA review.",
+        "copyEmpty": "Explore the member directory.",
         "copyUnavailable": "Member profiles are temporarily unavailable.",
         "copyAvailable": "Published member solutions are now live.",
         "action": "Discover members"
@@ -753,8 +753,8 @@
       "partnership": {
         "label": "Partnership",
         "title": "Co-create a useful industry initiative.",
-        "copy": "Work with the Association on a business challenge, programme, knowledge initiative, event or market-access pathway with a defined purpose.",
-        "points": ["Purpose and audience defined first", "Roles and what we say publicly, agreed in writing", "Next steps and outcomes made clear"],
+        "copy": "Work with the Association on a business challenge, programme, knowledge initiative, event or market-access pathway.",
+        "points": ["Purpose and audience first", "Roles and what we say publicly, agreed in writing", "Next steps and outcomes made clear"],
         "primaryAction": "Start a Partnership",
         "secondaryAction": "Meet the Network"
       }

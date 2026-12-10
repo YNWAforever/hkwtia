@@ -3,7 +3,6 @@ import {getTranslations} from 'next-intl/server';
 import {ActionLink} from '@/components/wt/action-link';
 import {Section} from '@/components/wt/section';
 import {SectionHeading} from '@/components/wt/section-heading';
-import {StatusLabel} from '@/components/wt/status-label';
 import type {AppLocale} from '@/i18n/routing';
 
 // Section 6 of 13. No data owner exists for outcome stories today (D-8) -- this section is
@@ -20,7 +19,6 @@ export async function Outcomes({locale}: Readonly<{locale: AppLocale}>) {
           <b>{t('frameworkSteps')}</b>
         </div>
         <div>
-          <StatusLabel>{t('statusLabel')}</StatusLabel>
           <h3>{t('emptyTitle')}</h3>
           <ActionLink href="/contact" variant="text-link">{t('action')}</ActionLink>
         </div>
