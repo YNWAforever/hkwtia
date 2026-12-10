@@ -112,6 +112,26 @@ describe("institutional presentation primitives", () => {
     }
   });
 
+  it("keeps a portrait history photo in its own frame instead of the 3:2 cover crop", () => {
+    render(
+      <MediaGallery
+        images={[{
+          src: "/images/history/2026-hong-kong-ict-awards-02-welcoming-screen-005.jpg",
+          alt: "Welcoming remarks on screen",
+          width: 1067,
+          height: 1600,
+        }]}
+      />,
+    );
+
+    const image = screen.getByRole("img", {name: "Welcoming remarks on screen"});
+    expect(image).toHaveAttribute("width", "1067");
+    expect(image).toHaveAttribute("height", "1600");
+    expect(image.className).toContain("object-contain");
+    expect(image.className).not.toContain("object-cover");
+    expect(image.closest("li")).toHaveAttribute("data-orientation", "portrait");
+  });
+
   it("renders nothing for an empty media gallery", () => {
     const {container} = render(<MediaGallery images={[]} />);
 

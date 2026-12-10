@@ -180,23 +180,27 @@ describe("milestone timeline", () => {
     for (const title of ["In 2020 A", "In 2020 B", "In 2005"]) expect(screen.getByText(title)).toBeInTheDocument();
   });
 
-  it("pins the current factual count, year order, and three featured destinations", async () => {
+  it("pins the current factual count, year order, and featured destinations", async () => {
     const actual = await vi.importActual<typeof import("@/content/milestones")>("@/content/milestones");
     const history = milestonesOnly(actual.milestones);
 
-    // Archive milestones plus Alice's SHIP additions (ASA 2021, 2022/23 Awards,
-    // Tech to Connect 4.0, 2024 ICT Startup, 2026 kick-off and workshops, and two 2020–21 forums).
-    expect(actual.milestones).toHaveLength(69);
-    expect(history).toHaveLength(59);
+    // Archive milestones plus Alice's SHIP additions, then the 19 Nov 2026 ICT
+    // ceremony and the 8 Dec 2026 Tech To Connect leadership forum.
+    expect(actual.milestones).toHaveLength(71);
+    expect(history).toHaveLength(61);
     expect(byYearDescending(history).map(({year}) => year)).toEqual([
       2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015,
       2014, 2013, 2007, 2006, 2005, 2003, 2002, 2001,
     ]);
-    // Willy 2026-10-31: these three only, in content order. Each has a photo.
+    // Content order, not homepage order. The homepage row is homeArchiveStories:
+    // the two 2026 events lead, then these older highlights, and the four-card
+    // cap leaves the May 2026 kick-off off the homepage. Each still has a photo.
     expect(featuredOnly(history).map(({slug}) => slug)).toEqual([
       "2023-asia-smart-app-awards-2022-23",
       "asia-smart-innovation-awards-2025",
       "2026-tech-to-connect-2026-kick-off",
+      "2026-hong-kong-ict-awards-presentation",
+      "2026-tech-to-connect-robotics-automation-leadership-forum",
     ]);
     for (const slug of featuredOnly(history).map(({slug: featuredSlug}) => featuredSlug)) {
       expect(findBySlug(history, slug)?.images.length, slug).toBeGreaterThan(0);

@@ -74,6 +74,8 @@ export default async function HistoryDetailPage({params}: Props) {
   const images = milestone.images.map((image) => ({
     alt: locale === "zh-HK" ? image.altZh : image.altEn,
     src: image.src,
+    width: image.width,
+    height: image.height,
   }));
 
   return (

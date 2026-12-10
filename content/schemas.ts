@@ -35,7 +35,12 @@ const milestoneImageSchema = z.object({
   // Empty alt is decorative: a text graphic whose milestone title already
   // says what it is, or a second copy of the previous image (C6 L706, L924).
   altEn: z.string(),
-  altZh: z.string()
+  altZh: z.string(),
+  // Intrinsic pixels, optional. The history gallery otherwise reserves a 3:2
+  // frame and covers it. That crop is fine for the 3:2 ceremony photos and
+  // cuts the top off a portrait, including the welcoming-remarks screen.
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional()
 });
 
 export const milestoneSchema = z.object({
