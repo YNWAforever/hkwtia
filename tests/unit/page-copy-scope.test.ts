@@ -27,8 +27,6 @@ describe("page copy scope", () => {
     ["About", "identityQuestion"],
     ["Chairman", "term"],
     ["Chairman", "termQuestion"],
-    ["programs", "cpai.listedTopics"],
-    ["programs", "cpai.listedTopicsQuestion"],
   ] as const)("keeps the t578s2629 verified answer out of CMS: %s.%s", (namespace, keyPath) => {
     expect(pageCopyCatalog(namespace).some((leaf) => leaf.keyPath === keyPath)).toBe(false);
     expect(pageCopyEnglishRejection({namespace, keyPath, value: "Rewritten."})).toBe("KEY_PATH_UNKNOWN");
@@ -156,7 +154,15 @@ describe("page copy scope", () => {
       // P0 trust flagship strip added 20 Home.flagships leaves: eyebrow/title/intro,
       // plus label/blurb/primaryLabel on five cards, and secondaryLabel on HKICT and TCT.
       // 184 + 20 = 204.
-      Home: 204,
+      // Wording polish t723u removed eight Home leaves that no longer render:
+      // pathways.routeLead, impact eyebrow/title/intro/sourceLabel/source, and the
+      // publishedPartners and asaRegions definition lines. 204 - 8 = 196.
+      // t728u removed pastEvents.definition the same way. 196 - 1 = 195.
+      // Outcome stories dropped intro and emptyCopy. 195 - 2 = 193.
+      // The framework label no longer renders. 193 - 1 = 192.
+      // The homepage partner-network consent note no longer renders. 192 - 1 = 191.
+      // Open-now intro no longer renders. 191 - 1 = 190.
+      Home: 190,
       About: 19,
       Chairman: 8,
       // The ExCo roster added Committees.roster: name and bio for 12 members (24),
@@ -231,7 +237,10 @@ describe("page copy scope", () => {
       // relationship, website, status, since and window and added tileSince/tileWindow:
       // 38 - 6 + 2 = 34. Production had no overrides on any Partners.record key.
       // QC 2026-12-05: unavailable.title/copy for a failed read. 34 + 2 = 36.
-      Partners: 36,
+      // The confirmation line was removed. 36 - 1 = 35.
+      // Hero lead, source-note eyebrow, and source-note consent copy removed. 35 - 3 = 32.
+      // Category relationship sentences (5) and the update eyebrow (1). 32 - 6 = 26.
+      Partners: 26,
       // WP-5 added one editable field: the footer tagline, moved out of the
       // deliberately-excluded structural Footer namespace into this new,
       // narrowly-scoped one so it alone (not the rest of Footer) is staff-editable.
@@ -252,7 +261,15 @@ describe("page copy scope", () => {
     // winnersOffSiteArchived added one programs.record leaf. 672 + 1 = 673.
     // QC 2026-12-05: emptyBiography removed (no visible placeholder), Partners.unavailable (2) added. 673 - 1 + 2 = 674.
     // The CPAI claim correction removed three programmes leaves. 674 - 3 = 671.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(671);
+    // Wording polish t723u removed eight Home leaves (see Home above). 671 - 8 = 663.
+    // t728u removed pastEvents.definition. 663 - 1 = 662.
+    // Outcome intro/emptyCopy (2) and Partners.record.confirmed (1). 662 - 3 = 659.
+    // Outcome frameworkLabel removed. 659 - 1 = 658.
+    // Partner consent lines: Home.legacyNetwork.note (1) and Partners hero.lead,
+    // sourceNote.eyebrow, sourceNote.copy (3). 658 - 4 = 654.
+    // Category relationship sentences and the update eyebrow. 654 - 6 = 648.
+    // Open-now intro removed. 648 - 1 = 647.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(647);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

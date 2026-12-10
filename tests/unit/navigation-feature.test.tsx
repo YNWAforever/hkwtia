@@ -1,6 +1,12 @@
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-HK.json";
-import {describe, expect, it} from "vitest";
+import {render} from "@testing-library/react";
+import type {ReactNode} from "react";
+import {describe, expect, it, vi} from "vitest";
+
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({children, href}: {children: ReactNode; href: string}) => <a href={href}>{children}</a>,
+}));
 
 import {localizeNavigation, navigationGroups} from "@/config/navigation";
 import {publicRoutes} from "@/config/public-routes";
@@ -34,7 +40,9 @@ describe("navigation feature aside", () => {
 
   it("resolves every feature key in both bundles to a non-empty string", () => {
     for (const group of navigationGroups) {
-      for (const key of [group.feature.labelKey, group.feature.titleKey, group.feature.copyKey, group.feature.ctaKey]) {
+      const keys: string[] = [group.feature.labelKey, group.feature.copyKey, group.feature.ctaKey];
+      if ("titleKey" in group.feature) keys.push(group.feature.titleKey);
+      for (const key of keys) {
         for (const [name, bundle] of [["en", en], ["zh-HK", zh]] as const) {
           const value = messageAt(bundle, `Navigation.${key}`);
           expect(typeof value, `${name}:${key}`).toBe("string");
@@ -42,6 +50,34 @@ describe("navigation feature aside", () => {
         }
       }
     }
+    expect(en.Navigation.feature.aboutWtia).not.toHaveProperty("title");
+    expect(zh.Navigation.feature.aboutWtia).not.toHaveProperty("title");
+    const aboutFeature = navigationGroups.find((group) => group.id === "about-wtia")?.feature;
+    expect(aboutFeature !== undefined && "titleKey" in aboutFeature).toBe(false);
+  });
+
+  it("omits the About feature title element and keeps the other feature titles", async () => {
+    const {MegaMenuPanel} = await import("@/components/layout/mega-menu-panel");
+    const view = localizeNavigation((key) => {
+      const value = messageAt(en, `Navigation.${key}`);
+      if (typeof value !== "string") throw new Error(`Missing navigation key ${key}`);
+      return value;
+    });
+    const about = view.groups.find((group) => group.id === "about-wtia");
+    const events = view.groups.find((group) => group.id === "events-programmes");
+    if (!about || !events) throw new Error("EXPECTED_NAVIGATION_GROUPS");
+    const aboutPanel = render(
+      <MegaMenuPanel group={about} exploreLabel="Explore" viewOverviewLabel="View overview" pathname="/about" onNavigate={() => undefined} />,
+    );
+    expect(aboutPanel.container.querySelector(".mega-feature-title")).toBeNull();
+    expect(aboutPanel.container.textContent).toContain("The association");
+    expect(aboutPanel.container.textContent).toContain("Read the history");
+    expect(aboutPanel.container.textContent).not.toContain("Read the association's own record.");
+    aboutPanel.unmount();
+    const eventsPanel = render(
+      <MegaMenuPanel group={events} exploreLabel="Explore" viewOverviewLabel="View overview" pathname="/events" onNavigate={() => undefined} />,
+    );
+    expect(eventsPanel.container.querySelector(".mega-feature-title")?.textContent).toBe("See what is open before you plan.");
   });
 
   it("resolves every group, column, and link labelKey in both bundles to a string", () => {

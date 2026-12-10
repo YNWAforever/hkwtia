@@ -39,7 +39,6 @@ export async function OpenNow({locale, copyOverrides}: HomeCopyProps) {
         title={t('title')}
         headingId="open-now-title"
         variant="split"
-        lead={t('intro')}
         inverse
       />
       {events.length > 0 ? (
@@ -53,7 +52,6 @@ export async function OpenNow({locale, copyOverrides}: HomeCopyProps) {
         />
       ) : (
         <HonestEmpty
-          label={t('statusLabel')}
           title={t(result.kind === 'unavailable' ? 'unavailable.title' : 'empty.title')}
           copy={t(result.kind === 'unavailable' ? 'unavailable.copy' : 'empty.copy')}
           actions={[

@@ -29,10 +29,10 @@ const editionCopy = {
   editionsHeading: "Editions",
   winnersHeading: "Winners",
   categoryHeading: "Category",
-  winnersOffSite: "The full winner list is published on the edition's own site.",
+  winnersOffSite: "The full winner list is on the edition's own site.",
   winnersOffSiteArchived: "2020 microsite (archived)",
   winnersOffSiteLink: "View the winners",
-  winnersUnrecorded: "WTIA's archive does not record the winners for this edition.",
+  winnersUnrecorded: "The winners for this edition are not listed here.",
 } as const;
 
 function renderEditions(editions: readonly EditionView[]) {
@@ -53,7 +53,7 @@ describe("programme editorial presentation", () => {
 
     expect(screen.getByRole("heading", {level: 2, name: "Editions"})).toBeVisible();
     expect(screen.getByRole("heading", {level: 3, name: heading})).toBeVisible();
-    expect(screen.getByText("WTIA's archive does not record the winners for this edition.")).toBeVisible();
+    expect(screen.getByText("The winners for this edition are not listed here.")).toBeVisible();
   });
 
   it.each([
@@ -88,7 +88,7 @@ describe("programme editorial presentation", () => {
     }]);
 
     expect(screen.getByText("2020 microsite (archived)")).toBeVisible();
-    expect(screen.getByText(/The full winner list is published/)).toBeVisible();
+    expect(screen.getByText(/The full winner list is on the edition's own site/)).toBeVisible();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(container.querySelector("a")).toBeNull();
     expect(container.textContent).not.toContain("contest2020");

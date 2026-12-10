@@ -59,7 +59,7 @@ describe("Willy Approve t341s1501", () => {
       en.Contact.description, zh.Contact.description,
       en.Navigation.logoAlt, zh.Footer.brand.logoAlt,
       en.Members.noPublishedTitle, zh.Members.noPublishedDescription,
-      en.Showcase.noPublishedDescription, zh.News.emptyDescription,
+      en.Showcase.noPublishedDescription, zh.News.emptyTitle,
     ].join("\n");
     expect(surfaces).not.toMatch(/WiseTech/);
     expect(surfaces).not.toMatch(/\bHKWTA\b/);

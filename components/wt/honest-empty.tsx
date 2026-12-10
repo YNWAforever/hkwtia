@@ -14,7 +14,7 @@ const variantClasses: Record<HonestEmptyVariant, string> = {
 type HonestEmptyCommon = Readonly<{
   label?: string;
   title: string;
-  copy: string;
+  copy?: string;
   id?: string;
   className?: string;
 }>;
@@ -64,7 +64,7 @@ export function HonestEmpty(props: HonestEmptyProps) {
         {/* The donor's light blocks carry no label, and cyan-on-white only reaches 4.37:1. */}
         {label ? <StatusLabel as="p">{label}</StatusLabel> : null}
         <Heading>{title}</Heading>
-        <p>{copy}</p>
+        {copy ? <p>{copy}</p> : null}
       </div>
       {actionLinks ? (variant === 'ink' ? <div className="open-now-actions">{actionLinks}</div> : actionLinks) : null}
     </div>

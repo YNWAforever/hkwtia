@@ -84,7 +84,7 @@ export default async function ProgrammesPage({params}: Props) {
             </a>
           ))}
         </nav>
-        <HonestEmpty variant="inner" label={t('open.statusLabel')} title={t('open.emptyTitle')} copy={t('open.emptyCopy')} actions={[{href: mailto, label: t('open.action')}]} />
+        <HonestEmpty variant="inner" title={t('open.emptyTitle')} copy={t('open.emptyCopy')} actions={[{href: mailto, label: t('open.action')}]} />
       </Section>
       <Section id="catalogue" labelledBy="programmes-catalogue-title">
         <SectionHeading variant="split" eyebrow={t('catalogue.eyebrow')} title={t('catalogue.title')} headingId="programmes-catalogue-title" lead={t('catalogue.intro')} />

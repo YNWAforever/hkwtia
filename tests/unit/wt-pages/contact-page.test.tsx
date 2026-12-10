@@ -51,6 +51,9 @@ describe("Contact page — route cards and prepared-email composer", () => {
     expect(cards).toHaveLength(5);
     const hrefs = [...cards].map((card) => card.getAttribute("href"));
     expect(hrefs).toEqual(["/events", "/membership", "/showcase", "/about", "/news"]);
+    const showcase = [...cards].find((card) => card.getAttribute("href") === "/showcase");
+    expect(showcase?.textContent).toContain("No member solutions are published on Showcase yet.");
+    expect(showcase?.textContent).not.toContain("Explore published member technology solutions.");
     expect(document.body.innerHTML).toContain("contact@hkwtia.org");
     expect(document.body.innerHTML).not.toContain("tel:");
     expect(document.body.innerHTML).not.toContain("PostalAddress");

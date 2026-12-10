@@ -10,7 +10,6 @@ type LegacyNetworkProps = Readonly<{
   labels: Readonly<{
     eyebrow: string;
     title: string;
-    note: string;
     viewAllAction: string;
     previewNote: string;
     tabs: Readonly<Record<LegacyNetworkCategory, string>>;
@@ -43,7 +42,6 @@ export function LegacyNetwork({groups, labels}: LegacyNetworkProps) {
             <h2 id="legacy-network-title">{labels.title}</h2>
           </div>
           <div className="legacy-network-note">
-            <p>{labels.note}</p>
             <Link href="/partners">{labels.viewAllAction}</Link>
           </div>
         </div>
