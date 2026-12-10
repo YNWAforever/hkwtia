@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 
@@ -39,8 +40,17 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({children, href, ...props}: {children: ReactNode; href: string}) => <a href={href} {...props}>{children}</a>,
 }));
 
+const HERO_PHOTO = "/images/history/2026-hong-kong-ict-awards-09-startup-group-038.jpg";
+// Willy [t808u], 11 Dec 2026 03:13 HKT, approved this exact file as the homepage hero.
+const HERO_PHOTO_SHA256 = "92a556b7f414baf9cc1537f87154cc9a7f4fd2406bed65157b8a923cd2f6d4e4";
+const HERO_DERIVATIVE_SHA256 = {
+  "480w": "ae283d8e8c0db0b0925fbc5984f9b1e86584d54e96921c2c1a80f4914ddea621",
+  "960w": "2bcb440be458c3a24a87366c1d26655ca67f649fea03ebeaec62db7a5384b5bd",
+  "1600w": "9fdc1e34aa91e800d583382eb22454de23637d87fe7c7287e9abd6edbd89cffc",
+} as const;
+
 describe("Hero", () => {
-  it.each(["en", "zh-HK"] as const)("renders the donor top-scrim hero over the donor's Tech Connect photo in %s", async (locale) => {
+  it.each(["en", "zh-HK"] as const)("renders the donor top-scrim hero over the ICT Startup Award group photograph in %s", async (locale) => {
     const {Hero} = await import("@/components/home/hero");
     render(await Hero({locale}));
 
@@ -53,7 +63,7 @@ describe("Hero", () => {
     expect(section.querySelector(".network-field")).not.toBeNull();
 
     const image = screen.getByRole("img", {name: bundles[locale].Home.hero.imageAlt});
-    expect(image).toHaveAttribute("src", "/archive/tech-connect-ai-leaders.webp");
+    expect(image).toHaveAttribute("src", HERO_PHOTO);
     expect(image).toHaveClass("hero-image");
     expect(image).toHaveAttribute("fetchpriority", "high");
     expect(image).toHaveAttribute("loading", "eager");
@@ -69,10 +79,14 @@ describe("Hero", () => {
     expect(preload).toHaveAttribute("fetchpriority", "high");
     expect(preload).toHaveAttribute("type", "image/webp");
     const entries = responsiveSource!.getAttribute("srcset")!.split(",").map(entry => entry.trim().split(" "));
-    expect(entries.map(entry => entry[1])).toEqual(["480w", "960w", "1800w"]);
-    for (const [path] of entries) {
-      expect(path).toMatch(/^\/archive\/tech-connect-ai-leaders-(480|960|1800)\.webp$/);
-      expect(readFileSync(resolve(process.cwd(), "public" + path)).byteLength).toBeLessThan(107830);
+    expect(entries.map(entry => entry[1])).toEqual(["480w", "960w", "1600w"]);
+    const approved = readFileSync(resolve(process.cwd(), "public" + HERO_PHOTO));
+    expect(createHash("sha256").update(approved).digest("hex")).toBe(HERO_PHOTO_SHA256);
+    for (const [path, width] of entries) {
+      expect(path).toBe(`/images/history/2026-hong-kong-ict-awards-09-startup-group-038-${width.slice(0, -1)}.webp`);
+      const derivative = readFileSync(resolve(process.cwd(), "public" + path));
+      expect(derivative.byteLength).toBeLessThan(approved.byteLength);
+      expect(createHash("sha256").update(derivative).digest("hex")).toBe(HERO_DERIVATIVE_SHA256[width as keyof typeof HERO_DERIVATIVE_SHA256]);
     }
 
 

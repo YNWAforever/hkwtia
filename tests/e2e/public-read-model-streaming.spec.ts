@@ -33,7 +33,7 @@ for (const locale of ["en", "zh-HK"] as const) {
     await expect(hero).toBeVisible();
     await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     const heroSource = await hero.evaluate((image: HTMLImageElement) => new URL(image.currentSrc).pathname);
-    expect(heroSource, "The same approved hero must avoid a cold request-time image transform").toMatch(/^\/archive\/tech-connect-ai-leaders-(480|960|1800)\.webp$/);
+    expect(heroSource, "The same approved hero must avoid a cold request-time image transform").toMatch(/^\/images\/history\/2026-hong-kong-ict-awards-09-startup-group-038-(480|960|1600)\.webp$/);
     await page.screenshot({path: `docs/audits/hkwtia-2026-10-03-full-fix/evidence/t15/${locale}-static-hero.png`});
     expect((await page.goto(prefix + "/membership"))?.status()).toBe(200);
     await expect(page.locator("main h1")).toBeVisible();
