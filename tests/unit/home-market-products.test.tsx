@@ -68,6 +68,9 @@ describe("MarketProducts", () => {
     expect(screen.getByRole("group", {name: bundles.en.Home.marketProducts.title})).toBeInTheDocument();
     expect(screen.getByRole("heading", {level: 3, name: bundles.en.Home.marketProducts.title})).toBeInTheDocument();
     expect(screen.getByRole("heading", {level: 4, name: bundles.en.Home.marketProducts.directory.title})).toBeInTheDocument();
+    const marketplace = screen.getByRole("heading", {level: 4, name: "Member Showcase"}).closest("article");
+    expect(marketplace?.querySelectorAll(".status-label")).toHaveLength(0);
+    expect(screen.getByText(bundles.en.Home.marketProducts.directory.label)).toBeInTheDocument();
     expect(screen.getByRole("link", {name: bundles.en.Home.marketProducts.marketplace.action})).toHaveAttribute("href", "/programmes");
   });
 

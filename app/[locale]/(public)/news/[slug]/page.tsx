@@ -143,7 +143,7 @@ export default async function NewsPostPage({params}: Props) {
   const article = loaded.archive;
   const publishedAt = new Date(article.publishedAt);
   const notice = archiveNotice(appLocale, article.sourceLanguages);
-  const noticeKey = notice === "fallback-zh" ? "archiveFallbackZh" : notice === "fallback-en" ? "archiveFallbackEn" : "archiveOriginal";
+  const noticeKey = notice === "fallback-zh" ? "archiveFallbackZh" : notice === "fallback-en" ? "archiveFallbackEn" : null;
   // BCP 47 content language of the archived body, matching buildArticleData's own tags.
   const inLanguage = article.sourceLanguages.length === 1
     ? (article.sourceLanguages[0] === "zh-Hant" ? "zh-Hant-HK" : "en-HK")
@@ -158,7 +158,7 @@ export default async function NewsPostPage({params}: Props) {
       />
       <section className="section">
         <div className="shell news-archive">
-          <p className="news-archive-notice" role="note">{t(noticeKey)}</p>
+          {noticeKey ? <p className="news-archive-notice" role="note">{t(noticeKey)}</p> : null}
           {article.collection === "review-candidate" ? <p>{article.categories.join(", ")}</p> : null}
           <p><a href={localizedPath(appLocale, "/news")}>{t("backToList")}</a></p>
           <NewsArchiveBody
@@ -168,7 +168,6 @@ export default async function NewsPostPage({params}: Props) {
               missingFile: t("missingFile"),
               missingPhoto: t("missingPhoto"),
               openPhoto: t("openPhoto"),
-              photoAlt: t("photoAlt"),
               consentOpen: t("consentOpen"),
               unprovenPhoto: t("unprovenPhoto"),
             }}

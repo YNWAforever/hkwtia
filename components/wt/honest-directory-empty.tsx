@@ -3,7 +3,7 @@ import type {WtAction} from "@/components/wt/types";
 
 type HonestDirectoryEmptyProps = Readonly<{
   status: string;
-  next: string;
+  next?: string;
   primary: WtAction;
   secondary?: WtAction;
   /** Dashed consent/reserved slots. Labels only — never a face, logo, or invented name. */
@@ -19,7 +19,7 @@ export function HonestDirectoryEmpty({status, next, primary, secondary, frames =
   return (
     <div className="directory-empty" role="status" aria-live="polite">
       <h3>{status}</h3>
-      <p>{next}</p>
+      {next ? <p>{next}</p> : null}
       {frames.length > 0 ? (
         <ul aria-hidden="true" className="directory-empty-frames">
           {frames.map((label, index) => (

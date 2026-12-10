@@ -70,12 +70,12 @@ export function isPublicRoute(value: unknown): value is PublicRoute {
 /** Runtime loading/failure messages are product state, outside the agreed CMS copy surface. */
 export function isPageCopyKeyEditable(namespace: string, keyPath: string): boolean {
   if (namespace === "Membership" && (keyPath.startsWith("selfService.") || keyPath.startsWith("compare."))) return false;
-  // t578s2629: the verified identity, chairman, and CPAI-topic sentences stay in
-  // the bundles. Page-copy must not rewrite them.
+  // t578s2629: the verified identity and chairman sentences stay in the bundles.
+  // Page-copy must not rewrite them. The CPAI topics Q&A was removed by the
+  // approved wording polish (t723u, 10 Dec 2026); it is no longer a bundle key.
   const lockedVerifiedAnswer =
     ((namespace === "Home" || namespace === "About") && (keyPath === "identity" || keyPath === "identityQuestion"))
-    || (namespace === "Chairman" && (keyPath === "term" || keyPath === "termQuestion"))
-    || (namespace === "programs" && (keyPath === "cpai.listedTopics" || keyPath === "cpai.listedTopicsQuestion"));
+    || (namespace === "Chairman" && (keyPath === "term" || keyPath === "termQuestion"));
   if (lockedVerifiedAnswer) return false;
   return namespace !== "Home" || (keyPath !== "openNow.loading" && !keyPath.startsWith("openNow.unavailable."));
 }

@@ -60,7 +60,11 @@ describe("ProgrammesPage", () => {
     const groupings = within(screen.getByRole("navigation", {name: bundles.en.Programmes.groupings.label})).getAllByRole("link");
     expect(groupings.map((link) => link.getAttribute("href"))).toEqual(["#catalogue", "#history"]);
     expect(document.querySelectorAll(".programme-card")).toHaveLength(4);
+    const cpai = screen.getByRole("heading", {name: "CPAI"}).closest("article");
+    expect(cpai?.textContent).toContain("Learning programme");
+    expect(cpai?.textContent).not.toContain("Credential");
     expect(screen.getByRole("status")).toHaveTextContent(bundles.en.Programmes.open.emptyTitle);
+    expect(screen.queryByText(bundles.en.Programmes.open.statusLabel)).not.toBeInTheDocument();
     expect(screen.getByRole("link", {name: new RegExp(bundles.en.Programmes.open.action)})).toHaveAttribute("href", `mailto:${siteConfig.contact.email}?subject=Programme%20enquiry`);
     expect(document.body.innerHTML).not.toContain('href="/launchpad"');
     expect(document.body.innerHTML).not.toContain('href="#launchpad"');
@@ -72,10 +76,19 @@ describe("ProgrammesPage", () => {
     const history = document.querySelector("#history")!;
     expect(within(history as HTMLElement).getAllByRole("listitem")).toHaveLength(4);
     expect(history.textContent).toContain("2020–2025");
-    expect(history.textContent).toContain("6 recorded editions");
+    expect(history.textContent).toContain("6 editions");
     expect(history.textContent).toContain(bundles.en.Programmes.history.credential);
     expect(screen.getByRole("heading", {name: "Asia Smart Innovation Awards"}).closest("article")?.textContent).toContain("10 editions since 2013");
     expect(screen.getByRole("status")).toHaveTextContent(bundles.en.Programmes.open.emptyTitle);
+    expect(screen.queryByText(bundles.en.Programmes.open.statusLabel)).not.toBeInTheDocument();
+  });
+
+  it("labels CPAI as a learning programme in Chinese, not a credential", async () => {
+    const {default: ProgrammesPage} = await import("@/app/[locale]/(public)/programmes/page");
+    render(await ProgrammesPage({params: Promise.resolve({locale: "zh-HK"})}));
+    const cpai = screen.getByRole("heading", {name: "CPAI"}).closest("article");
+    expect(cpai?.textContent).toContain("學習計劃");
+    expect(cpai?.textContent).not.toContain("專業資格");
   });
 
   it("builds indexable bilingual metadata", async () => {

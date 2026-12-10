@@ -22,7 +22,21 @@ import zh from "@/messages/zh-HK.json";
  * course-partner labels; replaced the automatic certificate line), and was
  * re-locked after merging main (#235, then #236) into that branch. It moved
  * again for R3 member actions, which only ADDED keys (the MemberActions bundle
- * and Admin.tasks.memberSupport) and changed no existing string.
+ * and Admin.tasks.memberSupport) and changed no existing string. It moved
+ * again for the approved site wording polish (t723u, 10 Dec 2026): homepage
+ * evidence lead-in and staff labels removed, Showcase holding copy, CPAI path
+ * FAQ removed, programmes CPAI label, and the homepage pathway sentences.
+ * t728u then removed the leftover past-events definition in both bundles.
+ * The next approved batch removed the history path FAQ, staff-authored
+ * wording, the partner confirmation line, and the outcome publishing paragraphs,
+ * and replaced the partnership bullet and the contact routes description.
+ * Batch 3 replaced the events confirmation line, About blurb and mission,
+ * and the empty Showcase sentences, and removed the outcome framework label.
+ * Batch 4 removed the three partner logo-consent lines.
+ * Batch 5 removed the partner relationship sentences and update eyebrow,
+ * and replaced the homepage pathway partner sentence.
+ * Batch 6 replaced six public sentences, including the programmes hero lead
+ * and the unrecorded-winners line.
  */
 const VOICE_ALLOWLIST = [
   "Membership.title",
@@ -189,7 +203,16 @@ const TIER_BENEFITS = {
 // retry and plan-preview labels), the MemberOutcomes namespace and Admin.tasks.memberSupport*. No existing value
 // changed; locale parity for the new namespaces is pinned in member-action-card.test.tsx and
 // member-outcomes-ui.test.tsx.
-const NON_ALLOWLIST_FINGERPRINT = "fa1d4f49e4807d043091eedaa40102f73874438685f7a60d7b92f41d2a214261";
+// Re-locked through batch 6. Membership and Join allowlisted cells are unchanged.
+// Re-locked for batch 7. Membership and Join allowlisted cells are unchanged.
+// Re-locked for batch 8. Membership and Join allowlisted cells are unchanged.
+// Re-locked for batch 9. Membership and Join allowlisted cells are unchanged.
+// Re-locked for batch 10. Membership and Join allowlisted cells are unchanged.
+// Re-locked for batch 11. Membership and Join allowlisted cells are unchanged.
+// Re-locked for batch 12. Membership and Join allowlisted cells are unchanged.
+// Re-locked for batch 13. Membership and Join allowlisted cells are unchanged.
+// Re-locked for batch 14. Membership and Join allowlisted cells are unchanged.
+const NON_ALLOWLIST_FINGERPRINT = "c667225afa64aee1c07bd6a5915ae54881b747a2fb16b9880b6d91440ad47362";
 
 type MessageTree = Record<string, unknown>;
 

@@ -65,12 +65,13 @@ vi.mock("@/content/programs/asa", () => ({
   asa: {id: "asa", editions: [{labelEn: "x", labelZh: "x", yearStart: 2013, funder: {kind: "none-recorded"}, regions: {kind: "unrecorded"}, winners: {kind: "unrecorded"}, images: []}]},
 }));
 
-// Since the 2026-10-06 consolidation, market-products and impact are labelled groups nested in
-// the ecosystem and archive sections (asserted below), so each follows its parent's label.
+// Since the 2026-10-06 consolidation, market-products is a labelled group nested in the
+// ecosystem section. The evidence strip used to be a labelled group inside the archive
+// (impact-title). t723u removed that staff heading, so the strip is no longer its own landmark.
 const sectionIds = [
   "hero-title", "open-now-title", "pathways-title", "events-journey-title",
   "ecosystem-title", "market-products-title", "programme-showcase-title",
-  "gba-gateway-title", "archive-stories-title", "impact-title", "legacy-network-title",
+  "gba-gateway-title", "archive-stories-title", "legacy-network-title",
   "conversion-paths-title",
 ] as const;
 
@@ -123,14 +124,27 @@ describe("Home page", () => {
       .filter((id): id is string => (sectionIds as readonly string[]).includes(id ?? ""));
     expect(labelled).toEqual([...sectionIds]);
 
-    // The merged chapters: each former section is a group inside its chapter, not a sibling
-    // landmark, and its heading steps down to h3 under the chapter's h2.
+    // Market products stays a labelled group inside its chapter. The evidence strip keeps
+    // its numbers inside the archive and no longer carries the removed staff heading.
     const ecosystem = document.querySelector('[aria-labelledby="ecosystem-title"]');
     const archive = document.querySelector('[aria-labelledby="archive-stories-title"]');
     expect(ecosystem?.querySelector('[aria-labelledby="market-products-title"]')).not.toBeNull();
-    expect(archive?.querySelector('[aria-labelledby="impact-title"]')).not.toBeNull();
     expect(document.getElementById("market-products-title")?.tagName).toBe("H3");
-    expect(document.getElementById("impact-title")?.tagName).toBe("H3");
+    expect(archive?.querySelector(".evidence-strip")).not.toBeNull();
+    expect(document.getElementById("impact-title")).toBeNull();
+    const copy = bundles[locale].Home;
+    expect(archive?.textContent).toContain(copy.impact.publishedPartners.label);
+    expect(document.body.textContent).not.toContain(locale === "en" ? "Published evidence" : "已公布資料");
+    expect(document.body.textContent).not.toContain(locale === "en"
+      ? "Definition: published partner records across supporting, regional and media categories"
+      : "定義：已發布的支持機構、區域及媒體夥伴紀錄");
+    expect(document.body.textContent).not.toContain(locale === "en"
+      ? "Three places to start — each one a page you can act on today."
+      : "三個起步點，每一個都是今天就可以行動的頁面。");
+    expect(document.body.textContent).toContain(copy.pathways.intro);
+    expect(document.body.textContent).toContain(copy.pathways.destinations.showcase.copy);
+    expect(document.body.textContent).toContain(copy.eventsJourney.title);
+    expect(document.body.textContent).toContain(copy.conversionPaths.membership.copy);
 
     expect(screen.getAllByRole("heading", {level: 1})).toHaveLength(1);
     expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain('"@type":"Organization"');
@@ -158,7 +172,7 @@ describe("Home page", () => {
   it("omits every impact tile, and hides the section, when every metric is 0", async () => {
     await renderHome("en");
 
-    expect(document.querySelector('[aria-labelledby="impact-title"]')).toBeNull();
+    expect(document.querySelector(".evidence-strip")).toBeNull();
   });
 
   it("renders the Open Now honest-empty state when no event is open, and available cards once one is", async () => {

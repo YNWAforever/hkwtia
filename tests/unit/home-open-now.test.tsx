@@ -35,6 +35,8 @@ describe("OpenNow", () => {
     expect(document.querySelector("#home-discover")).not.toBeNull();
     const heading = screen.getByRole("heading", {level: 3, name: bundles.en.Home.openNow.empty.title});
     expect(heading.closest(".honest-empty")).not.toBeNull();
+    expect(screen.queryByText(bundles.en.Home.openNow.statusLabel)).not.toBeInTheDocument();
+    expect(document.querySelector("#home-discover .status-label")).toBeNull();
     const updates = screen.getAllByRole("link", {name: bundles.en.Home.openNow.updatesAction});
     expect(updates).toHaveLength(1);
     expect(updates[0]).toHaveAttribute("href", "mailto:contact@hkwtia.org");

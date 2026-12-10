@@ -10,7 +10,6 @@ vi.mock("@/lib/media/url", () => ({isPrivateMediaDeliveryUrl: () => false, media
 const labels = {
   eyebrow: "Built on real relationships",
   title: "A network with history",
-  note: "Inclusion does not imply a current relationship.",
   viewAllAction: "View all partners",
   previewNote: "Showing {shown} of {total} records in this category.",
   tabs: {supporting: "Supporting Organizations", regional: "Regional Partners", media: "Media Partners"},
@@ -46,6 +45,8 @@ describe("LegacyNetwork", () => {
     expect(within(supportingTab).getByText("02")).toBeInTheDocument();
     expect(screen.getByText("Partner 1")).toBeInTheDocument();
     for (const link of screen.getAllByRole("link", {name: labels.viewAllAction})) expect(link).toHaveAttribute("href", "/partners");
+    expect(document.querySelector(".legacy-network-note p")).toBeNull();
+    expect(document.body.textContent).not.toContain("Logos are not shown until written consent is confirmed.");
     expect(screen.getByText(labels.previewNote.replace("{shown}", "2").replace("{total}", "2"))).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", {name: /Regional Partners/}));

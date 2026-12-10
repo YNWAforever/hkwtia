@@ -5,7 +5,6 @@ import type {LegacyNetworkCategory} from '@/lib/home/legacy-network-groups';
 export type LegacyNetworkLabels = Readonly<{
   eyebrow: string;
   title: string;
-  note: string;
   viewAllAction: string;
   previewNote: string;
   tabs: Readonly<Record<LegacyNetworkCategory, string>>;
@@ -19,7 +18,6 @@ export function buildLegacyNetworkLabels(t: Awaited<ReturnType<typeof getTransla
   return {
     eyebrow: t('eyebrow'),
     title: t('title'),
-    note: t('note'),
     viewAllAction: t('viewAllAction'),
     // Raw, not translated: the {shown}/{total} placeholders are filled in client-side by
     // LegacyNetwork itself (Task 13). A function cannot cross the server/client boundary

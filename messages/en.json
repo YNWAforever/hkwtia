@@ -43,7 +43,7 @@
       "eventsProgrammes": {
         "label": "Open now",
         "title": "See what is open before you plan.",
-        "copy": "Registrations, awards and programme rounds appear here as WTIA records confirm them.",
+        "copy": "Registrations, awards and programme rounds appear here.",
         "cta": "Browse what is open"
       },
       "membershipEcosystem": {
@@ -60,8 +60,7 @@
       },
       "aboutWtia": {
         "label": "The association",
-        "title": "Read the association's own record.",
-        "copy": "History milestones, the chairman's message, committees and contact channels are published as WTIA holds them.",
+        "copy": "History milestones, the chairman's message, committees and contact channels are published.",
         "cta": "Read the history"
       }
     },
@@ -471,7 +470,6 @@
       "loading": "Loading community opportunities…",
       "eyebrow": "Open now",
       "title": "What can you join today?",
-      "intro": "Only activities with confirmed dates, eligibility and registration details appear here.",
       "statusLabel": "Current availability",
       "unavailable": {
         "title": "Events temporarily unavailable",
@@ -483,12 +481,12 @@
       },
       "updatesAction": "Email us about upcoming activities",
       "challengeAction": "Email us about upcoming activities",
-      "recordLabel": "Most recent on the record"
+      "recordLabel": "Latest event"
     },
     "pathways": {
       "eyebrow": "Your pathway",
       "title": "Where do you want to create impact?",
-      "intro": "Different ambitions need different routes. Start with the outcome you want, not the structure of an institution.",
+      "intro": "Choose who you are, then pick a page to start.",
       "items": {
         "corporates": {
           "title": "For Corporates",
@@ -523,7 +521,6 @@
       },
       "legend": "Choose who you are",
       "routeEyebrow": "Your route",
-      "routeLead": "Three places to start — each one a page you can act on today.",
       "primaryLabel": "Start here",
       "destinations": {
         "membership": {
@@ -532,15 +529,15 @@
         },
         "showcase": {
           "label": "Member Showcase",
-          "copy": "Browse reviewed member solutions by use case and deployment approach."
+          "copy": "No member solutions are published on Showcase yet."
         },
         "events": {
           "label": "Events",
-          "copy": "Upcoming sessions, and the record of the ones already held."
+          "copy": "Upcoming sessions and past events."
         },
         "partners": {
           "label": "Partner network",
-          "copy": "Published partner records, and how to start a partnership with a defined purpose."
+          "copy": "Meet our partners, and how to start a partnership."
         },
         "programmes": {
           "label": "Programmes & awards",
@@ -558,8 +555,8 @@
     },
     "eventsJourney": {
       "eyebrow": "Upcoming Events & Activities",
-      "title": "A useful event is a journey, not a single date.",
-      "intro": "See how discovery, preparation and follow-through work, or explore what is currently open.",
+      "title": "Before, during and after an event.",
+      "intro": "See what happens before, during and after an event, or explore what is currently open.",
       "stages": {
         "before": {
           "title": "Before",
@@ -584,29 +581,26 @@
       "directory": {
         "label": "Member Directory",
         "title": "Meet the people shaping what comes next.",
-        "copyEmpty": "Explore the member directory. Organisations decide whether to submit a public profile for WTIA review.",
+        "copyEmpty": "Explore the member directory.",
         "copyUnavailable": "Member profiles are temporarily unavailable.",
-        "copyAvailable": "Published member solutions are now live, with controlled visibility and consent-based introductions.",
+        "copyAvailable": "Published member solutions are now live.",
         "action": "Discover members"
       },
       "marketplace": {
         "label": "Member Showcase",
         "title": "Member Showcase",
-        "copyEmpty": "Member Showcase — member solutions, listed with each member's consent.",
-        "copyUnavailable": "Member Showcase — member solutions, listed with each member's consent.",
-        "copyAvailable": "Member Showcase — member solutions, listed with each member's consent.",
+        "copyEmpty": "No member solutions are published on Showcase yet.",
+        "copyUnavailable": "No member solutions are published on Showcase yet.",
+        "copyAvailable": "No member solutions are published on Showcase yet.",
         "action": "See programmes"
       }
     },
     "outcomes": {
       "eyebrow": "Outcome stories",
-      "title": "Results should be specific, attributable and permission-cleared.",
-      "intro": "A case is published only when the participating organisation, challenge, action, reporting period and result can be stated responsibly.",
-      "frameworkLabel": "Publishing framework",
+      "title": "Outcome stories",
       "frameworkSteps": "Challenge → Connection → Action → Result",
       "statusLabel": "Current availability",
       "emptyTitle": "No public case study is available yet.",
-      "emptyCopy": "The Association will add outcome stories only after the evidence, attribution and permission to publish have been confirmed. This avoids turning participation into an unsupported success claim.",
       "action": "Discuss a measurable initiative"
     },
     "ecosystem": {
@@ -646,9 +640,9 @@
     "programmeShowcase": {
       "eyebrow": "Programmes + awards",
       "title": "Participation that turns into progress",
-      "intro": "Explore WTIA programmes, awards and credentials, with edition records and details of how to take part.",
+      "intro": "Explore WTIA programmes, awards and learning programmes, and how to take part.",
       "eventSeriesLabel": "Event series",
-      "credentialLabel": "Credential",
+      "credentialLabel": "Learning programme",
       "editionsFact": "{count, plural, one {# edition} other {# editions}} since {year}",
       "credentialFact": "Certificate details are set out in the programme terms.",
       "action": "View programme",
@@ -711,30 +705,22 @@
       "copy": "GBA and overseas connections through events and delegations."
     },
     "impact": {
-      "eyebrow": "Published evidence",
-      "title": "Clear facts, with their context attached.",
-      "intro": "These figures describe available WTIA programme, event and network records. They are not presented as current Association-wide totals.",
-      "sourceLabel": "Source note",
-      "source": "Source: hkwtia.org published records.",
       "sourceLink": "Visit hkwtia.org",
       "pastEvents": {
-        "label": "completed event records",
-        "definition": "Definition: completed WTIA events published on this site",
+        "label": "completed events",
         "period": "As of {date}"
       },
       "publishedPartners": {
-        "label": "published partner records",
-        "definition": "Definition: published partner records across supporting, regional and media categories",
+        "label": "partners",
         "period": "As of {date}"
       },
       "asaRegions": {
         "label": "Asian regions represented",
-        "definition": "Definition: regions represented in the most recent Asia Smart Innovation Awards edition with a recorded count",
         "period": "{year} edition"
       }
     },
     "archiveStories": {
-      "eyebrow": "From the WTIA archive",
+      "eyebrow": "From WTIA’s history",
       "title": "Real people. Real programmes. A platform with history.",
       "intro": "A look back at the people, programmes and regional exchanges that have shaped the WTIA community.",
       "galleryAction": "View the official photo gallery",
@@ -743,9 +729,8 @@
     "legacyNetwork": {
       "eyebrow": "Built on real relationships",
       "title": "A network with history — and a future.",
-      "note": "Published WTIA partner records are listed on the partners page. Logos are not shown until written consent is confirmed.",
       "viewAllAction": "View all partners",
-      "previewNote": "Showing {shown} of {total} records in this category.",
+      "previewNote": "Showing {shown} of {total} in this category.",
       "tabs": {
         "supporting": "Supporting Organizations",
         "regional": "Regional Partners",
@@ -755,12 +740,12 @@
     "conversionPaths": {
       "eyebrow": "Take part",
       "title": "Choose the relationship that fits your goal.",
-      "intro": "Membership supports ongoing participation. Partnership starts with a defined audience, initiative and intended outcome.",
+      "intro": "Membership supports ongoing participation. Partnership starts with an audience, initiative and intended outcome.",
       "membership": {
         "catalogPricesLabel": "Current online plan fees",
         "label": "Membership",
         "title": "Build an active route into the ecosystem.",
-        "copy": "Compare currently available plans and fees on the membership page. Ask WTIA about eligibility and arrangements that differ from the published catalog.",
+        "copy": "Compare plans and fees on the membership page. Email WTIA if your situation is different.",
         "points": ["Relevant activities and knowledge", "Profile and visibility choices", "A practical first-90-day journey"],
         "primaryAction": "Compare Membership",
         "secondaryAction": "Prepare a membership enquiry"
@@ -768,8 +753,8 @@
       "partnership": {
         "label": "Partnership",
         "title": "Co-create a useful industry initiative.",
-        "copy": "Work with the Association on a business challenge, programme, knowledge initiative, event or market-access pathway with a defined purpose.",
-        "points": ["Purpose and audience defined first", "Roles and public claims agreed", "Next steps and outcomes made clear"],
+        "copy": "Work with the Association on a business challenge, programme, knowledge initiative, event or market-access pathway.",
+        "points": ["Purpose and audience first", "Roles and what we say publicly, agreed in writing", "Next steps and outcomes made clear"],
         "primaryAction": "Start a Partnership",
         "secondaryAction": "Meet the Network"
       }
@@ -780,7 +765,7 @@
     "metaDescription": "About WTIA / Wireless（香港無線科技商會）— Hong Kong's not-for-profit wireless and emerging technology association since 2001.",
     "eyebrow": "About WTIA",
     "title": "A connected voice for wireless technology.",
-    "summary": "WTIA / Wireless（香港無線科技商會） convenes members, partners and public stakeholders to advance Hong Kong's technology ecosystem.",
+    "summary": "WTIA / Wireless（香港無線科技商會） connects members, partners and public bodies so Hong Kong’s wireless and technology community can work together.",
     "identityQuestion": "What do the names WTIA and WIRELESS refer to here?",
     "identity": "WTIA / WIRELESS refers here to the Hong Kong Wireless Technology Industry Association, 香港無線科技商會.",
     "imageAlt": "Industry guests and organisers in two rows before the Asia Smart Innovation Awards 2025 backdrop.",
@@ -801,7 +786,7 @@
     "foundedTitle": "Established 2001",
     "foundedBody": "Established in 2001, WTIA / Wireless（香港無線科技商會） is a not-for-profit trade association serving Hong Kong's wireless, mobile and emerging technology community.",
     "missionTitle": "Our mission",
-    "missionBody": "To advance wireless, mobile and emerging technologies, accelerate their real-world adoption, and help shape Hong Kong into a top-class innovation and technology hub.",
+    "missionBody": "To advance wireless, mobile and emerging technologies, accelerate their real-world adoption, and support Hong Kong’s innovation and technology development.",
     "historyLink": "Read our history"
   },
   "Chairman": {
@@ -918,14 +903,12 @@
     "eyebrow": "Since 2001",
     "title": "Our history",
     "intro": "Milestones from twenty-five years of Hong Kong's wireless and technology industry, starting in 2001.",
-    "announcementQuestion": "Are the historical summaries original announcements?",
-    "announcementNote": "The History page (/about/history) presents summaries of past programmes and activities. These summaries are distinct from the original WTIA news announcements; use the original announcement when you need its exact wording and publication context.",
     "storyTitle": "Milestone story",
     "readMore": "Read more",
     "compass": {
       "foundedLabel": "Founding year",
       "foundedValue": "{year}",
-      "milestonesLabel": "Milestones recorded",
+      "milestonesLabel": "Milestones",
       "milestonesValue": "{count, plural, one {# milestone} other {# milestones}}",
       "latestLabel": "Most recent milestone",
       "latestValue": "{year}"
@@ -1058,7 +1041,7 @@
     "sme": {
       "label": "For SMEs",
       "title": "Not sure which tier fits?",
-      "copy": "Compare the published plans and ask WTIA which membership fits your organisation and intended participation.",
+      "copy": "Compare the plans and ask WTIA which membership fits your organisation and intended participation.",
       "action": "Ask WTIA"
     },
     "pricing": {
@@ -1389,9 +1372,7 @@
     "cpai": {
       "title": "CPAI",
       "description": "A focused WTIA programme supporting applied innovation.",
-      "status": "Contact WTIA for the current programme timetable and how to take part.",
-      "listedTopicsQuestion": "What topics does the published CPAI page list?",
-      "listedTopics": "The CPAI page (/programs/cpai) lists strategic frameworks for enterprise AI adoption, hands-on generative AI content creation, cybersecurity and compliance essentials, and AI case studies across industries. Confirm the applicable intake’s syllabus before enrolling."
+      "status": "Contact WTIA for the current programme timetable and how to take part."
     },
     "hkict": {
       "title": "ICT Startup Award",
@@ -1412,7 +1393,7 @@
       "audience": "Smart application teams and developers competing across Asia."
     },
     "record": {
-      "statusHeading": "Current status",
+      "statusHeading": "How to take part",
       "editionsHeading": "Editions",
       "winnersHeading": "Winners",
       "categoryHeading": "Category",
@@ -1422,10 +1403,10 @@
       "organisedFor": "Organised for {agency}",
       "regionsAttended": "{count} regions attended",
       "regionsCoOrganised": "Co-organised with {count} Asia regions",
-      "winnersOffSite": "The full winner list is published on the edition's own site.",
+      "winnersOffSite": "The full winner list is on the edition's own site.",
       "winnersOffSiteLink": "View the winners",
       "winnersOffSiteArchived": "2020 microsite (archived)",
-      "winnersUnrecorded": "WTIA's archive does not record the winners for this edition.",
+      "winnersUnrecorded": "The winners for this edition are not listed here.",
       "credentialPartnerCertificate": "Certificate of Completion",
       "credentialSyllabus": "Syllabus",
       "eventSeriesLabel": "Event series",
@@ -1441,11 +1422,11 @@
   },
   "Programmes": {
     "metaTitle": "Programmes｜Hong Kong Wireless Technology Industry Association (WTIA)",
-    "metaDescription": "WTIA programmes on the record: ICT Startup Award, Tech to Connect, Asia Smart Innovation Awards and CPAI.",
+    "metaDescription": "WTIA programmes: ICT Startup Award, Tech to Connect, Asia Smart Innovation Awards and CPAI.",
     "hero": {
       "eyebrow": "Programmes",
       "title": "Awards, learning and industry programmes.",
-      "lead": "WTIA organises flagship awards and programmes for Hong Kong’s technology community. Each page lists recorded editions and how to enquire.",
+      "lead": "WTIA organises flagship awards and programmes for Hong Kong’s technology community. Each page lists past editions and how to enquire.",
       "breadcrumbCurrent": "Programmes"
     },
     "groupings": {
@@ -1471,9 +1452,9 @@
     "history": {
       "eyebrow": "Programme history",
       "title": "Edition history.",
-      "intro": "Every edition WTIA's archive records, from the first to the latest, with new programme information added as it becomes available.",
+      "intro": "Every edition, from the first to the latest, with new programme information added as it becomes available.",
       "span": "{first}–{latest}",
-      "editions": "{count, plural, one {# recorded edition} other {# recorded editions}}",
+      "editions": "{count, plural, one {# edition} other {# editions}}",
       "credential": "Certificate details are set out in the programme terms.",
       "events": "View related activities",
       "partner": "Become a programme partner"
@@ -1481,25 +1462,22 @@
   },
   "Partners": {
     "unavailable": {
-      "title": "Partner records are temporarily unavailable.",
+      "title": "Partners are temporarily unavailable.",
       "copy": "Please try again shortly."
     },
     "metaTitle": "Partners｜Hong Kong Wireless Technology Industry Association (WTIA)",
-    "metaDescription": "WTIA partner records: supporting organisations, regional, media, programme and sponsor partners.",
+    "metaDescription": "WTIA partners: supporting organisations, regional, media, programme and sponsor partners.",
     "hero": {
       "eyebrow": "Partner ecosystem",
-      "title": "The organisations WTIA works with, on the record.",
-      "lead": "Published WTIA partner records. Logos are not shown until written consent is confirmed for each organisation.",
+      "title": "The organisations WTIA works with.",
       "breadcrumbCurrent": "Partners"
     },
     "sourceNote": {
-      "eyebrow": "Relationship context",
       "title": "Meet our partners",
-      "copy": "A record is a published WTIA partner listing. Logos stay off this page until written consent is confirmed for that organisation.",
-      "count": "{count, plural, one {# published partner record} other {# published partner records}}"
+      "count": "{count, plural, one {# partner} other {# partners}}"
     },
     "categories": {
-      "label": "Partner record categories",
+      "label": "Partner categories",
       "supporting": "Supporting Organisations",
       "regional": "Regional Partners",
       "media": "Media Partners",
@@ -1508,28 +1486,19 @@
     },
     "group": {
       "eyebrow": "Category",
-      "count": "{count, plural, one {# published record} other {# published records}}"
+      "count": "{count, plural, one {# partner} other {# partners}}"
     },
     "record": {
-      "relationshipCopy": {
-        "supporting": "Listed by WTIA as a supporting organisation.",
-        "regional": "Listed by WTIA as a regional partner.",
-        "media": "Listed by WTIA as a media partner.",
-        "programme": "Listed by WTIA as a programme partner.",
-        "sponsor": "Listed by WTIA as a sponsor."
-      },
-      "confirmed": "Confirmed by WTIA.",
       "tileSince": "Since {year}",
       "tileWindow": "{start}–{end}"
     },
     "empty": {
-      "label": "Published records",
-      "title": "No published partner records yet.",
-      "copy": "No partner records are published yet.",
+      "label": "Partners",
+      "title": "No partners listed yet.",
+      "copy": "No partners are listed yet.",
       "action": "Contact the team"
     },
     "update": {
-      "eyebrow": "Update a record",
       "title": "Represent one of these organisations?",
       "copy": "Contact the team to confirm the present relationship, correct a listing or discuss a new collaboration.",
       "action": "Contact the team"
@@ -1551,7 +1520,7 @@
     "noPublishedDescription": "Email contact@hkwtia.org if you want to be listed.",
     "emptyPrimary": "Interested in joining the Member Showcase? Email contact@hkwtia.org.",
     "emptySecondary": "Join to submit",
-    "emptyTitle": "No published listings match",
+    "emptyTitle": "No listings match",
     "emptyDescription": "Try changing a filter or search term.",
     "unavailableTitle": "Showcase listings are temporarily unavailable",
     "unavailableDescription": "Please try again shortly.",
@@ -1682,8 +1651,8 @@
     "noPublishedDescription": "Email contact@hkwtia.org if you want to be listed.",
     "emptyPrimary": "To be listed in the directory, email contact@hkwtia.org.",
     "emptySecondary": "Membership",
-    "emptyTitle": "No member pages match yet",
-    "emptyDescription": "Member pages appear here once organisations publish them. Try a broader search.",
+    "emptyTitle": "No member pages match",
+    "emptyDescription": "Try a broader search.",
     "unavailableTitle": "Member pages are temporarily unavailable",
     "unavailableDescription": "Please try again shortly. Reference: {reference}.",
     "retry": "Try again",
@@ -1764,8 +1733,7 @@
     "eyebrow": "Events",
     "title": "Events",
     "description": "Stay connected to upcoming WTIA gatherings and opportunities.",
-    "checkQuestion": "Where should I check event information?",
-    "checkAnswer": "Use the Events page as a starting point. Confirm an event’s date, location or format, language, eligibility, fee and registration status before making arrangements.",
+    "checkAnswer": "Confirm date, format, language, eligibility, fee and registration status before you register.",
     "heroImageAlt": "Audience attending an in-person WTIA Tech Connect community session in Hong Kong",
     "breadcrumbCurrent": "Events",
     "resultsHeading": "Event results",
@@ -1829,7 +1797,7 @@
       },
       "past": {
         "title": "No past events",
-        "description": "Past events will appear here when available."
+        "description": "There are no past events at the moment."
       },
       "action": "Get in touch"
     },
@@ -1842,7 +1810,7 @@
         },
         "showcase": {
           "title": "Member Showcase",
-          "copy": "Member solutions, listed with each member's consent.",
+          "copy": "No member solutions are published on Showcase yet.",
           "cta": "View the Member Showcase"
         },
         "membership": {
@@ -2004,8 +1972,6 @@
     "contact": "For press and media enquiries, please contact our Media Team: contact@hkwtia.org",
     "externalNote": "Links below lead to external sites.",
     "wire": "Wire distribution",
-    "inclusionHub": "Editorial review: this link is a topic hub, not one article. It stays listed and is not presented as a WTIA endorsement.",
-    "inclusionNoWtia": "Editorial review: the retrieved text does not mention WTIA. It stays listed, and no WTIA role is added.",
     "ctaExternal": "Read original article",
     "ctaExternalA11y": "Read original article (opens in a new tab, external site)",
     "ctaInternal": "Read WTIA news",
@@ -2023,7 +1989,6 @@
     "title": "News & media",
     "description": "Browse WTIA announcements and community news.",
     "emptyTitle": "No published news items yet.",
-    "emptyDescription": "Only sourced, cleared items will appear here.",
     "emptyPrimary": "Home",
     "emptySecondary": "Press contact",
     "unavailableTitle": "News could not be fully loaded",
@@ -2033,8 +1998,7 @@
     "resultsHeading": "News",
     "quality": {
       "eyebrow": "Editorial standards",
-      "title": "How WTIA reports",
-      "body": "Historical items are the association's dated archive, kept in the original wording. Items written on this site are staff-authored, dated and attributed."
+      "title": "How WTIA reports"
     },
     "searchLabel": "Search news",
     "searchSubmit": "Search",
@@ -2042,7 +2006,6 @@
     "next": "Next page",
     "pageStatus": "Page {page} of {pages}",
     "noMatches": "No news items match this search.",
-    "archiveOriginal": "Archived original. The wording and date are unchanged.",
     "archiveFallbackZh": "Archived original in Chinese. This is not an English translation.",
     "archiveFallbackEn": "Archived original in English. A Chinese version was not in the source.",
     "externalHint": " (opens in a new tab)",
@@ -2051,7 +2014,6 @@
     "consentOpen": "Member photograph withheld. Consent to publish this portrait is still open.",
     "unprovenPhoto": "This photograph is not shown. The current public file is not proven identical to the export.",
     "missingFile": "The original file could not be archived.",
-    "photoAlt": "Archived photograph. The source did not include a caption.",
     "backToList": "All news"
   },
   "Contact": {
@@ -2064,12 +2026,12 @@
     "channelsTitle": "Contact WTIA directly",
     "address": "contact@hkwtia.org",
     "routesTitle": "Choose the right next step",
-    "routesDescription": "Use an established WTIA journey to find current information or take action.",
+    "routesDescription": "Pick a page below for events, membership, or about WTIA.",
     "viewLabel": "View",
     "routes": {
       "events": {
         "title": "Events and activities",
-        "description": "Browse published events and activities from WTIA."
+        "description": "Browse WTIA events and activities."
       },
       "membership": {
         "title": "Membership",
@@ -2077,7 +2039,7 @@
       },
       "showcase": {
         "title": "Members and solutions",
-        "description": "Explore published member technology solutions."
+        "description": "No member solutions are published on Showcase yet."
       },
       "about": {
         "title": "About WTIA",
@@ -2085,7 +2047,7 @@
       },
       "news": {
         "title": "News",
-        "description": "Read staff-authored WTIA news and notices."
+        "description": "Read WTIA news and notices."
       }
     },
     "emailTopics": {

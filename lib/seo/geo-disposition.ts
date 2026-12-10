@@ -68,12 +68,13 @@ export const unchangedControls = [
   "env",
 ] as const;
 
+// programs.cpai.listedTopics left this list when t723u (10 Dec 2026) removed the
+// self-referential CPAI FAQ. History.announcementNote left when the history path
+// FAQ was removed in the same wording polish. Do not put those path Q&As back.
 export const verifiedAnswerKeys = [
   "Home.identity",
   "About.identity",
-  "History.announcementNote",
   "Chairman.term",
   "Membership.faq.1.answer",
-  "programs.cpai.listedTopics",
   "Events.checkAnswer",
 ] as const;

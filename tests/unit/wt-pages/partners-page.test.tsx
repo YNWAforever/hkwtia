@@ -88,13 +88,15 @@ describe("PartnersPage", () => {
     // 30,016px tall because 79 cards each repeated badge, relationship and status.
     const second = screen.getByRole("heading", {name: "Partner 2"}).closest("article")!;
     expect(second.textContent).not.toContain("Published record");
-    expect(second.textContent).not.toContain(bundles.en.Partners.record.confirmed);
-    expect(second.textContent).not.toContain(bundles.en.Partners.record.relationshipCopy.supporting);
+    expect(second.textContent).not.toContain("Confirmed by WTIA.");
+    expect(second.textContent).not.toContain("Listed by WTIA as a supporting organisation.");
     expect(document.querySelectorAll(".partner-tile")).toHaveLength(3);
     const supporting = document.getElementById("partners-supporting")!;
-    const shared = supporting.textContent!;
-    expect(shared.split(bundles.en.Partners.record.relationshipCopy.supporting)).toHaveLength(2);
-    expect(shared.split(bundles.en.Partners.record.confirmed)).toHaveLength(2);
+    const summary = supporting.querySelector(".partner-record-summary");
+    expect(summary?.querySelectorAll("p")).toHaveLength(1);
+    expect(summary?.textContent).not.toContain("Listed by WTIA as a supporting organisation.");
+    expect(summary?.textContent).not.toContain("Confirmed by WTIA.");
+    expect(document.querySelector(".partner-confirmation .eyebrow")).toBeNull();
 
     const third = screen.getByRole("heading", {name: "Partner 3"}).closest("article")!;
     expect(third.textContent).toContain("2021");
@@ -105,14 +107,16 @@ describe("PartnersPage", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
-  // Round 19: joining the two sentences with a literal space left a visible 「。 」 gap in Chinese.
-  it("joins the group's shared sentences without a space after full-width punctuation in Chinese", async () => {
+  it("keeps the category count and does not add a relationship or confirmation line", async () => {
     listPublished.mockResolvedValue([row("1", "supporting")]);
     const {default: PartnersPage} = await import("@/app/[locale]/(public)/partners/page");
     render(await PartnersPage({params: Promise.resolve({locale: "zh-HK"})}));
-    const zh = bundles["zh-HK"].Partners.record;
-    const shared = document.querySelector("#partners-supporting .partner-record-summary p:last-child")!;
-    expect(shared.textContent).toBe(`${zh.relationshipCopy.supporting}${zh.confirmed}`);
+    const paragraphs = document.querySelectorAll("#partners-supporting .partner-record-summary p");
+    expect(paragraphs).toHaveLength(1);
+    expect(paragraphs[0]?.textContent).not.toContain("由 WTIA 列為");
+    expect(document.body.textContent).not.toContain("已由 WTIA 確認。");
+    expect(document.querySelector(".partner-confirmation .eyebrow")).toBeNull();
+    expect(screen.getByRole("heading", {name: "你是否代表以上機構？"})).toBeVisible();
   });
 
   it("renders the honest empty state, and no category nav, when nothing is published", async () => {
@@ -140,6 +144,18 @@ describe("PartnersPage", () => {
     const {default:PartnersPage}=await import("@/app/[locale]/(public)/partners/page");
     render(await PartnersPage({params:Promise.resolve({locale})}));
     expect(screen.getByRole("heading",{name:title})).toBeVisible();
+    const hero = document.querySelector(".page-hero");
+    expect(hero?.querySelector("h1")).not.toBeNull();
+    expect([...(hero?.querySelectorAll("p") ?? [])].map((paragraph) => paragraph.textContent?.trim())).toEqual([
+      locale === "en" ? "Partner ecosystem" : "夥伴生態系統",
+    ]);
+    expect(document.querySelector(".partner-source-note .eyebrow")).toBeNull();
+    expect(document.body.textContent).not.toContain(locale === "en"
+      ? "Logos are not shown until written consent is confirmed for each organisation."
+      : "在逐一取得書面同意前，不會展示標誌。");
+    expect(document.body.textContent).not.toContain(locale === "en"
+      ? "Logos stay off this page until written consent is confirmed for that organisation."
+      : "在取得該機構書面同意前，本頁不展示標誌。");
     expect(document.querySelector("main")?.textContent??document.body.textContent).not.toMatch(/scraped logo wall|抓取而來的標誌牆|VERIFIED WTIA ARCHIVE|price_[a-z0-9]+/i);
   });
 

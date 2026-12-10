@@ -28,7 +28,15 @@ describe("Outcomes", () => {
     const {Outcomes} = await import("@/components/home/outcomes");
     render(await Outcomes({locale: "en"}));
 
+    expect(screen.getByRole("heading", {level: 2, name: "Outcome stories"})).toBeInTheDocument();
+    expect(screen.getAllByText("Outcome stories")).toHaveLength(2);
+    expect(screen.queryByText("Results should be specific, attributable and permission-cleared.")).not.toBeInTheDocument();
+    expect(screen.queryByText(/A case is published only when/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/The Association will add outcome stories only after/)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", {level: 3, name: bundles.en.Home.outcomes.emptyTitle})).toBeInTheDocument();
+    expect(screen.queryByText(bundles.en.Home.outcomes.statusLabel)).not.toBeInTheDocument();
+    expect(document.querySelector(".status-label")).toBeNull();
+    expect(screen.queryByText("Publishing framework")).not.toBeInTheDocument();
     expect(screen.getByText(bundles.en.Home.outcomes.frameworkSteps)).toBeInTheDocument();
     expect(screen.getByRole("link", {name: bundles.en.Home.outcomes.action})).toHaveAttribute("href", "/contact");
   });

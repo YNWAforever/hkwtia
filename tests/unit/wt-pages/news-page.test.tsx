@@ -68,6 +68,8 @@ describe("News page — status labels, research quality, subscribe", () => {
     expect(within(grid as HTMLElement).queryByText("Build Log")).toBeNull();
     expect(document.querySelector(".news-quality-panel")).not.toBeNull();
     expect(screen.getByText(bundles.en.News.quality.title)).toBeInTheDocument();
+    expect(document.querySelectorAll(".news-quality-panel p")).toHaveLength(1);
+    expect(document.querySelector(".news-quality-panel p.eyebrow")?.textContent).toBe("Editorial standards");
     expect(document.querySelector(".news-subscribe-band")).toBeNull();
   });
 });

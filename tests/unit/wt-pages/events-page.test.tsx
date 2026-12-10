@@ -241,7 +241,7 @@ describe("Events page donor markup", () => {
     expect(screen.getByText(bundles.en.Events.recommendations.items.contact.copy)).toBeInTheDocument();
     expect(screen.getByText(bundles.en.Events.recommendations.items.contact.cta)).toBeInTheDocument();
     expect(document.body.innerHTML).not.toContain('href="/launchpad"');
-    expect(screen.getByText("Member solutions, listed with each member's consent.")).toBeInTheDocument();
+    expect(screen.getByText("No member solutions are published on Showcase yet.")).toBeInTheDocument();
     expect(screen.getByText("View the Member Showcase")).toBeInTheDocument();
     expect(screen.getByText("Find the pathway that matches your organisation.")).toBeInTheDocument();
 
@@ -270,6 +270,7 @@ describe("Events page donor markup", () => {
         name: bundles.en.Events.empty.open.title,
       }),
     ).toBeInTheDocument();
+    expect(screen.queryByText(bundles.en.Events.statusLabel)).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: bundles.en.Events.empty.action }),
     ).toHaveAttribute("href", "/contact");

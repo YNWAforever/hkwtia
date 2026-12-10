@@ -98,7 +98,10 @@ describe("Media and Press page", () => {
     expect(document.querySelector(".press-card-summary")).not.toHaveStyle({overflow: "hidden"});
     expect(document.body.textContent).not.toContain(bundles.en.News.emptyTitle);
     expect(screen.getAllByText("Wire distribution").length).toBeGreaterThan(0);
-    expect(screen.getByText("Editorial review: this link is a topic hub, not one article. It stays listed and is not presented as a WTIA endorsement.")).toBeInTheDocument();
+    expect(document.querySelector(".press-inclusion")).toBeNull();
+    expect(document.body.textContent).not.toContain("Editorial review: this link is a topic hub");
+    expect(document.body.textContent).not.toContain("Editorial review: the retrieved text does not mention WTIA");
+    expect(document.querySelector('a[href="https://www.capital-hk.com/topics/ai-2"]')).not.toBeNull();
     const ctas = screen.getAllByRole("link", {name: "Read original article (opens in a new tab, external site)"});
     expect(ctas).toHaveLength(81);
     expect(ctas[0]).toHaveAttribute("href", cards[0]?.articleUrl);
@@ -130,6 +133,10 @@ describe("Media and Press page", () => {
     expect(screen.getAllByRole("link", {name: "閱讀原文（在新分頁開啟，外部網站）"})).toHaveLength(81);
     expect(screen.getByText("2025年11月1日")).toBeInTheDocument();
     expect(screen.getAllByText("新聞稿分發").length).toBeGreaterThan(0);
+    expect(document.querySelector(".press-inclusion")).toBeNull();
+    expect(document.body.textContent).not.toContain("編輯待決：此連結是專題匯總頁");
+    expect(document.body.textContent).not.toContain("編輯待決：檢索到的正文沒有提及本會");
+    expect(document.querySelector('a[href="https://www.capital-hk.com/topics/ai-2"]')).not.toBeNull();
     expect(document.body.textContent).not.toContain("Withheld");
     expect([...publicRoutes]).toContain("/media-and-press-coverage");
     expect([...publicRoutes]).toContain("/news");

@@ -10,7 +10,6 @@ import {Section} from '@/components/wt/section';
 import type {AppLocale} from '@/i18n/routing';
 import {partnersRepository, type PartnerProjection} from '@/lib/db/repos/partners';
 import {buildPageMetadata} from '@/lib/metadata';
-import {sentenceGap} from '@/lib/i18n/sentence-gap';
 import {groupPublishedPartners} from '@/lib/partners/public-groups';
 import {routeBreadcrumbItems} from '@/lib/seo/route-breadcrumbs';
 import {buildBreadcrumbData} from '@/lib/structured-data';
@@ -58,20 +57,19 @@ export default async function PartnersPage({params}: Props) {
         className="defer-following-sections"
         eyebrow={t('hero.eyebrow')}
         title={t('hero.title')}
-        lead={t('hero.lead')}
         breadcrumb={{homeHref: '/', homeLabel: common('breadcrumbHome'), current: t('hero.breadcrumbCurrent')}}
         breadcrumbLabel={common('breadcrumbLabel')}
       />
       <Section className="partner-directory-page" labelledBy="partners-source-title">
         <div className="partner-source-note">
           <div>
-            <Eyebrow>{t('sourceNote.eyebrow')}</Eyebrow>
             <h2 id="partners-source-title">{t('sourceNote.title')}</h2>
           </div>
-          <div>
-            <p>{t('sourceNote.copy')}</p>
-            {partners ? <p>{t('sourceNote.count', {count: partners.length})}</p> : null}
-          </div>
+          {partners ? (
+            <div>
+              <p>{t('sourceNote.count', {count: partners.length})}</p>
+            </div>
+          ) : null}
         </div>
         {partners === null ? (
           <HonestEmpty variant="inner" label={t('empty.label')} title={t('unavailable.title')} copy={t('unavailable.copy')} actions={[{href: '/contact', label: t('empty.action')}]} />
@@ -98,16 +96,11 @@ export default async function PartnersPage({params}: Props) {
                   </div>
                   <div className="partner-record-summary">
                     <p>{t('group.count', {count: group.partners.length})}</p>
-                    {/* Said once for the group: every record in it shares this relationship and
-                        WTIA's confirmation. Repeated on each of 79 cards it made /partners
-                        30,016px tall on phones (round 18). */}
-                    <p>{t(`record.relationshipCopy.${group.category}`)}{sentenceGap(t(`record.relationshipCopy.${group.category}`))}{t('record.confirmed')}</p>
                   </div>
                 </div>
                 <div className="partner-record-grid partner-tile-grid">
                   {group.partners.map((partner) => {
-                    // Only a recorded start or end year is particular to one partner; a plain
-                    // "Confirmed by WTIA" is already said under the group heading.
+                    // Only a recorded start or end year is particular to one partner.
                     const start = year(partner.relationshipStartsOn);
                     const end = year(partner.relationshipEndsOn);
                     const years = start && end ? t('record.tileWindow', {start, end}) : start ? t('record.tileSince', {year: start}) : null;
@@ -133,7 +126,6 @@ export default async function PartnersPage({params}: Props) {
         )}
         <div className="partner-confirmation">
           <div>
-            <Eyebrow light>{t('update.eyebrow')}</Eyebrow>
             <h2>{t('update.title')}</h2>
             <p>{t('update.copy')}</p>
           </div>

@@ -20,34 +20,24 @@ const VERIFIED = {
     "Home.identity": "WTIA is the Hong Kong Wireless Technology Industry Association.",
     "About.identityQuestion": "What do the names WTIA and WIRELESS refer to here?",
     "About.identity": "WTIA / WIRELESS refers here to the Hong Kong Wireless Technology Industry Association, 香港無線科技商會.",
-    "History.announcementQuestion": "Are the historical summaries original announcements?",
-    "History.announcementNote": "The History page (/about/history) presents summaries of past programmes and activities. These summaries are distinct from the original WTIA news announcements; use the original announcement when you need its exact wording and publication context.",
     "Chairman.termQuestion": "Who is WTIA’s Chairman?",
     "Chairman.term": "Willy Lai (賴志偉) has served as WTIA Chairman since 7 October 2026. His term is 2026–2028.",
     "Membership.faq.1.question": "What are the annual membership fees for 2026–27?",
     "Membership.faq.1.answer": "The 2026–27 annual fees are HK$500 for Individual membership, HK$1,800 for Corporate membership and HK$4,800 for Platinum membership.",
     "Membership.tiersIntro": "The 2026–27 annual fees are HK$500 for Individual membership, HK$1,800 for Corporate membership and HK$4,800 for Platinum membership.",
-    "programs.cpai.listedTopicsQuestion": "What topics does the published CPAI page list?",
-    "programs.cpai.listedTopics": "The CPAI page (/programs/cpai) lists strategic frameworks for enterprise AI adoption, hands-on generative AI content creation, cybersecurity and compliance essentials, and AI case studies across industries. Confirm the applicable intake’s syllabus before enrolling.",
-    "Events.checkQuestion": "Where should I check event information?",
-    "Events.checkAnswer": "Use the Events page as a starting point. Confirm an event’s date, location or format, language, eligibility, fee and registration status before making arrangements.",
+    "Events.checkAnswer": "Confirm date, format, language, eligibility, fee and registration status before you register.",
   },
   "zh-HK": {
     "Home.identityQuestion": "WTIA是甚麼？",
     "Home.identity": "WTIA是香港無線科技商會。",
     "About.identityQuestion": "這裡的WTIA／WIRELESS指哪個機構？",
     "About.identity": "這裡的WTIA／WIRELESS指香港無線科技商會（Hong Kong Wireless Technology Industry Association）。",
-    "History.announcementQuestion": "歷史摘要是否等同原公告？",
-    "History.announcementNote": "「歷史」頁（/about/history）載有過往項目及活動的摘要，與WTIA原新聞公告不同。如需引用準確原文及發布背景，應查閱原公告。",
     "Chairman.termQuestion": "WTIA主席是誰？",
     "Chairman.term": "賴志偉（Willy Lai）自2026年10月7日起出任WTIA主席，任期為2026–2028年。",
     "Membership.faq.1.question": "2026–27年度會籍年費是多少？",
     "Membership.faq.1.answer": "2026–27年度年費為：個人會籍HK$500、企業會籍HK$1,800、白金會籍HK$4,800。",
     "Membership.tiersIntro": "2026–27年度年費為：個人會籍HK$500、企業會籍HK$1,800、白金會籍HK$4,800。",
-    "programs.cpai.listedTopicsQuestion": "CPAI公開頁列有哪些主題？",
-    "programs.cpai.listedTopics": "CPAI頁（/programs/cpai）列出的課綱主題包括企業採用AI的策略框架、生成式AI內容創作實作、網絡安全與合規要點，以及跨行業AI案例。報讀前請確認適用期數的課綱。",
-    "Events.checkQuestion": "在哪裡查閱活動資訊？",
-    "Events.checkAnswer": "可先到「活動」頁查看。安排行程前，請確認個別活動的日期、地點或形式、語言、參加資格、費用及報名狀態。",
+    "Events.checkAnswer": "報名前請確認日期、形式、語言、資格、費用及報名狀態。",
   },
 } as const;
 
@@ -92,6 +82,26 @@ describe("verified bilingual core answers (t578s2629)", () => {
       expect(messageAt(en, path), `en ${path}`).toBe(VERIFIED.en[path]);
       expect(messageAt(zh, path), `zh-HK ${path}`).toBe(VERIFIED["zh-HK"][path]);
     }
+  });
+
+  it("does not publish the CPAI path FAQ removed by t723u", () => {
+    expect(en.programs.cpai).not.toHaveProperty("listedTopics");
+    expect(en.programs.cpai).not.toHaveProperty("listedTopicsQuestion");
+    expect(zh.programs.cpai).not.toHaveProperty("listedTopics");
+    expect(zh.programs.cpai).not.toHaveProperty("listedTopicsQuestion");
+    const published = `${JSON.stringify(en.programs.cpai)}\n${JSON.stringify(zh.programs.cpai)}`;
+    expect(published).not.toContain("/programs/cpai");
+    expect(published).not.toContain("What topics does the published CPAI page list?");
+    expect(published).not.toContain("CPAI公開頁列有哪些主題？");
+  });
+
+  it("does not publish the history path FAQ", () => {
+    expect(en.History).not.toHaveProperty("announcementQuestion");
+    expect(en.History).not.toHaveProperty("announcementNote");
+    expect(zh.History).not.toHaveProperty("announcementQuestion");
+    expect(zh.History).not.toHaveProperty("announcementNote");
+    expect(en.Events).not.toHaveProperty("checkQuestion");
+    expect(zh.Events).not.toHaveProperty("checkQuestion");
   });
 
   it("keeps HOLD wording out of those answers and keeps the three public fees", () => {

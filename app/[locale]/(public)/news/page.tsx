@@ -91,10 +91,9 @@ export default async function NewsPage({params, searchParams}: Props) {
             ))}
           </div>
         ) : unavailable ? null : search ? (
-          <HonestEmpty variant="inner" title={t("noMatches")} copy={t("emptyDescription")} />
+          <HonestEmpty variant="inner" title={t("noMatches")} />
         ) : (
           <HonestDirectoryEmpty
-            next={t("emptyDescription")}
             primary={{href: "/", label: t("emptyPrimary")}}
             secondary={{href: "/contact", label: t("emptySecondary")}}
             status={t("emptyTitle")}
@@ -107,7 +106,7 @@ export default async function NewsPage({params, searchParams}: Props) {
             {page.page < page.pages ? <a href={newsHref(appLocale, page.page + 1, search)}>{t("next")}</a> : null}
           </nav>
         ) : null}
-        <NewsQualityPanel labels={{eyebrow: t("quality.eyebrow"), title: t("quality.title"), body: t("quality.body")}} />
+        <NewsQualityPanel labels={{eyebrow: t("quality.eyebrow"), title: t("quality.title")}} />
       </Section>
       <StructuredData data={buildBreadcrumbData(routeBreadcrumbItems(appLocale, "/news", tRoot))} />
     </>
