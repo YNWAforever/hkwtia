@@ -1462,7 +1462,7 @@
   },
   "Partners": {
     "unavailable": {
-      "title": "Partner records are temporarily unavailable.",
+      "title": "Partners are temporarily unavailable.",
       "copy": "Please try again shortly."
     },
     "metaTitle": "Partners｜Hong Kong Wireless Technology Industry Association (WTIA)",
@@ -1477,7 +1477,7 @@
       "count": "{count, plural, one {# partner} other {# partners}}"
     },
     "categories": {
-      "label": "Partner record categories",
+      "label": "Partner categories",
       "supporting": "Supporting Organisations",
       "regional": "Regional Partners",
       "media": "Media Partners",
@@ -1493,9 +1493,9 @@
       "tileWindow": "{start}–{end}"
     },
     "empty": {
-      "label": "Published records",
-      "title": "No published partner records yet.",
-      "copy": "No partner records are published yet.",
+      "label": "Partners",
+      "title": "No partners listed yet.",
+      "copy": "No partners are listed yet.",
       "action": "Contact the team"
     },
     "update": {
@@ -2031,7 +2031,7 @@
     "routes": {
       "events": {
         "title": "Events and activities",
-        "description": "Browse published events and activities from WTIA."
+        "description": "Browse WTIA events and activities."
       },
       "membership": {
         "title": "Membership",

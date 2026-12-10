@@ -1463,7 +1463,7 @@
   },
   "Partners": {
     "unavailable": {
-      "title": "夥伴紀錄暫時無法顯示。",
+      "title": "合作夥伴暫時無法顯示。",
       "copy": "請稍後再試。"
     },
     "metaTitle": "合作夥伴｜香港無線科技商會 WTIA",
@@ -1478,7 +1478,7 @@
       "count": "{count} 個合作夥伴"
     },
     "categories": {
-      "label": "夥伴紀錄分類",
+      "label": "合作夥伴分類",
       "supporting": "支持機構",
       "regional": "區域夥伴",
       "media": "媒體夥伴",
@@ -1494,9 +1494,9 @@
       "tileWindow": "{start} 至 {end}"
     },
     "empty": {
-      "label": "已發布紀錄",
-      "title": "目前尚未有已發布的夥伴紀錄。",
-      "copy": "暫未刊登夥伴紀錄。",
+      "label": "合作夥伴",
+      "title": "目前尚未列出合作夥伴。",
+      "copy": "暫未列出合作夥伴。",
       "action": "聯絡團隊"
     },
     "update": {
@@ -2032,7 +2032,7 @@
     "routes": {
       "events": {
         "title": "活動及交流",
-        "description": "瀏覽 WTIA 已發布的活動及交流機會。"
+        "description": "瀏覽 WTIA 的活動及交流機會。"
       },
       "membership": {
         "title": "會員計劃",
