@@ -29,7 +29,7 @@ const editionCopy = {
   editionsHeading: "Editions",
   winnersHeading: "Winners",
   categoryHeading: "Category",
-  winnersOffSite: "The full winner list is published on the edition's own site.",
+  winnersOffSite: "The full winner list is on the edition's own site.",
   winnersOffSiteArchived: "2020 microsite (archived)",
   winnersOffSiteLink: "View the winners",
   winnersUnrecorded: "The winners for this edition are not listed here.",
@@ -88,7 +88,7 @@ describe("programme editorial presentation", () => {
     }]);
 
     expect(screen.getByText("2020 microsite (archived)")).toBeVisible();
-    expect(screen.getByText(/The full winner list is published/)).toBeVisible();
+    expect(screen.getByText(/The full winner list is on the edition's own site/)).toBeVisible();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(container.querySelector("a")).toBeNull();
     expect(container.textContent).not.toContain("contest2020");

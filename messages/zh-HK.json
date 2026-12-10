@@ -1394,7 +1394,7 @@
       "audience": "參與亞洲賽事的智能應用程式開發團隊。"
     },
     "record": {
-      "statusHeading": "最新狀況",
+      "statusHeading": "參與方法",
       "editionsHeading": "歷屆",
       "winnersHeading": "得獎者",
       "categoryHeading": "組別",
@@ -1404,7 +1404,7 @@
       "organisedFor": "為{agency}籌辦",
       "regionsAttended": "{count} 個地區參與",
       "regionsCoOrganised": "由 {count} 個亞洲地區合辦",
-      "winnersOffSite": "完整得獎名單刊於該屆的專題網站。",
+      "winnersOffSite": "完整得獎名單載於該屆的專題網站。",
       "winnersOffSiteLink": "查看得獎名單",
       "winnersOffSiteArchived": "2020 年活動網站（已封存）",
       "winnersUnrecorded": "此頁未列出該屆得獎者。",
@@ -1521,7 +1521,7 @@
     "noPublishedDescription": "如欲刊登方案，請電郵 contact@hkwtia.org。",
     "emptyPrimary": "如有意參與會員展示，請電郵 contact@hkwtia.org。",
     "emptySecondary": "成為會員後可提交",
-    "emptyTitle": "沒有符合的已發布展示頁",
+    "emptyTitle": "沒有符合的展示頁",
     "emptyDescription": "請嘗試更改篩選條件或搜尋字詞。",
     "unavailableTitle": "展示名錄暫時無法顯示",
     "unavailableDescription": "請稍後再試。",
@@ -1798,7 +1798,7 @@
       },
       "past": {
         "title": "暫未有已結束活動",
-        "description": "已結束活動會在可供查閱時顯示。"
+        "description": "目前沒有已結束活動。"
       },
       "action": "與我們聯繫"
     },

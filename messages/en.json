@@ -1393,7 +1393,7 @@
       "audience": "Smart application teams and developers competing across Asia."
     },
     "record": {
-      "statusHeading": "Current status",
+      "statusHeading": "How to take part",
       "editionsHeading": "Editions",
       "winnersHeading": "Winners",
       "categoryHeading": "Category",
@@ -1403,7 +1403,7 @@
       "organisedFor": "Organised for {agency}",
       "regionsAttended": "{count} regions attended",
       "regionsCoOrganised": "Co-organised with {count} Asia regions",
-      "winnersOffSite": "The full winner list is published on the edition's own site.",
+      "winnersOffSite": "The full winner list is on the edition's own site.",
       "winnersOffSiteLink": "View the winners",
       "winnersOffSiteArchived": "2020 microsite (archived)",
       "winnersUnrecorded": "The winners for this edition are not listed here.",
@@ -1520,7 +1520,7 @@
     "noPublishedDescription": "Email contact@hkwtia.org if you want to be listed.",
     "emptyPrimary": "Interested in joining the Member Showcase? Email contact@hkwtia.org.",
     "emptySecondary": "Join to submit",
-    "emptyTitle": "No published listings match",
+    "emptyTitle": "No listings match",
     "emptyDescription": "Try changing a filter or search term.",
     "unavailableTitle": "Showcase listings are temporarily unavailable",
     "unavailableDescription": "Please try again shortly.",
@@ -1797,7 +1797,7 @@
       },
       "past": {
         "title": "No past events",
-        "description": "Past events will appear here when available."
+        "description": "There are no past events at the moment."
       },
       "action": "Get in touch"
     },
