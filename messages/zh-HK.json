@@ -2001,6 +2001,10 @@
       "eyebrow": "編採標準",
       "title": "WTIA 的報道方式"
     },
+    "categoryLabel": "消息分類",
+    "categoryAll": "全部",
+    "categoryChairmanNotes": "主席隨筆",
+    "categoryChairmanNotesEmpty": "目前尚未刊登主席隨筆。",
     "searchLabel": "搜尋消息",
     "searchSubmit": "搜尋",
     "previous": "上一頁",

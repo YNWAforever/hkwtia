@@ -658,8 +658,14 @@ html:has(.site-root > main > .defer-following-sections) { scroll-behavior: auto;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.press-card-cta:focus-visible, .news-archive a:focus-visible, .news-search button:focus-visible, .news-search input:focus-visible { outline: 3px solid #0f4c81; outline-offset: 3px; }
-.news-search { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 0 0 28px; max-width: 72ch; }
+.press-card-cta:focus-visible, .news-archive a:focus-visible, .news-search button:focus-visible, .news-search input:focus-visible, .news-categories a:focus-visible { outline: 3px solid #0f4c81; outline-offset: 3px; }
+.news-toolbar { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; margin: 0 0 28px; }
+.news-categories { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.news-categories a { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 14px; border: 1px solid #0f4c81; color: #0f4c81; background: #fff; text-decoration: none; }
+/* wisetech-chrome.css sets `.site-root a:not(.button)` to #0f4c81 and loads later.
+   Without the extra class the selected label is blue on blue. */
+.site-root .news-categories a[aria-current="page"] { background: #0f4c81; color: #fff; }
+.news-search { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 0; max-width: 72ch; }
 .news-search label { color: #000; font-weight: 700; }
 .news-search input { min-height: 44px; min-width: 16rem; border: 1px solid #0f4c81; padding: 8px 12px; color: #000; background: #fff; }
 .news-search button { min-height: 44px; padding: 8px 16px; background: #0f4c81; color: #fff; border: 0; }

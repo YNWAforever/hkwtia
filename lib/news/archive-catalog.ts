@@ -2,6 +2,7 @@ import {existsSync, readdirSync, readFileSync} from "node:fs";
 import {join} from "node:path";
 
 import {archiveArticleSchema, archiveNotice, titleLangForLocale, type ArchiveArticle, type ArchiveNotice} from "@/lib/news/archive-document";
+import {listingCategoryFromSources, type NewsItemCategory} from "@/lib/news/listing-category";
 import type {AppLocale} from "@/i18n/routing";
 
 const DIRECTORY = join(process.cwd(), "content/news-archive/articles");
@@ -48,6 +49,7 @@ export type ArchiveCard = Readonly<{
   notice: ArchiveNotice;
   collection: "news-archive" | "review-candidate";
   sourceCategory: string | null;
+  listingCategory: NewsItemCategory;
 }>;
 
 export function archiveCards(locale: AppLocale): readonly ArchiveCard[] {
@@ -63,6 +65,9 @@ export function archiveCards(locale: AppLocale): readonly ArchiveCard[] {
       notice: archiveNotice(locale, article.sourceLanguages),
       collection: article.collection,
       sourceCategory: article.collection === "review-candidate" ? article.categories[0] ?? null : null,
+      // Source labels (Archive, News, Meet our Members, …) stay on All.
+      // Only the exact chairman-notes token joins that category.
+      listingCategory: listingCategoryFromSources(article.categories),
     }))
     .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime() || a.slug.localeCompare(b.slug));
 }

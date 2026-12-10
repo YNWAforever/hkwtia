@@ -212,7 +212,12 @@ const TIER_BENEFITS = {
 // Re-locked for batch 12. Membership and Join allowlisted cells are unchanged.
 // Re-locked for batch 13. Membership and Join allowlisted cells are unchanged.
 // Re-locked for batch 14. Membership and Join allowlisted cells are unchanged.
-const NON_ALLOWLIST_FINGERPRINT = "c667225afa64aee1c07bd6a5915ae54881b747a2fb16b9880b6d91440ad47362";
+// Re-locked for the news category choice (2026-12-09): additions only — News.categoryLabel,
+// categoryAll, categoryChairmanNotes, and categoryChairmanNotesEmpty in both bundles.
+// The choice and empty title are pinned in tests/unit/news-listing-category.test.tsx.
+// Re-locked again for the combined bundles (2026-12-11). News.emptyDescription stays
+// deleted, and the chairman-notes empty state does not call that key.
+const NON_ALLOWLIST_FINGERPRINT = "7764668a300cd026f77f7879f8f153b837fe698f0c2a931ec993d3d63f9cc6d1";
 
 type MessageTree = Record<string, unknown>;
 

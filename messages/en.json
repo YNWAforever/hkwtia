@@ -2000,6 +2000,10 @@
       "eyebrow": "Editorial standards",
       "title": "How WTIA reports"
     },
+    "categoryLabel": "News category",
+    "categoryAll": "All",
+    "categoryChairmanNotes": "Chairman’s notes",
+    "categoryChairmanNotesEmpty": "No Chairman’s notes are published yet.",
     "searchLabel": "Search news",
     "searchSubmit": "Search",
     "previous": "Previous page",
