@@ -6,7 +6,7 @@ export type NavigationMessageKey =
   | "feature.eventsProgrammes.label" | "feature.eventsProgrammes.title" | "feature.eventsProgrammes.copy" | "feature.eventsProgrammes.cta"
   | "feature.membershipEcosystem.label" | "feature.membershipEcosystem.title" | "feature.membershipEcosystem.copy" | "feature.membershipEcosystem.cta"
   | "feature.impactInsights.label" | "feature.impactInsights.title" | "feature.impactInsights.copy" | "feature.impactInsights.cta"
-  | "feature.aboutWtia.label" | "feature.aboutWtia.title" | "feature.aboutWtia.copy" | "feature.aboutWtia.cta"
+  | "feature.aboutWtia.label" | "feature.aboutWtia.copy" | "feature.aboutWtia.cta"
   | "columns.participate" | "columns.programmes" | "columns.membership" | "columns.insights" | "columns.organisation" | "columns.connect"
   | "links.events" | "links.programmes" | "links.hkict" | "links.asa" | "links.tct" | "links.cpai" | "links.membership" | "links.members" | "links.showcase" | "links.news" | "links.media" | "links.aiOps" | "links.aiTransparency" | "links.about" | "links.history" | "links.chairman" | "links.committees" | "links.contact" | "links.partners"
   | "actions.findEvent" | "actions.join" | "actions.memberSignIn";
@@ -20,14 +20,14 @@ export type NavigationColumn = Readonly<{id: string; labelKey: NavigationMessage
  */
 export type NavigationFeature = Readonly<{
   labelKey: NavigationMessageKey;
-  titleKey: NavigationMessageKey;
+  titleKey?: NavigationMessageKey;
   copyKey: NavigationMessageKey;
   ctaKey: NavigationMessageKey;
   href: PublicRoute;
 }>;
 export type NavigationGroup = Readonly<{id: NavigationGroupId; landingHref: PublicRoute; eventFirst: boolean; labelKey: NavigationMessageKey; feature: NavigationFeature; columns: readonly NavigationColumn[]}>;
 export type LocalizedNavigationLink = Readonly<{id: string; href: PublicRoute; label: string}>;
-export type LocalizedNavigationFeature = Readonly<{label: string; title: string; copy: string; cta: string; href: PublicRoute}>;
+export type LocalizedNavigationFeature = Readonly<{label: string; title?: string; copy: string; cta: string; href: PublicRoute}>;
 export type LocalizedNavigationGroup = Readonly<{id: NavigationGroupId; landingHref: PublicRoute; eventFirst: boolean; label: string; feature: LocalizedNavigationFeature; columns: readonly Readonly<{id: string; label: string; links: readonly LocalizedNavigationLink[]}>[]}>;
 type PublicShellAction = Readonly<{id: "find-event" | "join-wisetech"; href: PublicRoute; labelKey: NavigationMessageKey; priority: "primary" | "secondary"}>;
 
@@ -53,7 +53,7 @@ export const navigationGroups = [
   {id: "impact-insights", landingHref: "/news", eventFirst: false, labelKey: "groups.impactInsights.label",
     feature: {labelKey: "feature.impactInsights.label", titleKey: "feature.impactInsights.title", copyKey: "feature.impactInsights.copy", ctaKey: "feature.impactInsights.cta", href: "/ai-transparency"}, columns: [{id: "insights", labelKey: "columns.insights", links: [{id: "news", href: "/news", labelKey: "links.news"}, {id: "media", href: "/media-and-press-coverage", labelKey: "links.media"}, {id: "ai-transparency", href: "/ai-transparency", labelKey: "links.aiTransparency"}]}]},
   {id: "about-wtia", landingHref: "/about", eventFirst: false, labelKey: "groups.aboutWtia.label",
-    feature: {labelKey: "feature.aboutWtia.label", titleKey: "feature.aboutWtia.title", copyKey: "feature.aboutWtia.copy", ctaKey: "feature.aboutWtia.cta", href: "/about/history"}, columns: [
+    feature: {labelKey: "feature.aboutWtia.label", copyKey: "feature.aboutWtia.copy", ctaKey: "feature.aboutWtia.cta", href: "/about/history"}, columns: [
     {id: "organisation", labelKey: "columns.organisation", links: [{id: "about", href: "/about", labelKey: "links.about"}, {id: "history", href: "/about/history", labelKey: "links.history"}, {id: "chairman", href: "/about/chairman", labelKey: "links.chairman"}, {id: "committees", href: "/about/committees", labelKey: "links.committees"}]},
     {id: "connect", labelKey: "columns.connect", links: [{id: "contact", href: "/contact", labelKey: "links.contact"}, {id: "partners", href: "/partners", labelKey: "links.partners"}]},
   ]},
@@ -79,7 +79,7 @@ export function localizeNavigation(translate: (key: NavigationMessageKey) => str
       label: translate(group.labelKey),
       feature: {
         label: translate(group.feature.labelKey),
-        title: translate(group.feature.titleKey),
+        ...("titleKey" in group.feature ? {title: translate(group.feature.titleKey)} : {}),
         copy: translate(group.feature.copyKey),
         cta: translate(group.feature.ctaKey),
         href: group.feature.href,

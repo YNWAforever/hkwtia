@@ -204,7 +204,8 @@ const TIER_BENEFITS = {
 // changed; locale parity for the new namespaces is pinned in member-action-card.test.tsx and
 // member-outcomes-ui.test.tsx.
 // Re-locked through batch 6. Membership and Join allowlisted cells are unchanged.
-const NON_ALLOWLIST_FINGERPRINT = "34a88c88d7b3b53a8c33a24d248f8c2e1bfa0e7fab609058ba87b6cb94574a7c";
+// Re-locked for batch 7. Membership and Join allowlisted cells are unchanged.
+const NON_ALLOWLIST_FINGERPRINT = "e0fb8d98534cc8f059bac577f4f521f169f7fcb2a26f6428ce042b1ab680a9e5";
 
 type MessageTree = Record<string, unknown>;
 

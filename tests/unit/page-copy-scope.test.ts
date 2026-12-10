@@ -161,7 +161,8 @@ describe("page copy scope", () => {
       // Outcome stories dropped intro and emptyCopy. 195 - 2 = 193.
       // The framework label no longer renders. 193 - 1 = 192.
       // The homepage partner-network consent note no longer renders. 192 - 1 = 191.
-      Home: 191,
+      // Open-now intro no longer renders. 191 - 1 = 190.
+      Home: 190,
       About: 19,
       Chairman: 8,
       // The ExCo roster added Committees.roster: name and bio for 12 members (24),
@@ -267,7 +268,8 @@ describe("page copy scope", () => {
     // Partner consent lines: Home.legacyNetwork.note (1) and Partners hero.lead,
     // sourceNote.eyebrow, sourceNote.copy (3). 658 - 4 = 654.
     // Category relationship sentences and the update eyebrow. 654 - 6 = 648.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(648);
+    // Open-now intro removed. 648 - 1 = 647.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(647);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

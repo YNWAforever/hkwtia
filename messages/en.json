@@ -43,7 +43,7 @@
       "eventsProgrammes": {
         "label": "Open now",
         "title": "See what is open before you plan.",
-        "copy": "Registrations, awards and programme rounds appear here as WTIA records confirm them.",
+        "copy": "Registrations, awards and programme rounds appear here.",
         "cta": "Browse what is open"
       },
       "membershipEcosystem": {
@@ -60,8 +60,7 @@
       },
       "aboutWtia": {
         "label": "The association",
-        "title": "Read the association's own record.",
-        "copy": "History milestones, the chairman's message, committees and contact channels are published as WTIA holds them.",
+        "copy": "History milestones, the chairman's message, committees and contact channels are published.",
         "cta": "Read the history"
       }
     },
@@ -471,7 +470,6 @@
       "loading": "Loading community opportunities…",
       "eyebrow": "Open now",
       "title": "What can you join today?",
-      "intro": "Only activities with confirmed dates, eligibility and registration details appear here.",
       "statusLabel": "Current availability",
       "unavailable": {
         "title": "Events temporarily unavailable",
@@ -483,7 +481,7 @@
       },
       "updatesAction": "Email us about upcoming activities",
       "challengeAction": "Email us about upcoming activities",
-      "recordLabel": "Most recent on the record"
+      "recordLabel": "Latest event"
     },
     "pathways": {
       "eyebrow": "Your pathway",
@@ -585,7 +583,7 @@
         "title": "Meet the people shaping what comes next.",
         "copyEmpty": "Explore the member directory. Organisations decide whether to submit a public profile for WTIA review.",
         "copyUnavailable": "Member profiles are temporarily unavailable.",
-        "copyAvailable": "Published member solutions are now live, with controlled visibility and consent-based introductions.",
+        "copyAvailable": "Published member solutions are now live.",
         "action": "Discover members"
       },
       "marketplace": {
@@ -709,11 +707,11 @@
     "impact": {
       "sourceLink": "Visit hkwtia.org",
       "pastEvents": {
-        "label": "completed event records",
+        "label": "completed events",
         "period": "As of {date}"
       },
       "publishedPartners": {
-        "label": "published partner records",
+        "label": "partners",
         "period": "As of {date}"
       },
       "asaRegions": {
@@ -722,7 +720,7 @@
       }
     },
     "archiveStories": {
-      "eyebrow": "From the WTIA archive",
+      "eyebrow": "From WTIA’s history",
       "title": "Real people. Real programmes. A platform with history.",
       "intro": "A look back at the people, programmes and regional exchanges that have shaped the WTIA community.",
       "galleryAction": "View the official photo gallery",
@@ -1471,7 +1469,7 @@
     "metaDescription": "WTIA partner records: supporting organisations, regional, media, programme and sponsor partners.",
     "hero": {
       "eyebrow": "Partner ecosystem",
-      "title": "The organisations WTIA works with, on the record.",
+      "title": "The organisations WTIA works with.",
       "breadcrumbCurrent": "Partners"
     },
     "sourceNote": {
@@ -1993,7 +1991,6 @@
     "title": "News & media",
     "description": "Browse WTIA announcements and community news.",
     "emptyTitle": "No published news items yet.",
-    "emptyDescription": "Only sourced, cleared items will appear here.",
     "emptyPrimary": "Home",
     "emptySecondary": "Press contact",
     "unavailableTitle": "News could not be fully loaded",
@@ -2003,8 +2000,7 @@
     "resultsHeading": "News",
     "quality": {
       "eyebrow": "Editorial standards",
-      "title": "How WTIA reports",
-      "body": "Historical items are the association's dated archive, kept in the original wording. New items on this site are dated and signed."
+      "title": "How WTIA reports"
     },
     "searchLabel": "Search news",
     "searchSubmit": "Search",
@@ -2012,7 +2008,6 @@
     "next": "Next page",
     "pageStatus": "Page {page} of {pages}",
     "noMatches": "No news items match this search.",
-    "archiveOriginal": "Archived original. The wording and date are unchanged.",
     "archiveFallbackZh": "Archived original in Chinese. This is not an English translation.",
     "archiveFallbackEn": "Archived original in English. A Chinese version was not in the source.",
     "externalHint": " (opens in a new tab)",

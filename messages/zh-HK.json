@@ -44,7 +44,7 @@
       "eventsProgrammes": {
         "label": "現正開放",
         "title": "先看清現正開放的項目，再作計劃。",
-        "copy": "報名、獎項及計劃輪次一經 WTIA 記錄確認，即會在此顯示。",
+        "copy": "報名、獎項及計劃輪次。",
         "cta": "瀏覽現正開放項目"
       },
       "membershipEcosystem": {
@@ -61,8 +61,7 @@
       },
       "aboutWtia": {
         "label": "認識商會",
-        "title": "細閱商會自身的紀錄。",
-        "copy": "歷史里程碑、主席的話、委員會及聯絡渠道，均按 WTIA 持有的紀錄發布。",
+        "copy": "歷史里程碑、主席的話、委員會及聯絡渠道。",
         "cta": "細閱歷史"
       }
     },
@@ -472,7 +471,6 @@
       "loading": "正在載入社群活動…",
       "eyebrow": "現正開放",
       "title": "今天有甚麼可以參加？",
-      "intro": "只有日期、資格及報名詳情已確認的活動，才會在此顯示。",
       "statusLabel": "目前狀態",
       "unavailable": {
         "title": "暫時無法載入活動",
@@ -484,7 +482,7 @@
       },
       "updatesAction": "電郵查詢最新活動",
       "challengeAction": "電郵查詢最新活動",
-      "recordLabel": "最近一次活動紀錄"
+      "recordLabel": "最近一次活動"
     },
     "pathways": {
       "eyebrow": "你的路徑",
@@ -586,7 +584,7 @@
         "title": "認識正在塑造未來的人。",
         "copyEmpty": "瀏覽會員名錄。機構可自行決定是否提交公開專頁，由 WTIA 審核。",
         "copyUnavailable": "會員專頁暫時無法顯示。",
-        "copyAvailable": "已發布的會員方案現已上線，設有可控可見度及需獲同意的引薦流程。",
+        "copyAvailable": "已發布的會員方案現已上線。",
         "action": "探索會員"
       },
       "marketplace": {
@@ -710,11 +708,11 @@
     "impact": {
       "sourceLink": "瀏覽 hkwtia.org",
       "pastEvents": {
-        "label": "個已完成活動紀錄",
+        "label": "個已完成活動",
         "period": "截至 {date}"
       },
       "publishedPartners": {
-        "label": "個已發布夥伴紀錄",
+        "label": "個合作夥伴",
         "period": "截至 {date}"
       },
       "asaRegions": {
@@ -723,7 +721,7 @@
       }
     },
     "archiveStories": {
-      "eyebrow": "WTIA 真實活動紀錄",
+      "eyebrow": "WTIA 歷史回顧",
       "title": "真實人物、真實計劃，一個承接歷史的平台。",
       "intro": "回顧塑造 WTIA 社群的人物、計劃及區域交流活動。",
       "galleryAction": "查看官方相片集",
@@ -1472,7 +1470,7 @@
     "metaDescription": "WTIA 夥伴紀錄：支持機構、地區、媒體、項目及贊助夥伴。",
     "hero": {
       "eyebrow": "夥伴生態系統",
-      "title": "與 WTIA 合作的機構，有紀錄可依。",
+      "title": "與 WTIA 合作的機構。",
       "breadcrumbCurrent": "合作夥伴"
     },
     "sourceNote": {
@@ -1994,7 +1992,6 @@
     "title": "消息與傳媒",
     "description": "瀏覽 WTIA 的公告及社群消息。",
     "emptyTitle": "暫未有已發布消息",
-    "emptyDescription": "只上架已核實來源的稿件與新聞。",
     "emptyPrimary": "返回首頁",
     "emptySecondary": "傳媒查詢",
     "unavailableTitle": "消息未能完整載入",
@@ -2004,8 +2001,7 @@
     "resultsHeading": "消息",
     "quality": {
       "eyebrow": "編採標準",
-      "title": "WTIA 的報道方式",
-      "body": "歷史稿件是本會已註明日期的存檔，保留原文。本網站新稿均註明日期及作者。"
+      "title": "WTIA 的報道方式"
     },
     "searchLabel": "搜尋消息",
     "searchSubmit": "搜尋",
@@ -2013,7 +2009,6 @@
     "next": "下一頁",
     "pageStatus": "第 {page} 頁，共 {pages} 頁",
     "noMatches": "沒有符合這次搜尋的消息。",
-    "archiveOriginal": "存檔原文。措辭與日期維持來源所載。",
     "archiveFallbackZh": "存檔原文為中文。這不是英文譯本。",
     "archiveFallbackEn": "存檔原文為英文。來源沒有中文版本。",
     "externalHint": "（在新分頁開啟）",

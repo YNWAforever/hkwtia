@@ -39,7 +39,6 @@ export async function OpenNow({locale, copyOverrides}: HomeCopyProps) {
         title={t('title')}
         headingId="open-now-title"
         variant="split"
-        lead={t('intro')}
         inverse
       />
       {events.length > 0 ? (

@@ -68,7 +68,7 @@ export function MegaMenuPanel({
       </div>
       <aside className="mega-feature-v2">
         <StatusLabel>{group.feature.label}</StatusLabel>
-        <strong className="mega-feature-title">{group.feature.title}</strong>
+        {group.feature.title ? <strong className="mega-feature-title">{group.feature.title}</strong> : null}
         <p>{group.feature.copy}</p>
         <Link href={group.feature.href} onClick={onNavigate}>
           {group.feature.cta}
