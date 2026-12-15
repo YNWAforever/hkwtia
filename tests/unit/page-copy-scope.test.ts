@@ -32,6 +32,21 @@ describe("page copy scope", () => {
     expect(pageCopyEnglishRejection({namespace, keyPath, value: "Rewritten."})).toBe("KEY_PATH_UNKNOWN");
   });
 
+  it.each([
+    "hero.imageAlt",
+    "hero.slides.startupGroup",
+    "hero.slides.moderator",
+    "hero.slideshow.controls",
+    "hero.slideshow.previous",
+    "hero.slideshow.next",
+    "hero.slideshow.pause",
+    "hero.slideshow.play",
+    "hero.slideshow.status",
+  ])("keeps the pinned hero slideshow copy out of CMS: %s", (keyPath) => {
+    expect(pageCopyCatalog("Home").some(leaf => leaf.keyPath === keyPath)).toBe(false);
+    expect(pageCopyEnglishRejection({namespace: "Home", keyPath, value: "Rewritten photograph"})).toBe("KEY_PATH_UNKNOWN");
+  });
+
   it.each(["openNow.loading", "openNow.unavailable.title", "openNow.unavailable.copy"])("keeps runtime recovery copy out of CMS: %s", (keyPath) => {
     expect(pageCopyCatalog("Home").some(leaf => leaf.keyPath === keyPath)).toBe(false);
     expect(pageCopyEnglishRejection({namespace:"Home",keyPath,value:"False success"})).toBe("KEY_PATH_UNKNOWN");
@@ -162,7 +177,10 @@ describe("page copy scope", () => {
       // The framework label no longer renders. 193 - 1 = 192.
       // The homepage partner-network consent note no longer renders. 192 - 1 = 191.
       // Open-now intro no longer renders. 191 - 1 = 190.
-      Home: 190,
+      // The two-slide hero leaves hero.imageAlt in the bundle but out of the editor,
+      // because the hero now reads hero.slides.* The new slide alts and player labels
+      // are locked the same way, so the editable count stays 190 - 1 = 189.
+      Home: 189,
       About: 19,
       Chairman: 8,
       // The ExCo roster added Committees.roster: name and bio for 12 members (24),
@@ -269,7 +287,8 @@ describe("page copy scope", () => {
     // sourceNote.eyebrow, sourceNote.copy (3). 658 - 4 = 654.
     // Category relationship sentences and the update eyebrow. 654 - 6 = 648.
     // Open-now intro removed. 648 - 1 = 647.
-    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(647);
+    // The retired hero.imageAlt left the editor. 647 - 1 = 646.
+    expect(Object.values(sizes).reduce((total, count) => total + count, 0)).toBe(646);
   });
 
   it("offers a Chinese placeholder for every English field", () => {

@@ -217,7 +217,11 @@ const TIER_BENEFITS = {
 // The choice and empty title are pinned in tests/unit/news-listing-category.test.tsx.
 // Re-locked again for the combined bundles (2026-12-11). News.emptyDescription stays
 // deleted, and the chairman-notes empty state does not call that key.
-const NON_ALLOWLIST_FINGERPRINT = "7764668a300cd026f77f7879f8f153b837fe698f0c2a931ec993d3d63f9cc6d1";
+// Re-locked for the two-slide homepage hero (Willy t823s3683, 15 Dec 2026).
+// Additions only: Home.hero.slides and Home.hero.slideshow in both bundles.
+// Existing hero sentences, including imageAlt, the headline, and the buttons, are unchanged.
+// The new leaves are pinned in tests/unit/home-hero.test.tsx.
+const NON_ALLOWLIST_FINGERPRINT = "00be86aac7692fee4528bf36eb924b15f0235566ca5a4829bb7bc3837bd94e00";
 
 type MessageTree = Record<string, unknown>;
 

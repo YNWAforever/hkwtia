@@ -457,6 +457,18 @@
       "title": "How can Hong Kong lead the AI+ era?",
       "lead": "WTIA connects Hong Kong's wireless technology community — corporates, SMEs, startups, professionals, academia, investors, public bodies, Greater Bay Area partners and international markets — around trusted AI+ adoption.",
       "imageAlt": "Speakers and organisers at WTIA Tech Connect AI for ALL in Hong Kong",
+      "slides": {
+        "startupGroup": "The ICT Startup Award group at the Hong Kong ICT Awards 2026, with Willy Lai in the centre of the back row.",
+        "moderator": "Willy Lai facing the camera with a WTIA microphone at Tech To Connect on 8 December 2026."
+      },
+      "slideshow": {
+        "controls": "Homepage photographs",
+        "previous": "Previous photograph",
+        "next": "Next photograph",
+        "pause": "Pause slideshow",
+        "play": "Play slideshow",
+        "status": "Photograph {current} of {total}"
+      },
       "actions": {
         "findRoute": "Find your route",
         "findEvent": "Browse events",
