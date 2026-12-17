@@ -12,6 +12,7 @@ import {showcaseRepository} from "@/lib/db/repos/showcase";
 import {milestonesOnly} from "@/lib/history/milestones";
 import type {AppLocale} from "@/i18n/routing";
 import {archiveCards} from "@/lib/news/archive-catalog";
+import {editorialNewsStories} from "@/lib/news/editorial-stories";
 import {contentFileLastmod, staticRouteLastmod} from "@/lib/seo/sitemap-lastmod";
 import {absoluteUrl, localizedPath} from "@/lib/urls";
 
@@ -91,9 +92,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const eventEntries = eventSlugs.flatMap((slug) => localizedEntries(`/events/${slug}`));
   const newsEntries = localizedNewsEntries(englishNews, chineseNews);
   const cmsSlugs = new Set([...englishNews, ...chineseNews].map((post) => post.slug));
+  // Same two stories on both locales. lastModified is the event day, not a build stamp.
+  const editorial = editorialNewsStories("en").filter((story) => !cmsSlugs.has(story.slug));
+  const editorialSlugs = new Set(editorial.map((story) => story.slug));
+  const editorialEntries = editorial.flatMap((story) => localizedEntries(`/news/${story.slug}`, story.publishedAt));
   const archiveEntries = localizedNewsEntries(
-    archiveCards("en").filter((post) => !cmsSlugs.has(post.slug)),
-    archiveCards("zh-HK").filter((post) => !cmsSlugs.has(post.slug)),
+    archiveCards("en").filter((post) => !cmsSlugs.has(post.slug) && !editorialSlugs.has(post.slug)),
+    archiveCards("zh-HK").filter((post) => !cmsSlugs.has(post.slug) && !editorialSlugs.has(post.slug)),
   );
   // Every milestone, not only the featured six: these are 25 years of association
   // history, already bilingual, and they are the largest body of indexable content the
@@ -107,6 +112,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticEntries,
     ...eventEntries,
     ...newsEntries,
+    ...editorialEntries,
     ...archiveEntries,
     ...showcaseEntries,
     ...memberEntries,

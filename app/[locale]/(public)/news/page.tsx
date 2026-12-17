@@ -11,6 +11,7 @@ import {Section} from "@/components/wt/section";
 import type {AppLocale} from "@/i18n/routing";
 import {listPublishedNews} from "@/lib/db/repos/public-posts";
 import {archiveCards, newsPageNumber, newsQuery, paginateNews} from "@/lib/news/archive-catalog";
+import {editorialNewsStories} from "@/lib/news/editorial-stories";
 import {CHAIRMAN_NOTES_CATEGORY, filterNewsListing, newsListHref, newsListingCategory} from "@/lib/news/listing-category";
 import {buildPageMetadata} from "@/lib/metadata";
 import {routeBreadcrumbItems} from "@/lib/seo/route-breadcrumbs";
@@ -50,12 +51,15 @@ export default async function NewsPage({params, searchParams}: Props) {
   const news = await listPublishedNews(appLocale).catch(() => null);
   const unavailable = news === null;
   const cmsSlugs = new Set((news ?? []).map((post) => post.slug));
-  // CMS posts have no category column, so they stay on All. Chairman's notes
-  // match only a dated-archive article with the exact token. None are published,
-  // and this empty category does not need a posts migration.
+  // Dated 2026 stories live beside the archive, not inside it. A CMS post with
+  // the same slug wins. Neither feed is a chairman's note: that category stays
+  // empty until an article carries the exact token.
+  const editorial = editorialNewsStories(appLocale).filter((post) => !cmsSlugs.has(post.slug));
+  const editorialSlugs = new Set(editorial.map((post) => post.slug));
   const merged = [
-    ...(news ?? []).map((post) => ({slug: post.slug, title: post.title, titleLang: undefined, publishedAt: post.publishedAt, author: post.author, searchText: post.title, sourceCategory: null as string | null, listingCategory: null})),
-    ...archiveCards(appLocale).filter((post) => !cmsSlugs.has(post.slug)),
+    ...(news ?? []).map((post) => ({slug: post.slug, title: post.title, titleLang: undefined, publishedAt: post.publishedAt, author: post.author, searchText: post.title, sourceCategory: null as string | null, listingCategory: null, image: undefined, summary: undefined})),
+    ...editorial.map((post) => ({slug: post.slug, title: post.title, titleLang: post.titleLang, publishedAt: post.publishedAt, author: undefined, searchText: post.searchText, sourceCategory: post.sourceCategory, listingCategory: post.listingCategory, image: post.image, summary: post.body})),
+    ...archiveCards(appLocale).filter((post) => !cmsSlugs.has(post.slug) && !editorialSlugs.has(post.slug)).map((post) => ({...post, image: undefined, summary: undefined})),
   ].sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime() || a.slug.localeCompare(b.slug));
   const categorized = filterNewsListing(merged, category, "", appLocale);
   const filtered = filterNewsListing(categorized, "all", search, appLocale);
@@ -94,11 +98,13 @@ export default async function NewsPage({params, searchParams}: Props) {
             {page.items.map((post) => (
               <NewsCard
                 author={post.author}
+                image={post.image}
                 key={post.slug}
                 locale={appLocale}
                 publishedAt={post.publishedAt}
                 slug={post.slug}
                 statusLabel={post.sourceCategory ?? t("statusNews")}
+                summary={post.summary}
                 title={post.title}
                 titleLang={post.titleLang}
               />
