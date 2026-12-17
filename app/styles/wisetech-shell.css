@@ -565,11 +565,17 @@ html:has(.site-root > main > .defer-following-sections) { scroll-behavior: auto;
 
 /* The donor card leaves 110px above the title for a mark the archive posts never
  * had. A story that brings its own photograph uses that well for the picture
- * and lets the title sit under it. Cards without a photograph keep the donor gap. */
+ * and lets the title sit under it. Cards without a photograph keep the donor gap.
+ * Both card files are 3:2, and this frame is 3:2, so center cover shows the
+ * whole picture: heads and the podium stay inside the frame at 1440 and at 390.
+ * The shared `.archive-grid a` rule is an 11px action link. On these cards the
+ * title is that link, so it has to inherit the heading size. Otherwise the
+ * heading's -0.045em tracking is resolved at 40px and then painted on 11px type,
+ * and the letters collide. */
 .archive-grid > article.news-card-with-photo {
   display: flex;
   flex-direction: column;
-  padding: 0 0 34px;
+  padding: 0 0 28px;
   overflow: hidden;
 }
 .archive-grid > article.news-card-with-photo > .news-card-photo {
@@ -581,11 +587,47 @@ html:has(.site-root > main > .defer-following-sections) { scroll-behavior: auto;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
 }
 .archive-grid > article.news-card-with-photo > .status-label { margin: 22px 34px 0; }
-.archive-grid > article.news-card-with-photo > h2 { margin: 14px 34px 12px; }
+.archive-grid > article.news-card-with-photo > h2 {
+  max-width: 36rem;
+  margin: 16px 34px 12px;
+  font-size: clamp(26px, 1.4vw + 18px, 36px);
+  line-height: 1.15;
+}
+.archive-grid > article.news-card-with-photo > h2 a {
+  display: inline;
+  margin: 0;
+  border-bottom: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: -0.02em;
+  text-underline-offset: 0.14em;
+}
+.site-root[lang^="zh"] .archive-grid > article.news-card-with-photo > h2,
+.site-root[lang^="zh"] .archive-grid > article.news-card-with-photo > h2 a {
+  letter-spacing: 0;
+}
 .archive-grid > article.news-card-with-photo > p { margin-inline: 34px; }
-.archive-grid > article.news-card-with-photo > .news-card-summary { margin-bottom: 12px; }
+.archive-grid > article.news-card-with-photo > .news-card-summary { margin-bottom: 0; }
+.archive-grid > article.news-card-with-photo > p:last-child {
+  margin-top: auto;
+  padding-top: 16px;
+}
+.archive-grid > article.news-card-with-photo > p:last-child > span {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+@media (max-width: 520px) {
+  .archive-grid > article.news-card-with-photo > .status-label,
+  .archive-grid > article.news-card-with-photo > h2,
+  .archive-grid > article.news-card-with-photo > p {
+    margin-inline: 22px;
+  }
+}
 
 /* P0 trust flagship strip. The donor `.programme-card:nth-child(4)` span is a four-card
  * composition; this five-up grid opts out of it and keeps the programme-card chrome. */
