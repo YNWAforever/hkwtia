@@ -1,58 +1,90 @@
 import {getHomeTranslations, type HomeCopyProps} from '@/lib/home/copy-preview';
-import Image from 'next/image';
 
 import {assertOwnOriginEditorialImage} from '@/components/marketing/institutional-page-intro';
+import {HeroSlideshowControls, HeroSlideshowState, HeroSlides, type HeroSlide} from '@/components/home/hero-slideshow';
 import {ActionLink} from '@/components/wt/action-link';
 import {Link} from '@/i18n/navigation';
 
-// The donor's own hero photograph (WiseTechSite.tsx:477), ported on the owner's 2026-09-07
-// instruction and byte-pinned by tests/unit/wisetech-asset-provenance.test.ts via the
-// integration manifest's `photos` provenance. It replaced the /images/projects-hero.jpg
-// placeholder that stood in until the donor photography was cleared for use.
-const HERO_IMAGE = '/archive/tech-connect-ai-leaders.webp';
-// Weekly Lighthouse run 40850403806: the hero was the LCP element with an 841ms
-// load delay. The <picture> srcset is not visible to the preload scanner until
-// the body is parsed. React hoists this link into <head>, including during a
-// streamed render. href is the 960 candidate the mobile audit selects, and
-// imageSrcSet is the picture's exact list, so the hint does not download a
-// second photograph.
-const HERO_SOURCE_SET = '/archive/tech-connect-ai-leaders-480.webp 480w, /archive/tech-connect-ai-leaders-960.webp 960w, /archive/tech-connect-ai-leaders-1800.webp 1800w';
+// Two photographs, in the order Claire recorded after Catherine's review
+// (11 Dec 2026, section 5) and Willy approved for this preview only
+// (t823s3683, 15 Dec 2026 20:42 HKT). Slide 1 is the ICT Startup Award group
+// already on main. Slide 2 is the Tech To Connect moderator frame. There is
+// no third slide: welcome-wide-122, kickoff-184, and ict-674 stay out.
+// The slideshow is this hero, not a second band. The headline and the three
+// buttons are rendered once, over every slide on a wide screen. Below 520px
+// the type sits under the photograph so it cannot cover a face. No caption
+// is painted on the photograph. WebP candidates are resized offline so the first paint
+// does not wait on a request-time transform. Only slide 1 is preloaded.
+const HERO_SLIDES = [
+  {
+    src: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038.jpg',
+    preload: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038-960.webp',
+    srcSet: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038-480.webp 480w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-960.webp 960w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-1600.webp 1600w',
+    altKey: 'slides.startupGroup',
+    eager: true,
+    frame: 'group',
+  },
+  {
+    src: '/images/history/2026-tech-to-connect-forum-ict-moderator-640.jpg',
+    preload: '',
+    srcSet: '/images/history/2026-tech-to-connect-forum-ict-moderator-640-480.webp 480w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-960.webp 960w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-1400.webp 1400w',
+    altKey: 'slides.moderator',
+    eager: false,
+    frame: 'moderator',
+  },
+] as const;
 
 // Donor top-spanning scrim (design doc §2, closes E-47): app/styles/wisetech.css:92 .hero;
 // :93 .hero-image/.hero-scrim/.network-field; :99 .hero-content; :102 .hero-actions;
 // :103 .hero-note; :104 .hero-scroll.
 export async function Hero({locale, copyOverrides}: HomeCopyProps) {
   const t = await getHomeTranslations({locale, copyOverrides, namespace: 'Home.hero'});
-  const image = assertOwnOriginEditorialImage(HERO_IMAGE);
+  const slides: HeroSlide[] = HERO_SLIDES.map((slide) => ({
+    src: assertOwnOriginEditorialImage(slide.src),
+    srcSet: slide.srcSet,
+    alt: t(slide.altKey),
+    eager: slide.eager,
+    frame: slide.frame,
+  }));
+  const first = HERO_SLIDES[0];
 
   return (
-    <section className="hero defer-following-sections" aria-labelledby="hero-title">
-      <link rel="preload" as="image" href="/archive/tech-connect-ai-leaders-960.webp" imageSrcSet={HERO_SOURCE_SET} imageSizes="100vw" fetchPriority="high" type="image/webp" />
-      <picture>
-        {/* Same pinned photograph, resized offline. The first request needs no server transform. */}
-        <source type="image/webp" sizes="100vw" srcSet={HERO_SOURCE_SET} />
-        <Image alt={t('imageAlt')} className="hero-image" fill loading="eager" fetchPriority="high" sizes="100vw" src={image} unoptimized />
-      </picture>
-      <div className="hero-scrim" aria-hidden="true" />
-      <div className="network-field" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
-      <div className="hero-content shell">
-        <p className="eyebrow light">{t('eyebrow')}</p>
-        <h1 id="hero-title">{t('title')}</h1>
-        <p>{t('lead')}</p>
-        <div className="hero-actions">
-          {/* Not /events?status=open: that list is empty whenever nothing is accepting
-              registrations, and a first click must not land on an empty state. The route
-              finder (#pathways) answers "where do I start" for every audience on this page. */}
-          <ActionLink href="#pathways" variant="button">{t('actions.findRoute')}</ActionLink>
-          <ActionLink href="/join" variant="text-link-light" prefetch={false}>{t('actions.join')}</ActionLink>
-          <ActionLink href="/events" variant="text-link-light" prefetch={false}>{t('actions.findEvent')}</ActionLink>
+    <HeroSlideshowState
+      count={slides.length}
+      labels={{
+        controls: t('slideshow.controls'),
+        previous: t('slideshow.previous'),
+        next: t('slideshow.next'),
+        pause: t('slideshow.pause'),
+        play: t('slideshow.play'),
+        status: t.raw('slideshow.status') as string,
+      }}
+    >
+      <section className="hero hero-slideshow defer-following-sections" aria-labelledby="hero-title">
+        <link rel="preload" as="image" href={first.preload} imageSrcSet={first.srcSet} imageSizes="100vw" fetchPriority="high" type="image/webp" />
+        <HeroSlides slides={slides} />
+        <div className="hero-scrim" aria-hidden="true" />
+        <div className="network-field" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
+        <div className="hero-content shell">
+          <p className="eyebrow light">{t('eyebrow')}</p>
+          <h1 id="hero-title">{t('title')}</h1>
+          <p>{t('lead')}</p>
+          <div className="hero-actions">
+            {/* Not /events?status=open: that list is empty whenever nothing is accepting
+                registrations, and a first click must not land on an empty state. The route
+                finder (#pathways) answers "where do I start" for every audience on this page. */}
+            <ActionLink href="#pathways" variant="button">{t('actions.findRoute')}</ActionLink>
+            <ActionLink href="/join" variant="text-link-light" prefetch={false}>{t('actions.join')}</ActionLink>
+            <ActionLink href="/events" variant="text-link-light" prefetch={false}>{t('actions.findEvent')}</ActionLink>
+          </div>
+          <HeroSlideshowControls />
         </div>
-      </div>
-      <div className="hero-note">{t('note')}</div>
-      <Link className="hero-scroll" href="#home-discover">
-        <span aria-hidden="true" />
-        {t('discover')}
-      </Link>
-    </section>
+        <div className="hero-note">{t('note')}</div>
+        <Link className="hero-scroll" href="#home-discover">
+          <span aria-hidden="true" />
+          {t('discover')}
+        </Link>
+      </section>
+    </HeroSlideshowState>
   );
 }

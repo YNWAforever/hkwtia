@@ -458,6 +458,18 @@
       "title": "香港如何引領 AI+ 時代？",
       "lead": "WTIA 連結香港的無線科技社群，包括企業、中小企、初創、專業人士、學界、投資者、公共機構、大灣區夥伴及國際市場，推動可信的 AI+ 應用。",
       "imageAlt": "WTIA Tech Connect 全民 AI 香港活動的講者及主辦團隊",
+      "slides": {
+        "startupGroup": "2026 香港資訊及通訊科技獎資訊科技初創企業獎合照，賴志偉站在後排中間。",
+        "moderator": "2026 年 12 月 8 日智創互聯，賴志偉面向鏡頭，手持 WTIA 咪高峰。"
+      },
+      "slideshow": {
+        "controls": "首頁相片",
+        "previous": "上一張相片",
+        "next": "下一張相片",
+        "pause": "暫停輪播",
+        "play": "播放輪播",
+        "status": "第 {current} 張，共 {total} 張"
+      },
       "actions": {
         "findRoute": "找出你的路徑",
         "findEvent": "瀏覽活動",

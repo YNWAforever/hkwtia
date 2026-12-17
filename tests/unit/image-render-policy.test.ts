@@ -65,9 +65,14 @@ describe("image render policy", () => {
       expect(source).toMatch(/from ['"]@\/lib\/media\/url['"]/);
       expect(source).toContain("unoptimized={isPrivateMediaDeliveryUrl(");
     } else if (path === "components/home/hero.tsx") {
-      // Fixed, public, approved photograph only; responsive derivatives are
-      // independently cacheable. Do not extend this exception to uploaded media.
-      expect(source).toContain("assertOwnOriginEditorialImage(HERO_IMAGE)");
+      // The two hero photographs are fixed public files. Paths are checked here
+      // before they are handed to the slideshow. Do not extend this to uploads.
+      expect(source).toContain("assertOwnOriginEditorialImage(");
+      expect(source).not.toContain("unoptimized");
+    } else if (path === "components/home/hero-slideshow.tsx") {
+      // Same exception as the hero: precomputed public files, one unoptimized
+      // marker inside the slide map. Do not extend this to uploaded media.
+      expect(source).toContain("assertOwnOriginEditorialImage(");
       expect((source.match(/\bunoptimized\b/g) ?? []).length).toBe(1);
     } else if (path === "components/layout/dual-brand-lockup.tsx") {
       // The navy footer lockup is an SVG. next.config.ts forbids dangerouslyAllowSVG,

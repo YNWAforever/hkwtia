@@ -42,7 +42,7 @@ const homeCases = [
   {
     path: "/",
     h1: homeMessage("en", "hero.title"),
-    imageAlt: homeMessage("en", "hero.imageAlt"),
+    imageAlt: homeMessage("en", "hero.slides.startupGroup"),
     findEventAction: homeMessage("en", "hero.actions.findEvent"),
     joinAction: homeMessage("en", "hero.actions.join"),
     membersAction: homeMessage("en", "hero.actions.members"),
@@ -52,7 +52,7 @@ const homeCases = [
   {
     path: "/zh",
     h1: homeMessage("zh-HK", "hero.title"),
-    imageAlt: homeMessage("zh-HK", "hero.imageAlt"),
+    imageAlt: homeMessage("zh-HK", "hero.slides.startupGroup"),
     findEventAction: homeMessage("zh-HK", "hero.actions.findEvent"),
     joinAction: homeMessage("zh-HK", "hero.actions.join"),
     membersAction: homeMessage("zh-HK", "hero.actions.members"),

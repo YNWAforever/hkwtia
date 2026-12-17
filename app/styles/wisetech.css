@@ -636,6 +636,45 @@ p,li,dd { line-height: 1.68; }
 .button { max-width: 100%; }
 
 .hero-image { object-position: center 46%; }
+/* The slideshow is the hero photograph. Both frames use the same cover crop
+   the creative overlay used (center 46%). The 14s scale is off so that crop
+   does not drift while the pictures crossfade. 700ms is the fade; the 8s
+   hold lives in components/home/hero-slideshow.tsx. */
+.hero-slides { position: absolute; inset: 0; z-index: 0; }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms ease; }
+.hero-slide.is-active { opacity: 1; }
+.hero-slide-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 46%; animation: none; }
+.hero-slideshow .hero-image { animation: none; }
+/* Quieter than the three hero actions: a thin ghost control, not a second CTA row. */
+.hero-slideshow-controls { display: flex; align-items: center; gap: 6px; margin-top: 16px; }
+.hero-slideshow-controls button { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgba(255,255,255,.32); border-radius: 999px; background: rgba(7,23,32,.28); color: rgba(255,255,255,.78); cursor: pointer; transition: background 180ms ease, border-color 180ms ease, color 180ms ease; }
+.hero-slideshow-controls button:hover { background: rgba(7,23,32,.62); border-color: rgba(255,255,255,.7); color: white; }
+.hero-slideshow-controls button:focus-visible { outline: 2px solid var(--wt-cyan); outline-offset: 3px; }
+.hero-slideshow-controls svg { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide { transition: none; }
+  .hero-slideshow-controls button { transition: none; }
+}
+/* A phone hero is much taller than these 3:2 photographs. Cover then shows the
+   whole frame and the headline crosses Willy's face. Below 520px the picture
+   is a 3:2 band — the same proportion as both files — and the type sits under
+   it, so the face and the group stay in the picture. Desktop keeps the overlay. */
+@media (max-width: 520px) {
+  .hero.hero-slideshow { display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
+  .hero.hero-slideshow .hero-slides { position: relative; inset: auto; flex: none; width: 100%; height: auto; aspect-ratio: 1.72 / 1; overflow: hidden; }
+  .hero.hero-slideshow .hero-scrim,
+  .hero.hero-slideshow .network-field { inset: auto; top: 0; right: 0; left: 0; width: 100%; height: auto; aspect-ratio: 1.72 / 1; }
+  .hero.hero-slideshow .hero-scrim { background: linear-gradient(180deg, transparent 0%, transparent 86%, rgba(7,23,32,.88) 100%); }
+  .hero.hero-slideshow .network-field { opacity: .22; }
+  .hero.hero-slideshow .hero-content { padding: 14px 0 18px; }
+  .hero.hero-slideshow .hero-content h1 { margin-bottom: 8px; }
+  .hero.hero-slideshow .hero-content > p:not(.eyebrow) { margin-bottom: 12px; }
+  .hero.hero-slideshow .hero-actions { gap: 8px; }
+  .hero.hero-slideshow .hero-slide-photo-group { object-position: center 46%; }
+  .hero.hero-slideshow .hero-slide-photo-moderator { object-position: center 40%; }
+  .hero.hero-slideshow .hero-slideshow-controls { margin-top: 12px; }
+  .hero.hero-slideshow .hero-slideshow-controls button { width: 40px; height: 40px; border-color: rgba(255,255,255,.42); color: rgba(255,255,255,.9); }
+}
 .hero-note { font-size: 11px; font-weight: 750; letter-spacing: .06em; }
 .page-hero-art { opacity: .34; }
 .page-hero-photo figcaption { max-width: 520px; font-size: 11px; letter-spacing: .055em; text-transform: none; }

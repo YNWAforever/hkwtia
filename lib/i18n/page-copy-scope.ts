@@ -77,5 +77,13 @@ export function isPageCopyKeyEditable(namespace: string, keyPath: string): boole
     ((namespace === "Home" || namespace === "About") && (keyPath === "identity" || keyPath === "identityQuestion"))
     || (namespace === "Chairman" && (keyPath === "term" || keyPath === "termQuestion"));
   if (lockedVerifiedAnswer) return false;
+  // The homepage hero is now two pinned photographs (Willy t823s3683, 15 Dec 2026).
+  // Their alts and the player labels are not staff copy. hero.imageAlt is the
+  // previous Tech Connect sentence: it stays in the bundle, and the hero no longer reads it.
+  if (namespace === "Home" && (
+    keyPath === "hero.imageAlt"
+    || keyPath.startsWith("hero.slides.")
+    || keyPath.startsWith("hero.slideshow.")
+  )) return false;
   return namespace !== "Home" || (keyPath !== "openNow.loading" && !keyPath.startsWith("openNow.unavailable."));
 }
