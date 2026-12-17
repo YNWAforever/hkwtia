@@ -148,6 +148,13 @@ describe("Home page", () => {
 
     expect(screen.getAllByRole("heading", {level: 1})).toHaveLength(1);
     expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain('"@type":"Organization"');
+
+    const identity = document.getElementById("home-identity")?.closest("section");
+    expect(identity?.querySelector(".home-identity-mark")).toHaveAttribute("aria-hidden", "true");
+    expect(document.getElementById("home-identity")?.textContent).toBe(copy.identityQuestion);
+    expect(document.querySelector(".hero .home-identity-mark, .hero .programme-outline-icon")).toBeNull();
+    const flagships = document.querySelector('[aria-labelledby="programme-showcase-title"]');
+    expect([...flagships!.querySelectorAll(".programme-outline-icon")].map((icon) => icon.getAttribute("data-graphic"))).toEqual(["cpai", "hkict", "tct", "asa", "insidw"]);
   });
 
   it.each(["en", "zh-HK"] as const)("shows one activity empty state and no editorial placeholder on %s", async (locale) => {

@@ -89,7 +89,7 @@ export async function HomeContent({ locale, copyOverrides }: HomeCopyProps) {
       <StructuredData data={buildOrganizationData()} />
       <StructuredData data={buildWebSiteData()} />
       {hero}
-      <CoreAnswer id="home-identity" question={identity("identityQuestion")} answer={identity("identity")} />
+      <CoreAnswer id="home-identity" question={identity("identityQuestion")} answer={identity("identity")} decorativeMark />
       <Suspense
         fallback={
           <section

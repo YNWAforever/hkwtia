@@ -1,4 +1,5 @@
 import {OfficialName} from '@/components/marketing/official-name';
+import {ProgrammeOutlineIcon} from '@/components/marketing/programme-outline-icon';
 import {Arrow} from '@/components/wt/arrow';
 import {CardIndex} from '@/components/wt/card-index';
 import {StatusLabel} from '@/components/wt/status-label';
@@ -28,7 +29,14 @@ export function ProgrammeGrid({summaries, labels}: Readonly<{summaries: readonly
             <StatusLabel>{programme.type === 'credential' ? labels.credentialLabel : labels.eventSeriesLabel}</StatusLabel>
             <CardIndex index={index + 1} />
           </div>
-          <h3><OfficialName name={labels.items[programme.id].name} /></h3>
+          {/* The icon lives inside the heading so the existing top auto-margin keeps
+              the title where it is. White-card icons then sit in the gap just above
+              that title (Tech to Connect's rings included — they are not pulled up
+              to the series label). The navy CPAI book sits beside the word. */}
+          <h3>
+            <ProgrammeOutlineIcon id={programme.id} />
+            <span className="official-name"><OfficialName name={labels.items[programme.id].name} /></span>
+          </h3>
           <p>{labels.items[programme.id].description}</p>
           <small>
             {/* Cards count editions since the FIRST year, not the latest (a programme running
