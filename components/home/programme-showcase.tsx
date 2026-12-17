@@ -1,4 +1,5 @@
 import {OfficialName} from '@/components/marketing/official-name';
+import {ProgrammeOutlineIcon} from '@/components/marketing/programme-outline-icon';
 import {Arrow} from '@/components/wt/arrow';
 import {Section} from '@/components/wt/section';
 import {SectionHeading} from '@/components/wt/section-heading';
@@ -24,7 +25,10 @@ export async function ProgrammeShowcase({locale, copyOverrides}: HomeCopyProps) 
       <div className="flagship-grid">
         {flagships.map((item) => (
           <article className="programme-card" key={item.id}>
-            <h3><span className="official-name"><OfficialName name={labelFor(item.id, t)} /></span></h3>
+            <h3>
+              <ProgrammeOutlineIcon id={item.id} />
+              <span className="official-name"><OfficialName name={labelFor(item.id, t)} /></span>
+            </h3>
             <p>{blurbFor(item.id, t)}</p>
             <FlagshipLinkView href={item.primaryHref} external={item.primaryExternal}>
               {primaryLabelFor(item.id, t)}

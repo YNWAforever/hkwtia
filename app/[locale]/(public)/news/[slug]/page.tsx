@@ -1,4 +1,5 @@
 import type {Metadata} from "next";
+import Image from "next/image";
 import {getTranslations, setRequestLocale} from "next-intl/server";
 import {notFound} from "next/navigation";
 
@@ -14,6 +15,7 @@ import {
 } from "@/lib/db/repos/public-posts";
 import {archiveBySlug} from "@/lib/news/archive-catalog";
 import {archiveNotice, titleLangForLocale, type ArchiveArticle} from "@/lib/news/archive-document";
+import {editorialNewsBySlug, type EditorialNewsStory} from "@/lib/news/editorial-stories";
 import {localizedPath} from "@/lib/urls";
 import {brandedTitle, buildPageMetadata} from "@/lib/metadata";
 import {ogImagePath} from "@/lib/og/resolve-renderer";
@@ -51,7 +53,7 @@ function postSlugOrNotFound(slug: string): string {
   }
 }
 
-async function publishedNews(locale: AppLocale, slug: string): Promise<{cms: PublishedNewsDetail} | {archive: ArchiveArticle}> {
+async function publishedNews(locale: AppLocale, slug: string): Promise<{cms: PublishedNewsDetail} | {editorial: EditorialNewsStory} | {archive: ArchiveArticle}> {
   const parsed = postSlugOrNotFound(slug);
   let news: PublishedNewsDetail | null = null;
   let databaseError: unknown = null;
@@ -61,6 +63,10 @@ async function publishedNews(locale: AppLocale, slug: string): Promise<{cms: Pub
     databaseError = error;
   }
   if (news) return {cms: news};
+  // Static 2026 stories stay available when the CMS read fails, the same way
+  // the dated archive does. A CMS row with this slug still wins when the read succeeds.
+  const editorial = editorialNewsBySlug(locale, parsed);
+  if (editorial) return {editorial};
   const archive = archiveBySlug(parsed);
   if (archive && archive.extractionStatus !== "failed") return {archive};
   // A database outage must not become a 404, and it must not be renamed into a generic error.
@@ -90,7 +96,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {locale, slug} = await params;
   const appLocale = locale as AppLocale;
   const loaded = await publishedNews(appLocale, slug);
-  const post = "cms" in loaded ? loaded.cms : loaded.archive;
+  const post = "cms" in loaded ? loaded.cms : "editorial" in loaded ? loaded.editorial : loaded.archive;
   const title = post.title;
   const publishedAt = post.publishedAt instanceof Date ? post.publishedAt : new Date(post.publishedAt);
   const t = await getTranslations({locale, namespace: "News"});
@@ -100,12 +106,12 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
     title: brandedTitle(appLocale, title),
     // The post's own opening prose, the same excerpt the NewsArticle JSON-LD carries. The
     // byline-and-date line it replaces told a search result nothing about the story.
-    description: articleExcerpt("cms" in loaded ? loaded.cms.body : loaded.archive.plainText) || `${post.author} · ${new Intl.DateTimeFormat(locale, {
+    description: articleExcerpt("cms" in loaded ? loaded.cms.body : "editorial" in loaded ? loaded.editorial.body : loaded.archive.plainText) || `${"author" in post ? post.author : ""} · ${new Intl.DateTimeFormat(locale, {
       dateStyle: "long",
       timeZone: "Asia/Hong_Kong",
     }).format(publishedAt)}`,
-    image: shareCard(appLocale, title, t("eyebrow")),
-    // Archive posts come from one catalog served under both locales; CMS posts advertise a
+    image: "editorial" in loaded ? loaded.editorial.image.src : shareCard(appLocale, title, t("eyebrow")),
+    // Archive and editorial stories are served under both locales. CMS posts advertise a
     // Chinese twin only when one was written.
     availableLocales: "cms" in loaded ? await availableLocalesFor(appLocale, post.slug) : ["en", "zh-HK"],
   });
@@ -137,6 +143,41 @@ export default async function NewsPostPage({params}: Props) {
           image: shareCard(appLocale, post.title, t("eyebrow")),
         }, appLocale)} />
         <StructuredData data={buildBreadcrumbData(detailBreadcrumbItems(appLocale, "/news", {title: post.title, pathname: `/news/${post.slug}`}, tRoot))} />
+      </>
+    );
+  }
+  if ("editorial" in loaded) {
+    const story = loaded.editorial;
+    const publishedAt = story.publishedAt;
+    const paragraphs = story.body.split("\n\n").map((paragraph) => paragraph.trim()).filter((paragraph) => paragraph.length > 0);
+    return (
+      <>
+        <PageHero
+          lead={new Intl.DateTimeFormat(locale, {dateStyle: "long", timeZone: "Asia/Hong_Kong"}).format(publishedAt)}
+          title={story.title}
+          titleLang={story.titleLang}
+        />
+        <section className="section">
+          <div className="shell news-archive">
+            <p><a href={localizedPath(appLocale, "/news")}>{t("backToList")}</a></p>
+            <div className="news-archive-body">
+              <figure>
+                <Image alt={story.image.alt} height={story.image.height} sizes="(min-width: 768px) 72ch, 100vw" src={story.image.src} width={story.image.width} />
+              </figure>
+              {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </div>
+          </div>
+        </section>
+        <StructuredData data={buildArticleData({
+          slug: story.slug,
+          title: story.title,
+          description: articleExcerpt(story.body),
+          publishedAt,
+          updatedAt: null,
+          author: null,
+          image: story.image.src,
+        }, appLocale)} />
+        <StructuredData data={buildBreadcrumbData(detailBreadcrumbItems(appLocale, "/news", {title: story.title, pathname: `/news/${story.slug}`}, tRoot))} />
       </>
     );
   }

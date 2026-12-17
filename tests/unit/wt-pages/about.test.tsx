@@ -109,6 +109,7 @@ describe("/about", () => {
 
     expect(document.querySelector('a[href^="/zh/zh"]')).not.toBeInTheDocument();
     expect(document.querySelector("main")).not.toBeInTheDocument();
+    expect(document.querySelector(".home-identity-mark, .programme-outline-icon")).not.toBeInTheDocument();
   });
 
   it("preserves the exact metadata inputs", async () => {

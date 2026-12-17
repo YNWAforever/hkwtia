@@ -1408,3 +1408,77 @@ ul.programme-groupings > li > span:last-child:not(:first-child) {
   .exco-roster-body { padding: 18px 16px 22px; }
   .exco-roster-card h3 { font-size: 26px; }
 }
+
+/* site-graphics-additions
+   Willy Approve 15 Dec 2026, audit section 5. Six decorative marks only.
+   Outline icons take the heading colour: navy on white cards, white on the
+   navy CPAI card, where the book sits beside the word. The existing arc panel
+   on that card is left untouched.
+   White-card icons are inside the h3, whose existing margin-top: auto keeps
+   the title put and leaves the icon in the gap just above it. A shorter title
+   (Tech to Connect) therefore keeps a larger gap up to the series label. */
+.programme-outline-icon {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  line-height: 0;
+}
+.programme-outline-icon svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+}
+.flagship-grid > .programme-card h3 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.programme-grid > .programme-card:not(.feature) h3 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.programme-grid > .programme-card:not(.feature) .programme-outline-icon,
+.programme-grid > .programme-card:not(.feature) .programme-outline-icon svg {
+  width: 36px;
+  height: 36px;
+}
+.programme-card.feature h3 {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+}
+.programme-card.feature .programme-outline-icon { color: #fff; }
+.programme-card.feature .programme-outline-icon,
+.programme-card.feature .programme-outline-icon svg {
+  width: 48px;
+  height: 48px;
+}
+.flagship-grid > .programme-card h3 > .official-name,
+.programme-grid > .programme-card h3 > .official-name {
+  min-width: 0;
+}
+.home-identity-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 6vw, 140px);
+}
+.home-identity-copy { min-width: 0; max-width: 48rem; }
+.home-identity-mark {
+  flex: 0 0 90px;
+  width: 90px;
+  height: 90px;
+  margin-inline-start: auto;
+}
+.home-identity-mark svg {
+  display: block;
+  width: 90px;
+  height: 90px;
+}

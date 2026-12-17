@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import {StatusLabel} from "@/components/wt/status-label";
@@ -13,6 +14,8 @@ export function NewsCard({
   author,
   statusLabel,
   titleLang,
+  image,
+  summary,
 }: Readonly<{
   locale: AppLocale;
   slug: string;
@@ -21,6 +24,8 @@ export function NewsCard({
   author?: string;
   statusLabel: string;
   titleLang?: "en" | "zh-Hant";
+  image?: Readonly<{src: string; alt: string; width: number; height: number}>;
+  summary?: string;
 }>) {
   const date = new Intl.DateTimeFormat(locale, {
     dateStyle: "long",
@@ -28,11 +33,17 @@ export function NewsCard({
   }).format(publishedAt instanceof Date ? publishedAt : new Date(publishedAt));
 
   return (
-    <article>
+    <article className={image ? "news-card-with-photo" : undefined}>
+      {image ? (
+        <div className="news-card-photo">
+          <Image alt={image.alt} height={image.height} sizes="(min-width: 821px) 50vw, 100vw" src={image.src} width={image.width} />
+        </div>
+      ) : null}
       <StatusLabel>{statusLabel}</StatusLabel>
       <h2>
         <Link href={localizedPath(locale, `/news/${slug}`)} lang={titleLang}>{title}</Link>
       </h2>
+      {summary ? <p className="news-card-summary">{summary}</p> : null}
       <p>
         <span>{date}</span>
         {author ? <><span aria-hidden="true"> · </span><span>{author}</span></> : null}
