@@ -10,9 +10,10 @@ import {Link} from '@/i18n/navigation';
 // (t823s3683, 15 Dec 2026 20:42 HKT). Slide 1 is the ICT Startup Award group
 // already on main. Slide 2 is the Tech To Connect moderator frame. There is
 // no third slide: welcome-wide-122, kickoff-184, and ict-674 stay out.
-// The slideshow is this hero, not a band under it. The headline and the
-// three buttons are rendered once, over every slide. No caption is painted
-// on the photograph. WebP candidates are resized offline so the first paint
+// The slideshow is this hero, not a second band. The headline and the three
+// buttons are rendered once, over every slide on a wide screen. Below 520px
+// the type sits under the photograph so it cannot cover a face. No caption
+// is painted on the photograph. WebP candidates are resized offline so the first paint
 // does not wait on a request-time transform. Only slide 1 is preloaded.
 const HERO_SLIDES = [
   {
@@ -21,6 +22,7 @@ const HERO_SLIDES = [
     srcSet: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038-480.webp 480w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-960.webp 960w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-1600.webp 1600w',
     altKey: 'slides.startupGroup',
     eager: true,
+    frame: 'group',
   },
   {
     src: '/images/history/2026-tech-to-connect-forum-ict-moderator-640.jpg',
@@ -28,6 +30,7 @@ const HERO_SLIDES = [
     srcSet: '/images/history/2026-tech-to-connect-forum-ict-moderator-640-480.webp 480w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-960.webp 960w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-1400.webp 1400w',
     altKey: 'slides.moderator',
     eager: false,
+    frame: 'moderator',
   },
 ] as const;
 
@@ -41,6 +44,7 @@ export async function Hero({locale, copyOverrides}: HomeCopyProps) {
     srcSet: slide.srcSet,
     alt: t(slide.altKey),
     eager: slide.eager,
+    frame: slide.frame,
   }));
   const first = HERO_SLIDES[0];
 

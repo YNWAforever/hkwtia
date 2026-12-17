@@ -21,6 +21,7 @@ export type HeroSlide = Readonly<{
   srcSet: string;
   alt: string;
   eager: boolean;
+  frame: 'group' | 'moderator';
 }>;
 
 export type HeroSlideshowLabels = Readonly<{
@@ -123,7 +124,7 @@ export function HeroSlides({slides}: {slides: readonly HeroSlide[]}) {
               <source type="image/webp" sizes="100vw" srcSet={slide.srcSet} />
               <Image
                 alt={slide.alt}
-                className={slide.eager ? 'hero-image hero-slide-photo' : 'hero-slide-photo'}
+                className={slide.eager ? `hero-image hero-slide-photo hero-slide-photo-${slide.frame}` : `hero-slide-photo hero-slide-photo-${slide.frame}`}
                 fill
                 loading={slide.eager ? 'eager' : 'lazy'}
                 fetchPriority={slide.eager ? 'high' : 'low'}
