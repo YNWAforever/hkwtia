@@ -73,7 +73,7 @@
     "@radix-ui/react-toggle-group": "^1.1.10",
     "@radix-ui/react-tooltip": "^1.2.7",
     "@react-email/components": "^1.0.12",
-    "@react-email/render": "^2.1.0",
+    "@react-email/render": "2.3.2",
     "@tanstack/react-query": "^5.83.0",
     "ai": "^7.0.37",
     "class-variance-authority": "^0.7.1",
@@ -125,7 +125,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
-    "jsdom": "^20.0.3",
+    "jsdom": "^27.4.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
     "tailwindcss-animate": "^1.0.7",
@@ -137,15 +137,18 @@
   },
   "overrides": {
     "@neondatabase/auth@0.6.0-beta": {
-      "better-auth": "1.7.7",
-      "@better-auth/core": "1.7.7"
+      "better-auth": "1.7.16",
+      "@better-auth/core": "1.7.16"
     },
     "@neondatabase/auth-ui@0.4.0-beta": {
-      "better-auth": "1.7.7",
-      "@better-auth/core": "1.7.7",
-      "@better-auth/passkey": "1.7.7",
+      "better-auth": "1.7.16",
+      "@better-auth/core": "1.7.16",
+      "@better-auth/passkey": "1.7.16",
       "@daveyplate/better-auth-ui": "3.3.15"
     },
+    "@react-email/render": "2.3.2",
+    "domutils": "4.1.2",
+    "ws": "8.23.4",
     "picomatch@2": "^2.3.2",
     "exceljs": {
       "unzipper": "0.12.5",

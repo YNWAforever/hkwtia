@@ -245,7 +245,7 @@ describe("the /join Server Action shares the guard", () => {
 
   it("checks the limit before asking the provider to send", () => {
     const guard = source.indexOf("checkAuthSend");
-    const send = source.indexOf("auth.signIn.magicLink");
+    const send = source.indexOf("sendMagicLink(");
 
     expect(guard).toBeGreaterThanOrEqual(0);
     expect(send).toBeGreaterThan(guard);
