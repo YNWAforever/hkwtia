@@ -4,7 +4,14 @@ import {resolve} from "node:path";
 
 import {describe, expect, it} from "vitest";
 
-import {CORE_UNICODE_RANGE, EXTENDED_UNICODE_RANGE, FONT_FILES, LATIN_UNICODE_RANGE} from "@/app/[locale]/fonts/font-manifest";
+import {
+  CORE_SHARDS,
+  CORE_SHARED_FONT,
+  EXTENDED_UNICODE_RANGE,
+  FONT_FILES,
+  LATIN_UNICODE_RANGE,
+  PRIMARY_ZH_ROUTES,
+} from "@/app/[locale]/fonts/font-manifest";
 import nextConfig from "@/next.config";
 
 const globals = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
@@ -115,59 +122,58 @@ describe("WiseTech design tokens", () => {
     expect(rootLayout).toContain('crossOrigin="anonymous"');
   });
 
-  it("self-hosts size-budgeted Latin, core and extended subset faces with disjoint unicode ranges", () => {
+  it("self-hosts size-budgeted Latin, route-scoped core and extended subset faces with disjoint unicode ranges", () => {
     const fontsCss = readFileSync(resolve(process.cwd(), "app/fonts.css"), "utf8");
-    const latinFontPath = resolve(process.cwd(), `public${FONT_FILES.latin}`);
-    const coreFontPath = resolve(process.cwd(), `public${FONT_FILES.core}`);
-    const extendedFontPath = resolve(process.cwd(), `public${FONT_FILES.extended}`);
     const licensePath = resolve(process.cwd(), "public/fonts/OFL-NotoSansTC.txt");
-    expect(fontsCss.match(/@font-face\s*\{/g)).toHaveLength(3);
+    const allUrls = [FONT_FILES.latin, FONT_FILES.extended, ...CORE_SHARDS.map((shard) => shard.url)];
+    expect(new Set(allUrls).size).toBe(allUrls.length);
+    expect(fontsCss.match(/@font-face\s*\{/g)).toHaveLength(allUrls.length);
     expect(fontsCss).toContain("font-family: \"Noto Sans TC\";");
     expect(fontsCss).toContain("font-weight: 100 900;");
     expect(fontsCss).toContain("font-display: swap;");
-    expect(fontsCss).toContain(`src: url("${FONT_FILES.latin}") format("woff2");`);
-    expect(fontsCss).toContain(`src: url("${FONT_FILES.core}") format("woff2");`);
-    expect(fontsCss).toContain(`src: url("${FONT_FILES.extended}") format("woff2");`);
+    for (const url of allUrls) {
+      expect(fontsCss).toContain(`src: url("${url}") format("woff2");`);
+      expect(existsSync(resolve(process.cwd(), `public${url}`))).toBe(true);
+    }
     expect(fontsCss).toContain(`unicode-range: ${LATIN_UNICODE_RANGE};`);
-    expect(fontsCss).toContain(`unicode-range: ${CORE_UNICODE_RANGE};`);
     expect(fontsCss).toContain(`unicode-range: ${EXTENDED_UNICODE_RANGE};`);
+    for (const shard of CORE_SHARDS) expect(fontsCss).toContain(`unicode-range: ${shard.unicodeRange};`);
     expect(rootLayout).toContain("FONT_FILES");
     expect(rootLayout).not.toContain("Noto_Sans_TC");
-    expect(existsSync(latinFontPath)).toBe(true);
-    expect(existsSync(coreFontPath)).toBe(true);
-    expect(existsSync(extendedFontPath)).toBe(true);
     expect(existsSync(licensePath)).toBe(true);
-    expect(statSync(latinFontPath).size).toBeGreaterThan(10 * 1024);
-    expect(statSync(coreFontPath).size).toBeGreaterThan(140 * 1024);
-    expect(statSync(extendedFontPath).size).toBeGreaterThan(250 * 1024);
-    expect(statSync(latinFontPath).size + statSync(coreFontPath).size + statSync(extendedFontPath).size).toBeLessThan(512 * 1024);
     expect(readFileSync(licensePath, "utf8")).toContain("SIL OPEN FONT LICENSE");
 
+    const latinFontPath = resolve(process.cwd(), `public${FONT_FILES.latin}`);
+    const extendedFontPath = resolve(process.cwd(), `public${FONT_FILES.extended}`);
     const latinFont = loadFont(readFileSync(latinFontPath));
-    const coreFont = loadFont(readFileSync(coreFontPath));
     const extendedFont = loadFont(readFileSync(extendedFontPath));
+    expect(statSync(latinFontPath).size).toBeGreaterThan(10 * 1024);
+    expect(statSync(extendedFontPath).size).toBeGreaterThan(250 * 1024);
     expect(latinFont.variationAxes.wght).toMatchObject({min: 100, max: 900});
-    expect(coreFont.variationAxes.wght).toMatchObject({min: 100, max: 900});
     expect(extendedFont.variationAxes.wght).toMatchObject({min: 100, max: 900});
     expect(latinFont.hasGlyphForCodePoint("A".codePointAt(0)!)).toBe(true);
     expect(latinFont.hasGlyphForCodePoint("中".codePointAt(0)!)).toBe(true);
     expect(latinFont.hasGlyphForCodePoint("大".codePointAt(0)!)).toBe(false);
-    expect(coreFont.hasGlyphForCodePoint("A".codePointAt(0)!)).toBe(false);
-    expect(coreFont.hasGlyphForCodePoint("大".codePointAt(0)!)).toBe(true);
     expect(extendedFont.hasGlyphForCodePoint("A".codePointAt(0)!)).toBe(false);
     expect(extendedFont.hasGlyphForCodePoint("好".codePointAt(0)!)).toBe(true);
 
-    const faces = [
-      {font: latinFont, range: parseUnicodeRange(LATIN_UNICODE_RANGE)},
-      {font: coreFont, range: parseUnicodeRange(CORE_UNICODE_RANGE)},
-      {font: extendedFont, range: parseUnicodeRange(EXTENDED_UNICODE_RANGE)},
+    type Face = {url: string; font: ReturnType<typeof loadFont>; range: Set<number>; routes?: readonly string[]};
+    const faces: Face[] = [
+      {url: FONT_FILES.latin, font: latinFont, range: parseUnicodeRange(LATIN_UNICODE_RANGE)},
+      {url: FONT_FILES.extended, font: extendedFont, range: parseUnicodeRange(EXTENDED_UNICODE_RANGE)},
+      ...CORE_SHARDS.map((shard) => ({
+        url: shard.url,
+        font: loadFont(readFileSync(resolve(process.cwd(), `public${shard.url}`))),
+        range: parseUnicodeRange(shard.unicodeRange),
+        routes: shard.routes,
+      })),
     ];
     const union = new Set<number>();
     let total = 0;
     for (const face of faces) {
       total += face.range.size;
       for (const codePoint of face.range) {
-        expect(union.has(codePoint)).toBe(false);
+        expect(union.has(codePoint), `overlapping unicode ranges at U+${codePoint.toString(16)}`).toBe(false);
         union.add(codePoint);
       }
     }
@@ -182,6 +188,41 @@ describe("WiseTech design tokens", () => {
       }))];
       expect(missing, `${messageFile} contains glyphs missing from the local fonts`).toEqual([]);
     }
+
+    expect([...PRIMARY_ZH_ROUTES]).toEqual(["zh", "zh/membership", "zh/events", "zh/programmes", "zh/partners"]);
+    const routeConfig = JSON.parse(readFileSync(resolve(process.cwd(), "config/noto-tc-route-codepoints.json"), "utf8")) as Record<string, string>;
+    expect(Object.keys(routeConfig).sort()).toEqual([...PRIMARY_ZH_ROUTES].sort());
+    const sharedShards = CORE_SHARDS.filter((shard) => shard.url === CORE_SHARED_FONT);
+    expect(sharedShards).toHaveLength(1);
+    expect([...sharedShards[0]!.routes].sort()).toEqual([...PRIMARY_ZH_ROUTES].sort());
+    for (const shard of CORE_SHARDS) {
+      expect(shard.routes.length).toBeGreaterThan(0);
+      expect(shard.routes.every((route) => (PRIMARY_ZH_ROUTES as readonly string[]).includes(route))).toBe(true);
+    }
+
+    const latinFace = faces[0]!;
+    const shardFaces = faces.filter((face) => face.routes);
+    const budgets: Record<string, number> = {
+      "zh": 185 * 1024,
+      "zh/membership": 164 * 1024,
+      "zh/events": 116 * 1024,
+      "zh/programmes": 92 * 1024,
+      "zh/partners": 88 * 1024,
+    };
+    for (const route of PRIMARY_ZH_ROUTES) {
+      const routeRange = parseUnicodeRange(routeConfig[route]!);
+      expect(routeRange.size).toBeGreaterThan(100);
+      const routeFaces = [latinFace, ...shardFaces.filter((face) => face.routes!.includes(route))];
+      expect(routeFaces.length - 1, `${route} downloads too many font shards`).toBeLessThanOrEqual(6);
+      for (const codePoint of routeRange) {
+        const face = routeFaces.find((candidate) => candidate.range.has(codePoint));
+        expect(face, `U+${codePoint.toString(16)} on ${route} is not served by a shard the route downloads`).toBeDefined();
+        expect(face!.font.hasGlyphForCodePoint(codePoint)).toBe(true);
+      }
+      const payload = routeFaces.reduce((sum, face) => sum + statSync(resolve(process.cwd(), `public${face.url}`)).size, 0);
+      expect(payload, `${route} font payload`).toBeLessThan(budgets[route]!);
+    }
+    expect(allUrls.reduce((sum, url) => sum + statSync(resolve(process.cwd(), `public${url}`)).size, 0)).toBeLessThan(900 * 1024);
   });
 
   it("caches content-hashed font files immutably", async () => {
