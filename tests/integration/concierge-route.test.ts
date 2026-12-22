@@ -427,6 +427,62 @@ describe("owned Concierge feedback route", () => {
     );
   });
 
+  it("returns 503 AI_DISABLED when agents are off instead of throwing on missing AI env", async () => {
+    vi.resetModules();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_URL", "https://www.hkwtia.org");
+    vi.stubEnv("AGENTS_ENABLED", "");
+    vi.stubEnv("CONCIERGE_COOKIE_SECRET", "");
+    try {
+      const route = await import("@/app/api/ai/conversations/[id]/feedback/route");
+      const response = await route.POST(new Request(
+        `https://www.hkwtia.org/api/ai/conversations/${RUN_ID}/feedback`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: "https://www.hkwtia.org",
+          },
+          body: JSON.stringify({score: 5}),
+        },
+      ), {params: Promise.resolve({id: RUN_ID})});
+
+      expect(response.status).toBe(503);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      await expect(response.json()).resolves.toEqual({error: "AI_DISABLED"});
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("returns 503 AI_CONFIGURATION_UNAVAILABLE when AI secrets are missing", async () => {
+    vi.resetModules();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_URL", "https://www.hkwtia.org");
+    vi.stubEnv("AGENTS_ENABLED", "true");
+    vi.stubEnv("CONCIERGE_COOKIE_SECRET", "");
+    try {
+      const route = await import("@/app/api/ai/conversations/[id]/feedback/route");
+      const response = await route.POST(new Request(
+        `https://www.hkwtia.org/api/ai/conversations/${RUN_ID}/feedback`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: "https://www.hkwtia.org",
+          },
+          body: JSON.stringify({score: 5}),
+        },
+      ), {params: Promise.resolve({id: RUN_ID})});
+
+      expect(response.status).toBe(503);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      await expect(response.json()).resolves.toEqual({error: "AI_CONFIGURATION_UNAVAILABLE"});
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("loads only app and AI contracts for the production feedback route", async () => {
     vi.resetModules();
     vi.stubEnv("NODE_ENV", "production");
