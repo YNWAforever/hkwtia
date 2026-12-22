@@ -4,7 +4,8 @@ import {resolve} from "node:path";
 
 import {describe, expect, it} from "vitest";
 
-import {CORE_UNICODE_RANGE, EXTENDED_UNICODE_RANGE, LATIN_UNICODE_RANGE} from "@/app/[locale]/fonts/unicode-ranges";
+import {CORE_UNICODE_RANGE, EXTENDED_UNICODE_RANGE, FONT_FILES, LATIN_UNICODE_RANGE} from "@/app/[locale]/fonts/font-manifest";
+import nextConfig from "@/next.config";
 
 const globals = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
 const tailwind = readFileSync(resolve(process.cwd(), "tailwind.config.ts"), "utf8");
@@ -103,28 +104,34 @@ describe("WiseTech design tokens", () => {
     expect(globals).not.toContain("h1, h2, h3 { font-family");
   });
 
-  it("keeps Noto Sans through next/font and does not embed Avenir", () => {
-    expect(rootLayout).toContain("next/font/google");
-    expect(rootLayout).toContain("Noto_Sans");
+  it("does not depend on remote fonts at build time or embed Avenir", () => {
+    expect(rootLayout).not.toContain("next/font/google");
+    expect(rootLayout).not.toContain("next/font/local");
+    expect(rootLayout).not.toContain("Noto_Sans_TC");
     expect(rootLayout).not.toContain("Playfair");
     expect(rootLayout).not.toMatch(/Avenir.*\.woff/i);
-    expect(rootLayout).toContain("<html className={`${notoSans.variable} ${notoSansTCLatin.variable} ${notoSansTC.variable} ${notoSansTCExtended.variable}`} lang={locale}>");
+    expect(rootLayout).toContain('import "../fonts.css"');
+    expect(rootLayout).toContain('fetchPriority="low"');
+    expect(rootLayout).toContain('crossOrigin="anonymous"');
   });
 
   it("self-hosts size-budgeted Latin, core and extended subset faces with disjoint unicode ranges", () => {
-    const latinFontPath = resolve(process.cwd(), "app/[locale]/fonts/noto-sans-tc-latin-wtia.woff2");
-    const coreFontPath = resolve(process.cwd(), "app/[locale]/fonts/noto-sans-tc-core-wtia.woff2");
-    const extendedFontPath = resolve(process.cwd(), "app/[locale]/fonts/noto-sans-tc-extended-wtia.woff2");
+    const fontsCss = readFileSync(resolve(process.cwd(), "app/fonts.css"), "utf8");
+    const latinFontPath = resolve(process.cwd(), `public${FONT_FILES.latin}`);
+    const coreFontPath = resolve(process.cwd(), `public${FONT_FILES.core}`);
+    const extendedFontPath = resolve(process.cwd(), `public${FONT_FILES.extended}`);
     const licensePath = resolve(process.cwd(), "public/fonts/OFL-NotoSansTC.txt");
-    expect(rootLayout).toContain('next/font/local');
-    expect(rootLayout).toContain('src: "./fonts/noto-sans-tc-latin-wtia.woff2"');
-    expect(rootLayout).toContain('src: "./fonts/noto-sans-tc-core-wtia.woff2"');
-    expect(rootLayout).toContain('src: "./fonts/noto-sans-tc-extended-wtia.woff2"');
-    expect(rootLayout).toContain('weight: "100 900"');
-    expect(rootLayout).toContain("preload: false");
-    expect(rootLayout).toContain(`value: "${LATIN_UNICODE_RANGE}"`);
-    expect(rootLayout).toContain(`value: "${CORE_UNICODE_RANGE}"`);
-    expect(rootLayout).toContain(`value: "${EXTENDED_UNICODE_RANGE}"`);
+    expect(fontsCss.match(/@font-face\s*\{/g)).toHaveLength(3);
+    expect(fontsCss).toContain("font-family: \"Noto Sans TC\";");
+    expect(fontsCss).toContain("font-weight: 100 900;");
+    expect(fontsCss).toContain("font-display: swap;");
+    expect(fontsCss).toContain(`src: url("${FONT_FILES.latin}") format("woff2");`);
+    expect(fontsCss).toContain(`src: url("${FONT_FILES.core}") format("woff2");`);
+    expect(fontsCss).toContain(`src: url("${FONT_FILES.extended}") format("woff2");`);
+    expect(fontsCss).toContain(`unicode-range: ${LATIN_UNICODE_RANGE};`);
+    expect(fontsCss).toContain(`unicode-range: ${CORE_UNICODE_RANGE};`);
+    expect(fontsCss).toContain(`unicode-range: ${EXTENDED_UNICODE_RANGE};`);
+    expect(rootLayout).toContain("FONT_FILES");
     expect(rootLayout).not.toContain("Noto_Sans_TC");
     expect(existsSync(latinFontPath)).toBe(true);
     expect(existsSync(coreFontPath)).toBe(true);
@@ -177,6 +184,15 @@ describe("WiseTech design tokens", () => {
     }
   });
 
+  it("caches content-hashed font files immutably", async () => {
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const fontRule = rules.find((rule) => rule.source === "/fonts/:path*");
+    expect(fontRule?.headers).toContainEqual({
+      key: "Cache-Control",
+      value: "public, max-age=31536000, immutable",
+    });
+  });
+
   it("exposes the tokens, breakpoints and families through Tailwind", () => {
     expect(tailwind).toContain('ink: "var(--wt-ink)"');
     expect(tailwind).toContain('inkSoft: "var(--wt-ink-soft)"');
@@ -193,7 +209,6 @@ describe("WiseTech design tokens", () => {
     expect(globals).toContain(`--font-sans: ${zh}`);
     expect(globals).toContain(`--font-serif: ${zh}`);
     expect(declaration("--font-sans")).toContain('"Avenir Next", Avenir');
-    expect(rootLayout).toContain('subsets: ["latin"]');
     expect(rootLayout).not.toMatch(/Avenir.*\.woff/i);
     const experience = readFileSync(resolve(process.cwd(), "app/styles/wisetech-experience.css"), "utf8");
     const chrome = readFileSync(resolve(process.cwd(), "app/styles/wisetech-chrome.css"), "utf8");

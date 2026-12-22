@@ -22,6 +22,8 @@ describe("signed ticket URL locale routing", () => {
     "/archive/photo.webp",
     "/editorial/photo.webp",
     "/files/report.pdf",
+    "/fonts/noto-sans-tc-latin.abcdef12.woff2",
+    "/fonts/OFL-NotoSansTC.txt",
     "/robots.txt",
     "/sitemap.xml",
     "/manifest.webmanifest",

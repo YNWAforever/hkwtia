@@ -1,12 +1,14 @@
 import {spawnSync} from "node:child_process";
-import {mkdirSync, readFileSync, readdirSync, writeFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync} from "node:fs";
 import {join, resolve} from "node:path";
 
 const root = process.cwd();
 const source = resolve(process.argv[2] ?? ".tmp/font-build/NotoSansTC-VF.ttf");
 const python = process.env.PYTHON ?? "python";
 const tempDirectory = resolve(root, ".tmp/font-subsets");
-const outputDirectory = resolve(root, "app/[locale]/fonts");
+const publicDirectory = resolve(root, "public/fonts");
+const manifestDirectory = resolve(root, "app/[locale]/fonts");
 
 function walk(directory) {
   const files = [];
@@ -67,7 +69,7 @@ function unicodeRange(codePoints) {
 
 function subset(name, codePoints) {
   const input = join(tempDirectory, `${name}.txt`);
-  const output = join(outputDirectory, `noto-sans-tc-${name}-wtia.woff2`);
+  const output = join(tempDirectory, `${name}.woff2`);
   writeFileSync(input, `${[...codePoints].sort((left, right) => left - right).map((codePoint) => `U+${codePoint.toString(16).toUpperCase()}`).join(",")}\n`);
   const result = spawnSync(python, [
     "-m", "fontTools.subset", source,
@@ -83,7 +85,11 @@ function subset(name, codePoints) {
     "--recommended-glyphs",
   ], {stdio: "inherit", env: process.env});
   if (result.status !== 0) process.exit(result.status ?? 1);
-  return output;
+  const contents = readFileSync(output);
+  const hash = createHash("sha256").update(contents).digest("hex").slice(0, 8);
+  const filename = `noto-sans-tc-${name}.${hash}.woff2`;
+  writeFileSync(join(publicDirectory, filename), contents);
+  return {url: `/fonts/${filename}`, range: unicodeRange(codePoints), bytes: contents.length};
 }
 
 const inventory = new Set();
@@ -107,29 +113,43 @@ if (latin.size + core.size + extended.size !== inventory.size) {
 }
 
 mkdirSync(tempDirectory, {recursive: true});
-mkdirSync(outputDirectory, {recursive: true});
-subset("latin", latin);
-subset("core", core);
-subset("extended", extended);
+mkdirSync(publicDirectory, {recursive: true});
+mkdirSync(manifestDirectory, {recursive: true});
+for (const directory of [publicDirectory, manifestDirectory]) {
+  for (const entry of readdirSync(directory)) {
+    if (entry.endsWith(".woff2")) unlinkSync(join(directory, entry));
+  }
+}
+const faces = {
+  latin: subset("latin", latin),
+  core: subset("core", core),
+  extended: subset("extended", extended),
+};
 
-const rangesModule = [
+const fontCss = Object.values(faces).map((face) => [
+  "@font-face {",
+  '  font-family: "Noto Sans TC";',
+  "  font-style: normal;",
+  "  font-weight: 100 900;",
+  "  font-display: swap;",
+  `  src: url("${face.url}") format("woff2");`,
+  `  unicode-range: ${face.range};`,
+  "}",
+].join("\n")).join("\n\n");
+writeFileSync(resolve(root, "app/fonts.css"), `${fontCss}\n`);
+
+const manifestModule = [
+  "export const FONT_FILES = {",
+  `  latin: "${faces.latin.url}",`,
+  `  core: "${faces.core.url}",`,
+  `  extended: "${faces.extended.url}",`,
+  "} as const;",
+  "",
   `export const LATIN_UNICODE_RANGE = "${unicodeRange(latin)}";`,
   `export const CORE_UNICODE_RANGE = "${unicodeRange(core)}";`,
   `export const EXTENDED_UNICODE_RANGE = "${unicodeRange(extended)}";`,
   "",
 ].join("\n");
-writeFileSync(join(outputDirectory, "unicode-ranges.ts"), rangesModule);
+writeFileSync(join(manifestDirectory, "font-manifest.ts"), manifestModule);
 
-const layoutPath = resolve(root, "app/[locale]/layout.tsx");
-const rangeValues = [unicodeRange(latin), unicodeRange(core), unicodeRange(extended)];
-let rangeIndex = 0;
-const layout = readFileSync(layoutPath, "utf8").replace(
-  /(\{prop: "unicode-range", value: ")[^"]*("\})/g,
-  (_, prefix, suffix) => `${prefix}${rangeValues[rangeIndex++]}${suffix}`,
-);
-if (rangeIndex !== rangeValues.length) {
-  throw new Error(`Expected ${rangeValues.length} unicode-range declarations in layout.tsx, found ${rangeIndex}`);
-}
-writeFileSync(layoutPath, layout);
-
-console.log(JSON.stringify({inventory: inventory.size, latin: latin.size, core: core.size, extended: extended.size, outputDirectory}));
+console.log(JSON.stringify({inventory: inventory.size, latin: latin.size, core: core.size, extended: extended.size, files: Object.fromEntries(Object.entries(faces).map(([name, face]) => [name, face.url]))}));
