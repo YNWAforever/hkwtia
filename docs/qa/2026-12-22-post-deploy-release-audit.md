@@ -79,13 +79,12 @@ All ten routes passed (assertions unchanged, 3 runs per route, median): `/zh` 91
 - `proxy.ts` keeps unknown application paths containing periods inside locale middleware while
   excluding real static asset directories (including `/fonts/`), so localized 404s render the
   recovery page instead of a false asset miss.
-- **Known residual:** `/zh/events` requests one extra 14 KB base shard
-  (`core-home-membership-programmes…woff2`) about a second into load, right after an
-  IntersectionObserver-driven layout of a `content-visibility: auto` section. Every rendered
-  glyph on the page is covered by the route font or `latin` (checked across text nodes,
-  placeholders, alt text and attributes); widening the route font range in an intercepted-CSS
-  experiment did not remove the request. The route still scores 96–98 in production with a
-  113.7 KiB cold-load font payload.
+- **Resolved follow-up:** `/zh/events` had been requesting one extra 14 KB base shard
+  (`core-home-membership-programmes…woff2`). Bisecting the face's `unicode-range` identified
+  the trigger as `年` (U+5E74): the page's `<input type="month">` filter renders the year
+  suffix in Chromium's UA shadow DOM, and `年` was missing from the events route inventory, so it
+  fell back to the base family. Adding `年` to the events route font (PR #264) removes the
+  request; `/zh/events` now loads two font files (99.8 KiB).
 
 ## Post-deploy live audit
 
@@ -116,7 +115,7 @@ re-verified for fonts, hero, sitemap/links and Lighthouse. Raw evidence remains 
   recovery, skip link, localized 404 recovery.
 - **Route fonts and hero in a real browser** (Playwright, 412px @ 1.75 DPR, final deployment):
   `/` loads 1 font (`latin`), `/zh` 2 (`latin` + `route-home`), `/zh/membership` 2,
-  `/zh/programmes` 2, `/zh/partners` 2, `/zh/events` 3 (the residual described above);
+  `/zh/programmes` 2, `/zh/partners` 2, `/zh/events` 2 after PR #264 (3 before it);
   `data-core-font` is set on `<html>` before the header, computed `h1` family is the route
   family, no failed responses or console errors. `/zh/news` keeps loading the sharded base
   family and `extended` on demand. `/` and `/zh` select the 768w AVIF hero
@@ -136,5 +135,3 @@ These are owner/provider items, not code regressions, and remain outside this li
   IDs, and live AI/Woztell features. Provider-dependent paths were therefore not exercised against
   production; mocked or isolated passes are not counted as live acceptance.
 - `/launchpad` and `/zh/launchpad` remain intentionally retired (HTTP 404 with recovery page).
-- The `/zh/events` extra base-shard request noted above is the only known remaining performance
-  anomaly; it does not affect the Lighthouse gate (production 96–98, lab 94).
