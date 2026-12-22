@@ -4,7 +4,7 @@ import {headers} from "next/headers";
 import {z} from "zod";
 
 import type {AppLocale} from "@/i18n/routing";
-import {auth} from "@/lib/auth/server";
+import {sendMagicLink} from "@/lib/auth/magic-link";
 import {checkAuthSend} from "@/lib/auth/rate-limit";
 import {appEnv} from "@/lib/config/env";
 import {allowedAdminDestination, allowedMemberDestination} from "@/lib/auth/login-destination";
@@ -77,7 +77,7 @@ async function sendValidatedLoginLink(
     : {ok: false, error: "rate_limited", retryAfterSeconds: send.retryAfterSeconds};
   const callbackURL = buildLoginCallback(appEnv().appUrl, locale, continuation, intent);
   try {
-    const result = await auth.signIn.magicLink({email, callbackURL});
+    const result = await sendMagicLink({email, callbackURL});
     if (result?.error) return {ok: false, error: "provider_error"};
   } catch {
     return {ok: false, error: "provider_error"};

@@ -3,7 +3,7 @@ import {revalidatePath} from "next/cache";
 import {unstable_rethrow} from "next/navigation";
 import {z} from "zod";
 import {requireActor} from "@/lib/auth/actor";
-import {auth} from "@/lib/auth/server";
+import {sendMagicLink} from "@/lib/auth/magic-link";
 import {appEnv} from "@/lib/config/env";
 import {localizedPath} from "@/lib/urls";
 import {previewSeatInvites, commitSeatInvites, getSeatInviteBatch, retrySeatInvites, runSeatInviteBatch, cancelPendingSeatInvites} from "@/lib/portal/seat-bulk-core";
@@ -28,7 +28,7 @@ export async function seatBulkAction(_state: SeatBulkState, form: FormData): Pro
     const view = await runSeatInviteBatch(actor, {companyId, batchId}, {deliver: async (claim) => {
       const callback = new URL(localizedPath(claim.locale, "/portal/company/seats/accept"), appUrl);
       callback.searchParams.set("token", claim.token);
-      const result = await auth.signIn.magicLink({email: claim.email, callbackURL: callback.toString()});
+      const result = await sendMagicLink({email: claim.email, callbackURL: callback.toString()});
       if (result.error) throw new Error("INVITATION_DELIVERY_UNCERTAIN");
     }});
     for (const locale of ["en", "zh-HK"]) revalidatePath(`/${locale}/portal/company/seats`);

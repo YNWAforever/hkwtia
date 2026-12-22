@@ -57,11 +57,11 @@ export function DualBrandLockup({labels, priority = false, className, surface = 
           unoptimized={surface === "navy"}
           className="h-auto w-full object-contain"
         />
-      </span>
+      </span>{" "}
       <span className="brand-copy">
-        <strong>{labels.publicName}</strong>
+        <strong>{labels.publicName}</strong>{" "}
         <small>{labels.descriptor}</small>
-      </span>
+      </span>{" "}
       {/* After the visible wordmark so the accessible name contains it (WCAG 2.5.3).
           An aria-label of only "WTIA home" dropped the descriptor. */}
       <span className="sr-only">{labels.homeLabel}</span>

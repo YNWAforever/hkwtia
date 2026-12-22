@@ -349,7 +349,12 @@ export function createWoztellBackfillPost(
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const env = aiEnv();
+  let env: ReturnType<typeof aiEnv> | null = null;
+  try {
+    env = aiEnv();
+  } catch {
+    env = null;
+  }
   const store = createPostgresWoztellStore();
   const profileResolver = createWoztellProfileResolverRepository();
   // A credential-free adapter, on purpose. The backfill needs `normalizeInbound`
@@ -364,12 +369,15 @@ export async function POST(request: Request): Promise<Response> {
       return await requireAdminActor();
     },
     expectedOrigin: () => appEnv().appUrl,
-    openApiToken: () => env.woztellOpenApiToken,
-    openApiChannelId: () => env.woztellChannelId,
+    openApiToken: () => env?.woztellOpenApiToken,
+    openApiChannelId: () => env?.woztellChannelId,
     createClient: (credentials) => createWoztellOpenApiClient(credentials),
     channel,
     resolveProfile: profileResolver.resolveProfile,
-    anonymousOwnerHash: (sender) => woztellAnonymousOwnerHash(env, sender),
+    anonymousOwnerHash: (sender) => {
+      if (!env) throw new Error("BACKFILL_NOT_CONFIGURED");
+      return woztellAnonymousOwnerHash(env, sender);
+    },
     async recordContact(input) {
       const contact = await contactsRepository.upsertFromWhatsApp(
         // A distinct source from the webhook's `"whatsapp"`. `upsertFromWhatsApp`
@@ -401,7 +409,7 @@ export async function POST(request: Request): Promise<Response> {
         // The channel is the thing imported FROM, and the only stable identity a
         // run has: there is no row in this database that a backfill is "of".
         targetType: "woztell_channel",
-        targetId: env.woztellChannelId ?? "",
+        targetId: env?.woztellChannelId ?? "",
         metadata: {...record},
       });
     },

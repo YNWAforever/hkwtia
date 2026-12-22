@@ -1,7 +1,7 @@
 "use server";
 import {revalidatePath} from "next/cache";
 import {requireActor} from "@/lib/auth/actor";
-import {auth} from "@/lib/auth/server";
+import {sendMagicLink} from "@/lib/auth/magic-link";
 import {appEnv} from "@/lib/config/env";
 import {localizedPath} from "@/lib/urls";
 import {runSeatMutation, seatMutationRepositories} from "@/lib/portal/seat-mutation-core";
@@ -20,7 +20,7 @@ export async function inviteSeatAction(_state: SeatActionState, form: FormData):
     deliver: async (invitation, locale) => {
       const url = new URL(localizedPath(locale, "/portal/company/seats/accept"), appUrl);
       url.searchParams.set("token", invitation.token);
-      const delivery = await auth.signIn.magicLink({email: invitation.invitedEmail, callbackURL: url.toString()});
+      const delivery = await sendMagicLink({email: invitation.invitedEmail, callbackURL: url.toString()});
       if (delivery.error) throw new Error("INVITATION_DELIVERY_UNCERTAIN");
     },
   });

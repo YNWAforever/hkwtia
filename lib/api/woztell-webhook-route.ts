@@ -80,8 +80,17 @@ export function createProductionWoztellWebhookPostHandler(
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const env = aiEnv();
-  const runtimeEnv = {...env, ...appEnv()};
+  let env: ReturnType<typeof aiEnv>;
+  let runtimeEnv: ReturnType<typeof aiEnv> & ReturnType<typeof appEnv>;
+  try {
+    env = aiEnv();
+    runtimeEnv = {...env, ...appEnv()};
+  } catch {
+    return Response.json({error: "WEBHOOK_NOT_CONFIGURED"}, {
+      status: 503,
+      headers: {"cache-control": "no-store"},
+    });
+  }
   const channel = createWoztellAdapter({
     // The three conditional spreads that used to be written out here now live in
     // lib/ai/woztell-credentials.ts, because C-2's reply lane is a third

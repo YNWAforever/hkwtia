@@ -281,6 +281,23 @@ describe("WOZTELL webhook route", () => {
     expect(BODY).not.toContain("WOZTELL_CHANNEL_ID");
   });
 
+  it("returns 503 instead of a runtime exception when the webhook is not configured", async () => {
+    vi.resetModules();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("CONCIERGE_COOKIE_SECRET", "");
+    vi.stubEnv("APP_URL", "https://www.hkwtia.org");
+    try {
+      const route = await import("@/app/api/webhooks/woztell/route");
+      const response = await route.POST(request(BODY, signature(BODY)));
+
+      expect(response.status).toBe(503);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      await expect(response.json()).resolves.toEqual({error: "WEBHOOK_NOT_CONFIGURED"});
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("loads only app and AI contracts for the production WOZTELL route", async () => {
     vi.resetModules();
     vi.stubEnv("NODE_ENV", "production");

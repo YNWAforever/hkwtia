@@ -604,6 +604,55 @@ describe("WOZTELL history backfill route (C-3 Task 11)", () => {
   });
 });
 
+describe("production WOZTELL backfill route wrapper", () => {
+  async function importRoute(requireAdminActor: () => Promise<Actor>) {
+    vi.resetModules();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_URL", APP_ORIGIN);
+    vi.stubEnv("CONCIERGE_COOKIE_SECRET", "");
+    vi.doMock("@/lib/auth/actor", async () => {
+      const actual = await vi.importActual<typeof import("@/lib/auth/actor")>("@/lib/auth/actor");
+      return {...actual, requireAdminActor};
+    });
+    return import("@/app/api/admin/woztell/backfill/route");
+  }
+
+  function request(origin: string | null = APP_ORIGIN) {
+    const headers = new Headers({"content-type": "application/json"});
+    if (origin !== null) headers.set("origin", origin);
+    return new Request(`${APP_ORIGIN}/api/admin/woztell/backfill`, {
+      method: "POST",
+      headers,
+      body: "{}",
+    });
+  }
+
+  it("keeps the unauthenticated 404 ahead of missing AI configuration", async () => {
+    try {
+      const route = await importRoute(async () => {
+        throw new Error("UNAUTHORIZED");
+      });
+      const response = await route.POST(request());
+      expect(response.status).toBe(404);
+    } finally {
+      vi.doUnmock("@/lib/auth/actor");
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("returns BACKFILL_NOT_CONFIGURED for an authorised caller when AI configuration is absent", async () => {
+    try {
+      const route = await importRoute(async () => ADMIN);
+      const response = await route.POST(request());
+      expect(response.status).toBe(503);
+      expect(await jsonBody(response)).toEqual({error: "BACKFILL_NOT_CONFIGURED"});
+    } finally {
+      vi.doUnmock("@/lib/auth/actor");
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
 describe("WOZTELL history entry mapping (C-3, plan O-2)", () => {
   it("produces the pre-Phase-C inbound envelope so there is exactly one normaliser", () => {
     expect(historyEntryToWebhookEnvelope(historyEntry({memberId: "member-9001"}))).toEqual({
