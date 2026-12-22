@@ -4,7 +4,7 @@ import {NextIntlClientProvider} from "next-intl";
 import {Children, type ReactElement, type ReactNode} from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
-import {FONT_FILES} from "@/app/[locale]/fonts/font-manifest";
+import {FONT_FILES, PRIMARY_ZH_ROUTES} from "@/app/[locale]/fonts/font-manifest";
 
 const state = vi.hoisted(() => ({locale: "en", unauthorized: false, getMessages: vi.fn()}));
 vi.mock("next-intl/server", () => ({
@@ -69,7 +69,8 @@ describe("client translation payload boundaries", () => {
   ] as const)("preloads the needed %s font subsets at low priority", async (locale, expected) => {
     const tree = await LocaleLayout({children: <p>Public content</p>, params: Promise.resolve({locale})});
     const body = tree.props.children as ReactElement<{children: ReactNode}>;
-    const links = Children.toArray(body.props.children).filter(
+    const children = Children.toArray(body.props.children);
+    const links = children.filter(
       (child): child is ReactElement<{rel: string; as: string; type: string; href: string; crossOrigin: string; fetchPriority: string}> =>
         typeof child === "object" && child !== null && "type" in child && (child as ReactElement).type === "link",
     );
@@ -80,6 +81,18 @@ describe("client translation payload boundaries", () => {
       expect(link.props.type).toBe("font/woff2");
       expect(link.props.crossOrigin).toBe("anonymous");
       expect(link.props.fetchPriority).toBe("low");
+    }
+    const scripts = children.filter(
+      (child): child is ReactElement<{dangerouslySetInnerHTML: {__html: string}}> =>
+        typeof child === "object" && child !== null && "type" in child && (child as ReactElement).type === "script",
+    );
+    if (locale === "zh-HK") {
+      expect(scripts).toHaveLength(1);
+      const html = scripts[0]!.props.dangerouslySetInnerHTML.__html;
+      expect(html).toContain("data-core-font");
+      for (const route of PRIMARY_ZH_ROUTES) expect(html).toContain(`"/${route}":"${route}"`);
+    } else {
+      expect(scripts).toHaveLength(0);
     }
   });
 

@@ -147,7 +147,7 @@ describe("WiseTech design tokens", () => {
     for (const font of ROUTE_FONTS) {
       expect(fontsCss).toContain(`font-family: "${font.family}";`);
       expect(fontsCss).toContain(`unicode-range: ${font.unicodeRange};`);
-      expect(fontsCss).toContain(`html[lang="zh-HK"]:has([data-core-font="${font.route}"])`);
+      expect(fontsCss).toContain(`html[lang="zh-HK"][data-core-font="${font.route}"]`);
       expect(fontsCss).toContain(`--font-sans: "${font.family}", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;`);
       expect(fontsCss).toContain(`--font-serif: "${font.family}", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;`);
       expect(fontsCss).toContain(`--font-display-zh: "${font.family}", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;`);

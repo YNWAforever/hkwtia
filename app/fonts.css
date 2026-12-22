@@ -151,31 +151,31 @@
   unicode-range: U+3001-3002,U+4E00,U+4E0A,U+4E16,U+4E3B,U+4E92,U+4E9E,U+4EBA,U+4EE3,U+4EE5,U+4F01,U+4F30,U+4F34,U+4F5C,U+4F60,U+4FC2,U+4FEE,U+500B,U+5011,U+50B3,U+5165,U+5167,U+518D,U+51FA,U+5206,U+5217,U+521D,U+524D,U+5275,U+5283,U+52A0,U+52D5,U+5340,U+53CA,U+53F2,U+5408,U+540D,U+5426,U+54E1,U+554F,U+555F,U+55AE,U+5718,U+57DF,U+5831,U+58EB,U+5925,U+5927,U+59D4,U+5A92,U+5BB9,U+5BDF,U+5C08,U+5C1A,U+5C55,U+5DE5,U+5E2D,U+5EA6,U+5F71,U+5F8C,U+606F,U+614B,U+6167,U+6211,U+6216,U+6240,U+6301,U+63A2,U+63DB,U+641C,U+64CD,U+652F,U+65B0,U+65BC,U+660E,U+662F,U+6642,U+667A,U+66AB,U+6700,U+6709,U+672A,U+67E5,U+696D,U+69CB,U+6A5F,U+6B0A,U+6B21,U+6B63,U+6B77,U+6CD5,U+6D1E,U+6D32,U+6D3B,U+6D3D,U+6D88,U+6E20,U+71DF,U+7248,U+734E,U+73FE,U+751F,U+754C,U+767B-767C,U+7684,U+76EE,U+7891,U+78BA,U+793A,U+793E,U+79C1,U+7A0D,U+7CFB,U+7D22,U+7D30,U+7D61,U+7D71,U+7E3D,U+7E6B,U+7F6E,U+7FA4,U+806F,U+8072,U+8077,U+80FD,U+81F3,U+8207,U+8868,U+8981,U+89BD,U+8A08,U+8A0A,U+8A55,U+8A62,U+8A66,U+8A71,U+8A8D,U+8AA4,U+8AC7,U+8ACB,U+8B58,U+8CC7,U+8DF3,U+8F09,U+8F2A,U+900F,U+9023,U+904B,U+9053,U+9304,U+932F,U+9589,U+95DC,U+968A,U+969C,U+96B1,U+9762,U+97FF,U+9801,U+985E,U+986F,U+9996,U+9AD4,U+FF08-FF09,U+FF0C,U+FF1A,U+FF1F,U+FF5C;
 }
 
-html[lang="zh-HK"]:has([data-core-font="zh"]) {
+html[lang="zh-HK"][data-core-font="zh"] {
   --font-sans: "Noto Sans TC Home", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-serif: "Noto Sans TC Home", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-display-zh: "Noto Sans TC Home", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
-html[lang="zh-HK"]:has([data-core-font="zh/membership"]) {
+html[lang="zh-HK"][data-core-font="zh/membership"] {
   --font-sans: "Noto Sans TC Membership", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-serif: "Noto Sans TC Membership", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-display-zh: "Noto Sans TC Membership", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
-html[lang="zh-HK"]:has([data-core-font="zh/events"]) {
+html[lang="zh-HK"][data-core-font="zh/events"] {
   --font-sans: "Noto Sans TC Events", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-serif: "Noto Sans TC Events", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-display-zh: "Noto Sans TC Events", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
-html[lang="zh-HK"]:has([data-core-font="zh/programmes"]) {
+html[lang="zh-HK"][data-core-font="zh/programmes"] {
   --font-sans: "Noto Sans TC Programmes", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-serif: "Noto Sans TC Programmes", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-display-zh: "Noto Sans TC Programmes", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
-html[lang="zh-HK"]:has([data-core-font="zh/partners"]) {
+html[lang="zh-HK"][data-core-font="zh/partners"] {
   --font-sans: "Noto Sans TC Partners", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-serif: "Noto Sans TC Partners", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-display-zh: "Noto Sans TC Partners", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;

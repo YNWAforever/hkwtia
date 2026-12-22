@@ -238,7 +238,7 @@ const fontCss = faceEntries.map((face) => fontFaceCss("Noto Sans TC", face.url, 
 const routeFontCss = routeFonts.map((font) => fontFaceCss(font.family, font.url, font.range)).join("\n\n");
 const zhFallbackStack = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
 const routeOverrideCss = routeFonts.map((font) => [
-  `html[lang="zh-HK"]:has([data-core-font="${font.route}"]) {`,
+  `html[lang="zh-HK"][data-core-font="${font.route}"] {`,
   `  --font-sans: "${font.family}", ${zhFallbackStack};`,
   `  --font-serif: "${font.family}", ${zhFallbackStack};`,
   `  --font-display-zh: "${font.family}", ${zhFallbackStack};`,
