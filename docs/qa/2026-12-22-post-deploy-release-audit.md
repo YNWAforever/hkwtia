@@ -15,7 +15,8 @@ Lighthouse gate, and the post-deploy HTTP and browser re-audit.
 | #262 | fix: set the route font attribute before the header parses | `7ca1df4a` (`6ce293ba`) | `dpl_BCqWo9h1NVowJCqYA9uRUfzPxjid`, promoted from preview `dpl_ATcEDM835tTXxwcnS9YkyMbornmJ` (verified production at report time) |
 | #264 | fix: cover the events month-input year glyph in the route font | `1c99fecb` (`38dda87c`) | `dpl_9FVDmoUH45YbWtZYXQxHYkKVScGd`, promoted from preview `dpl_CuL1xLVSbgbFwdb2xXAq7fiXrJVz` (production until PR #265) |
 | #265 | fix: degrade checkout gracefully when Stripe rejects a session; pin the recovery notice and correct audit medians | `4a8b05eb` (`8c4104b2`, `d8be4179`) | `dpl_7nZmGGhL2SHcTwxKTMSS3npUxqFM`, promoted from main preview `dpl_8zZ7J2t46yiKuy6EyCp78H79CqVK` (production until PR #267) |
-| #267 | fix: return 503 when disabled provider routes are unconfigured; keep backfill authorisation ahead of provider env | `ba87223f` (`8dd09cf6`, `486cb4af`) | `dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`, promoted from main preview `dpl_skZezdo7hf8YDAkcFkkc5vMuiKPb` (current production) |
+| #267 | fix: return 503 when disabled provider routes are unconfigured; keep backfill authorisation ahead of provider env | `ba87223f` (`8dd09cf6`, `486cb4af`) | `dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`, promoted from main preview `dpl_skZezdo7hf8YDAkcFkkc5vMuiKPb` (production until PR #268) |
+| #268 | fix: update vulnerable auth and email dependencies; align accessible names | `59361bef` (`322d7391`, `1931870e`) | `dpl_6K8Fi1yWKgZBkc7oAjyDCWPfj9nn`, promoted from main preview `dpl_CgXSajnetVYswQnBoxx9mD6kpGXb` (current production) |
 
 Each promotion used `vercel promote <main-preview> --scope ynwaforevers-projects`; after the
 alias flipped, `https://hkwtia.vercel.app` was verified to serve the promoted build (HTML preloads,
@@ -28,7 +29,12 @@ main CI run [51159244213](https://github.com/YNWAforever/hkwtia/actions/runs/511
 passed all jobs before its exact main preview
 (`dpl_skZezdo7hf8YDAkcFkkc5vMuiKPb`, `https://hkwtia-dmwiiylkd-ynwaforevers-projects.vercel.app`)
 was promoted to production `dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`
-(`https://hkwtia-3upecgo7y-ynwaforevers-projects.vercel.app`). No production database, secret, or
+(`https://hkwtia-3upecgo7y-ynwaforevers-projects.vercel.app`). PR #268's main CI run
+[51178223682](https://github.com/YNWAforever/hkwtia/actions/runs/51178223682) passed all
+jobs before its exact main preview
+(`dpl_CgXSajnetVYswQnBoxx9mD6kpGXb`, `https://hkwtia-kf0m2r9g5-ynwaforevers-projects.vercel.app`)
+was promoted to production `dpl_6K8Fi1yWKgZBkc7oAjyDCWPfj9nn`
+(`https://hkwtia-frkg85krf-ynwaforevers-projects.vercel.app`). No production database, secret, or
 provider configuration was changed by this work.
 
 ## Performance: Lighthouse gate
@@ -248,7 +254,7 @@ Raw evidence is in the ignored `.tmp/postdeploy-265-20261222/` directory.
   `/portal` localized gates redirect 307 to localized login pages, and all four login pages
   return 200 with one form, one `h1` and the Google control.
 
-## Final post-deploy live audit (PR #267, deployment `dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`)
+## Post-deploy live audit (PR #267, deployment `dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`)
 
 The final production deployment `dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`
 (`https://hkwtia-3upecgo7y-ynwaforevers-projects.vercel.app`), promoted from the CI-verified main
@@ -293,9 +299,50 @@ promotion. `https://hkwtia.vercel.app` returned 200 with
   unchanged from the PR #265 read-back (Neon Auth healthy, Stripe 401 `api_key_expired`,
   Resend/Turnstile/cron/AI/Woztell missing).
 
+## Final post-deploy audit (PR #268, deployment `dpl_6K8Fi1yWKgZBkc7oAjyDCWPfj9nn`)
+
+After PR #267, the documentation PR's CI dependency check reported newly published high-severity
+advisories affecting the Better Auth and React Email dependency trees. PR #268 updates
+Better Auth, its core and Passkey packages to 1.7.16, Better Call to 1.4.5, React Email Render
+to 2.3.2, domutils to 4.1.2, and the test environment to jsdom 27.4.0 with patched parse5
+and ws. The Neon Auth magic-link calls share a compatibility helper backed by a runtime SDK
+test. The footer enquiry heading, brand link and company billing controls now have consistently
+spaced, descriptive accessible names.
+
+Both PR and merged-main CI passed, including both test shards, worker tests, typecheck, lint,
+the production build, string audit and the production dependency gate. The latter passed
+with zero high or critical findings (five moderate advisories remained at check time).
+The local production build also generated all 306 static pages after setting a valid local
+site URL.
+
+Production was promoted at 21:53 UTC and the public alias was subsequently confirmed serving
+`dpl_6K8Fi1yWKgZBkc7oAjyDCWPfj9nn`. The following checks ran after that promotion, with evidence in
+the ignored `.tmp/postdeploy-268-20261222/` directory.
+
+- **HTTP and public navigation** (21:57:45 UTC): 170/170 sitemap URLs returned 200 and
+  216 internal links had zero failures, with four intentional link redirects.
+- **Chromium accessibility and layout** (22:03:25 UTC): 172 pages, including the two retired
+  routes with their intended 404 recovery. All 224 axe scans reported zero WCAG 2.2 A/AA
+  violations. No overflow, broken images, missing alt attributes or incorrect heading counts.
+- **Interactive public journeys:** all 12 existing browser journeys passed.
+- **Cross-browser smoke:** Firefox and WebKit each returned 200 on the 28 active routes
+  and 404 on the two retired routes. WebKit reported 33 cancelled requests on 22 pages and
+  two known prefetch-related page errors. No active page failed navigation.
+- **Font and image delivery:** the five primary Chinese pages each loaded two font files;
+  the English home loaded one. Both homepages selected the 768w AVIF hero. R2 delivered
+  the two sampled PNG images and resized WebP successfully.
+- **Hosted authentication:** both localized admin and member login surfaces returned 200.
+  The application auth proxy returned 200 for its health and anonymous session routes.
+  Authenticated session exchanges and write operations await dedicated production test
+  identities.
+
+- **Lighthouse:** the production performance workflow
+  [51182023286](https://github.com/YNWAforever/hkwtia/actions/runs/51182023286) ran from
+  main `59361bef` after the PR #268 promotion and passed the existing ten-route gate.
+
 ## Remaining production configuration and acceptance gaps
 
-These are owner/provider items, not code regressions, and remain outside this live pass:
+These provider dependencies and authenticated acceptance scenarios remain open:
 
 - **Stripe is blocked** by an expired test-mode secret key (`api_key_expired`); the owner must
   replace `STRIPE_SECRET_KEY` (and the publishable keys) with live keys, confirm the live
@@ -306,7 +353,7 @@ These are owner/provider items, not code regressions, and remain outside this li
   IDs, and live AI/Woztell features. Provider-dependent paths were therefore not exercised against
   production; mocked or isolated passes are not counted as live acceptance.
 - **Cloudflare account read-back:** R2 bucket listing and live `/api/media` delivery confirm R2
-  read capability. The only HKWTIA Worker is a stale `hkwtia-m3-preview` deployment last changed
+  read capability. The known HKWTIA Worker is a stale `hkwtia-m3-preview` deployment last changed
   on 2026-07-26 with `APP_URL` and `CRON_SECRET` secrets; no HKWTIA queues exist, and production
   has no `CRON_SECRET`. Do not reuse that preview Worker for production; deploy the current
   Worker and web cron secret together, then verify schedules and queue health. The only
