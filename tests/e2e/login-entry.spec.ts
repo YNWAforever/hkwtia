@@ -26,6 +26,35 @@ for (const locale of [
 test("anonymous admin deep link opens staff login and preserves the allowed filter", async ({page}) => {
   await page.goto("/zh/admin/members?q=Acme&status=active");
   await expect(page).toHaveURL(/\/zh\/admin-login\?next=/);
-  await expect(page.getByRole("heading", {name: /staff|職員/i})).toBeVisible();
+  await expect(page.getByRole("heading", {level: 1, name: /Staff sign in|職員登入/i})).toBeVisible();
   expect(new URL(page.url()).searchParams.get("next")).toBe("/admin/members?q=Acme&status=active");
 });
+
+for (const {start, destination, language, switchLabel, heading} of [
+  {start: "", destination: "/zh", language: "zh-HK", switchLabel: /Switch to Chinese/, heading: "職員登入"},
+  {start: "/zh", destination: "", language: "en", switchLabel: /Switch to English/, heading: "Staff sign in"},
+] as const) {
+  test(`mobile staff sign-in keeps the member search when switching to ${language}`, async ({page}) => {
+    await page.setViewportSize({width: 375, height: 812});
+    await page.goto(`${start}/admin/members?q=Acme%20Labs&status=active`);
+    const languageButton = page.getByRole("button", {name: switchLabel});
+    await expect(languageButton).toBeEnabled();
+    await languageButton.press("Enter");
+    await expect(page.getByRole("heading", {level: 1, name: heading, exact: true})).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+    const login = new URL(page.url());
+    expect(login.pathname).toBe(`${destination}/admin-login`);
+    const next = new URL(login.searchParams.get("next") ?? "", login.origin);
+    expect(next.pathname).toBe("/admin/members");
+    expect(next.searchParams.get("q")).toBe("Acme Labs");
+    expect(next.searchParams.get("status")).toBe("active");
+
+    const email = page.getByRole("textbox");
+    await email.fill("invalid-address");
+    await email.press("Enter");
+    await expect(email).toBeFocused();
+    await expect(email).toHaveJSProperty("willValidate", true);
+    expect(await email.evaluate((field: HTMLInputElement) => field.validity.typeMismatch)).toBe(true);
+    await expect(page).toHaveURL(login.href);
+  });
+}

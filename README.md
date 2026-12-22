@@ -5,7 +5,7 @@ The WTIA public platform is a bilingual Next.js App Router site for the Hong Kon
 ## Requirements
 
 - Node.js 20+ and npm for the Next.js application
-- Node.js 22+ for tooling in `workers/` (required by Wrangler 4.114.0)
+- Node.js 22.19+ for tooling in `workers/` (required by Wrangler 4.176.2)
 - A copy of `.env.example` saved as `.env.local` for local overrides (public M0 pages can run with only `NEXT_PUBLIC_SITE_URL`; M1 database/auth/billing flows require the corresponding server variables)
 
 ```sh
@@ -32,7 +32,8 @@ Open `http://localhost:3000/` or `http://localhost:3000/zh`.
 | `npm run build` | Create the production build |
 | `npm run test:lighthouse` | Run Lighthouse CI on the ten URLs in `lighthouserc.js`: `/`, `/membership`, `/events`, `/programmes`, `/partners`, each in both locales |
 | `npm run db:migrate` | Apply Drizzle migrations from `drizzle/` using `DATABASE_URL` |
-| `npm run db:seed` | Idempotently seed the M1 plans and deterministic M2 CRM demo data |
+| `npm run db:seed` | Idempotently seed the four M1 membership plans |
+| `npm run db:seed:demo` | With `DEMO_ACCEPTANCE_SEED=true`, seed the guarded deterministic M2 CRM demo data |
 | `npm run db:seed:m1` / `npm run db:seed:m2` | Run one seed layer directly |
 | `npm run db:seed:m3` | Reconcile the deterministic M3 acceptance fixture using explicit `DATABASE_URL` and `M3_SEED_NOW` |
 | `npm run db:seed:m4a` | Replace the scoped M4A KB namespace and reconcile the fixed isolated acceptance fixture |

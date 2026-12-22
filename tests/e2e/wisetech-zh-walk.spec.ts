@@ -19,7 +19,10 @@ const namespaces = Object.keys(
 const rawKey = buildRawMessageKeyPattern(namespaces);
 
 test.describe("zh-HK walk", () => {
-  for (const route of publicRoutes) {
+  // These routes remain in publicRoutes for the announcement-href validator, but
+  // deliberately return 404 and are covered as hidden routes by the route matrix.
+  const hiddenRoutes = new Set(["/launchpad", "/ai-ops"]);
+  for (const route of publicRoutes.filter((value) => !hiddenRoutes.has(value))) {
     const zhPath = route === "/" ? "/zh" : `/zh${route}`;
     // `/join` is the one public route served by the `(join)` route group, whose layout renders
     // its own <main> without the `main-content` id that the landmark contract pins on the public

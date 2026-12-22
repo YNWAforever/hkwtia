@@ -26,6 +26,8 @@ jobs:
       - run: npm ls --package-lock-only @neondatabase/auth @neondatabase/auth-ui better-auth better-call
         timeout-minutes: 1
       - run: npm run audit:strings
+      - name: Collect Playwright tests without credentials or a browser
+        run: npm run test:e2e -- --list
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build

@@ -32,6 +32,7 @@ playwright-report/
 # Lighthouse CI saves every report here before uploading; a cookie run's reports embed the session cookie
 .lighthouseci/
 .vercel
+.wrangler/
 
 .legacy-capture/
 

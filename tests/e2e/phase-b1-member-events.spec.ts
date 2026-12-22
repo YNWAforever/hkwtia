@@ -156,6 +156,7 @@ test.describe("member publishing, staff approval and the public event", () => {
       await page.fill("input[name=titleEn]", title);
       await page.fill("textarea[name=descriptionEn]", "Playwright acceptance event");
       await page.fill("input[name=startsAt]", "2031-01-15T10:00");
+      await page.fill("input[name=tags]", slug);
       // Capacity is deliberately left blank: an uncapped event makes the guest RSVP at the end of
       // this walk deterministically `registered` rather than `waitlist`.
       // Two submit buttons post `intent=draft|submit` from the same form; the bundle names them.
@@ -199,6 +200,12 @@ test.describe("member publishing, staff approval and the public event", () => {
       // is the approve → published → public composition (the repository transition, the public
       // projection and the card), not the cache invalidation the action also performs.
       await page.goto(`${prefix}/events`);
+      // Repeated acceptance runs accumulate future fixtures on the same target.
+      // The event carries this run's unique slug as a tag, so filter to it rather
+      // than assuming the newest fixture remains on the unfiltered first page.
+      await page.locator("form.event-filter-panel input[name=tag]").fill(slug);
+      await page.locator("form.event-filter-panel").getByRole("button", {name: copy.Events.filters.apply}).click();
+      await expect(page).toHaveURL(new RegExp(`tag=${slug}`));
       await expect(page.locator(".event-library").getByRole("link", {name: title})).toBeVisible();
 
       const afterApproval = await page.goto(`${prefix}/events/${slug}`);

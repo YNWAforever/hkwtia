@@ -359,7 +359,7 @@ export function ApplicationCaseForm({
           <select
             aria-label={labels.owner}
             name="ownerProfileId"
-            className="min-h-11 rounded-md border bg-background px-3"
+            className="min-h-11 w-full min-w-0 rounded-md border bg-background px-3"
             defaultValue={record.ownerProfileId ?? ""}
           >
             <option value="">{labels.unassigned}</option>
@@ -377,7 +377,7 @@ export function ApplicationCaseForm({
             name="dueAt"
             type="datetime-local"
             defaultValue={dueValue}
-            className="min-h-11 min-w-0 rounded-md border bg-background px-3"
+            className="min-h-11 w-full min-w-0 rounded-md border bg-background px-3"
           />
         </label>
       </div>
@@ -407,7 +407,7 @@ export function ApplicationCaseForm({
         <select
           aria-label={labels.nextAction}
           name="nextActionCode"
-          className="min-h-11 rounded-md border bg-background px-3"
+          className="min-h-11 w-full min-w-0 rounded-md border bg-background px-3"
           value={nextAction}
           onChange={(event) => setNextAction(event.target.value)}
         >
@@ -428,7 +428,7 @@ export function ApplicationCaseForm({
           maxLength={1000}
           required
           rows={3}
-          className="rounded-md border bg-background p-3"
+          className="w-full min-w-0 rounded-md border bg-background p-3"
         />
       </label>
       {staleCase && !pending && state.status !== "conflict" && state.status !== "unknown" ? (

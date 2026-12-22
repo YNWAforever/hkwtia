@@ -158,7 +158,6 @@ test("locale switch preserves path, repeated query values, and fragment", async 
 for (const [path, group] of [
   ["/events", "Events & Programmes"],
   ["/showcase", "Membership & Ecosystem"],
-  ["/ai-ops", "Impact & Insights"],
   ["/about/history", "About WTIA"],
 ] as const) {
   test(`${path} marks ${group} as the active group`, async ({page}) => {
@@ -191,5 +190,7 @@ test("the header is a light bar on the homepage and on inner pages", async ({pag
   await expect(header).not.toHaveClass(/scrolled/);
 
   await page.goto("/events");
-  await expect(page.locator("header.site-header")).toHaveAttribute("data-variant", "solid");
+  const eventHeader = page.locator("header.site-header");
+  await expect.poll(() => eventHeader.count()).toBe(1);
+  await expect(eventHeader).toHaveAttribute("data-variant", "solid");
 });

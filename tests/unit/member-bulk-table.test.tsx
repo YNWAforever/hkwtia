@@ -14,6 +14,14 @@ const selectionLabels = {page: "Select this page", all: "Select all {count} matc
 const defaultBatchLabels = {preview: "Preview correction", reason: "Reason", language: "Language", english: "English", chinese: "Chinese", error: "Could not prepare batch"};
 
 describe("member page selection", () => {
+  it("exposes the horizontally scrollable member table as a named keyboard region", () => {
+    sessionStorage.clear();
+    render(<MemberBulkTable availableOperations={["profile_patch"]} batchLabels={defaultBatchLabels} locale="en" items={[member("a", "Ada")]} totalMatching={1} labels={labels} selectionLabels={selectionLabels} selectionKey="active" rowHrefs={{a: "/admin/members/a"}} previousHref={null} nextHref={null}/>);
+    const region = screen.getByRole("region", {name: "Members"});
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(region).toHaveClass("admin-table-scroll", "overflow-x-auto");
+  });
+
   it("retains a page selection across pagination and clears it when filters change", () => {
     sessionStorage.clear();
     const first = render(<MemberBulkTable availableOperations={["profile_patch"]} batchLabels={defaultBatchLabels} locale="en" items={[member("a", "Ada")]} totalMatching={10} labels={labels} selectionLabels={selectionLabels} selectionKey="active" rowHrefs={{a: "/admin/members/a"}} previousHref={null} nextHref={"/admin/members?cursor=next"}/>);

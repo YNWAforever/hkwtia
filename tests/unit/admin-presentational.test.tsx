@@ -61,6 +61,7 @@ describe("admin presentation", () => {
     expect(html).not.toContain("status=past_due");
     expect(html).not.toContain("scoreMax=");
     expect(html).not.toContain("renewalWithinDays=");
+    expect(html).toContain(`role="region" aria-label="${labels.caption}" tabindex="0"`);
   });
 
   it.each([en.Admin, zh.Admin])("renders one page heading, an accessible nav, a table caption, and translated empty state", (labels) => {

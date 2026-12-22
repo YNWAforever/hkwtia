@@ -45,7 +45,7 @@ const homeCases = [
     imageAlt: homeMessage("en", "hero.slides.startupGroup"),
     findEventAction: homeMessage("en", "hero.actions.findEvent"),
     joinAction: homeMessage("en", "hero.actions.join"),
-    membersAction: homeMessage("en", "hero.actions.members"),
+    findRouteAction: homeMessage("en", "hero.actions.findRoute"),
     discoverAction: homeMessage("en", "hero.discover"),
     concierge: conciergeLauncher("en"),
   },
@@ -55,7 +55,7 @@ const homeCases = [
     imageAlt: homeMessage("zh-HK", "hero.slides.startupGroup"),
     findEventAction: homeMessage("zh-HK", "hero.actions.findEvent"),
     joinAction: homeMessage("zh-HK", "hero.actions.join"),
-    membersAction: homeMessage("zh-HK", "hero.actions.members"),
+    findRouteAction: homeMessage("zh-HK", "hero.actions.findRoute"),
     discoverAction: homeMessage("zh-HK", "hero.discover"),
     concierge: conciergeLauncher("zh-HK"),
   },
@@ -102,9 +102,9 @@ for (const homeCase of homeCases) {
       has: page.getByRole("heading", {level: 1, name: homeCase.h1}),
     }).first();
     await expect(hero.getByRole("img", {name: homeCase.imageAlt})).toBeVisible();
+    await expect(hero.getByRole("link", {name: homeCase.findRouteAction})).toHaveAttribute("href", "#pathways");
     await expect(hero.getByRole("link", {name: homeCase.findEventAction})).toBeVisible();
     await expect(hero.getByRole("link", {name: homeCase.joinAction})).toBeVisible();
-    await expect(hero.getByRole("link", {name: homeCase.membersAction})).toBeVisible();
     await expect(hero.getByRole("link", {name: homeCase.discoverAction})).toHaveAttribute("href", "#home-discover");
   });
 

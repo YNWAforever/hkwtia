@@ -45,7 +45,8 @@ for (const prefix of ['', '/zh']) {
 
     await page.emulateMedia({media: 'print'});
     const sections = page.locator('main > section');
-    expect(await sections.count()).toBeGreaterThanOrEqual(5);
+    // The index is the hero plus open, catalogue, and history; all four must survive print.
+    expect(await sections.count()).toBe(4);
     for (const section of await sections.all()) {
       await expect(section).toHaveCSS('content-visibility', 'visible');
       await expect(section).toHaveCSS('contain-intrinsic-block-size', 'none');

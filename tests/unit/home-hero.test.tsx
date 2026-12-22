@@ -218,4 +218,41 @@ describe("Hero", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("names the play and pause actions without a contradictory pressed state", async () => {
+    const {Hero} = await import("@/components/home/hero");
+    render(await Hero({locale: "en"}));
+
+    const pause = screen.getByRole("button", {name: bundles.en.Home.hero.slideshow.pause});
+    expect(pause).not.toHaveAttribute("aria-pressed");
+    fireEvent.click(pause);
+    const play = screen.getByRole("button", {name: bundles.en.Home.hero.slideshow.play});
+    expect(play).not.toHaveAttribute("aria-pressed");
+  });
+
+  it("keeps automatic rotation silent while announcing manual slide changes", async () => {
+    vi.useFakeTimers();
+    try {
+      const {Hero} = await import("@/components/home/hero");
+      render(await Hero({locale: "en"}));
+      const slideshow = bundles.en.Home.hero.slideshow;
+      const status = (current: number) => slideshow.status.replaceAll("{current}", String(current)).replaceAll("{total}", "2");
+      const visibleStatus = document.querySelector(".hero-slideshow-status");
+      expect(visibleStatus).toHaveAttribute("aria-live", "off");
+      expect(screen.getByRole("status")).toHaveTextContent("");
+
+      fireEvent.click(screen.getByRole("button", {name: slideshow.next}));
+      expect(screen.getByRole("img", {name: bundles.en.Home.hero.slides.moderator})).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent(status(2));
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(8000);
+      });
+      expect(screen.getByRole("img", {name: bundles.en.Home.hero.slides.startupGroup})).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("");
+      expect(visibleStatus).toHaveAttribute("aria-live", "off");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

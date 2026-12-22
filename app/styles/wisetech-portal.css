@@ -246,7 +246,7 @@
 .portal-root .portal-checks > legend { padding: 0; margin-bottom: 8px; }
 .portal-root .portal-checks-count { grid-column: 1 / -1; margin: 4px 0 0; font-size: 13px; color: var(--xp-text-muted); }
 /* Secondary action beside the one primary .button. */
-.portal-root .portal-button-outline { min-height: 50px; padding: 0 22px; border: 1px solid var(--wt-ink); border-radius: 10px; background: #fff; color: var(--wt-ink); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.portal-root .portal-button-outline { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border: 1px solid var(--wt-ink); border-radius: 10px; background: #fff; color: var(--wt-ink); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .portal-root .portal-button-outline:hover { background: rgba(114, 155, 181, 0.12); }
 .portal-root .portal-button-outline:disabled,
 .portal-root .portal-form-actions .button:disabled { opacity: .5; cursor: not-allowed; }

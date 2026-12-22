@@ -13,13 +13,13 @@ const locales = [
     path: "/join?plan=startup",
     lang: "en",
     heading: "Join WTIA",
-    steps: ["Choose plan", "Sign in", "Your profile", "Company details"],
+    steps: ["Choose plan", "Sign in", "Your profile"],
   },
   {
     path: "/zh/join?plan=startup",
     lang: "zh-HK",
     heading: "加入 WTIA",
-    steps: ["選擇計劃", "登入", "個人資料", "公司資料"],
+    steps: ["選擇計劃", "登入", "個人資料"],
   },
 ] as const;
 
@@ -39,6 +39,18 @@ for (const locale of locales) {
     const appErrors = consoleErrors.filter(message =>
       !/^Framing 'https:\/\/vercel\.live\/' violates the following Content Security Policy directive: "frame-src /.test(message));
     expect(appErrors).toEqual([]);
+  });
+}
+
+for (const {path, lang, heading, companyStep} of [
+  {path: "/join?plan=corporate", lang: "en", heading: "Join WTIA", companyStep: "Company details"},
+  {path: "/zh/join?plan=corporate", lang: "zh-HK", heading: "加入 WTIA", companyStep: "公司資料"},
+] as const) {
+  test(`${lang} company plan includes the company details step`, async ({page}) => {
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page.getByRole("heading", {level: 1, name: heading})).toBeVisible();
+    await expect(page.getByText(companyStep, {exact: true})).toBeVisible();
   });
 }
 

@@ -22,7 +22,6 @@ function presentationComponents() {
 }
 
 const EVENT_MEDIA_URL = "/api/media/10000000-0000-4000-8000-000000000001";
-const PARTNER_MEDIA_URL = "/api/media/20000000-0000-4000-8000-000000000002";
 
 const eventFixtureWithPrivateHero = {
   id: "30000000-0000-4000-8000-000000000003",
@@ -42,7 +41,7 @@ const partnerFixtureWithPrivateLogo = {
   name: "Approved partner",
   category: "supporting",
   websiteUrl: "https://partner.example.test/",
-  logoUrl: PARTNER_MEDIA_URL,
+  logoUrl: "/api/media/20000000-0000-4000-8000-000000000002",
   logoAlt: "Approved partner logo",
   displayOrder: 1,
   featured: true,
@@ -143,7 +142,7 @@ test("opens Contact Concierge, focuses the message, and restores the launcher af
   expect(conciergeRequests).toEqual([]);
 });
 
-test("renders exact own-origin private Event and partner media without optimization", async ({page}) => {
+test("renders exact own-origin private Event media and keeps partner logos off the network wall", async ({page}) => {
   const {EventDetail, LegacyNetwork, NextIntlClientProvider} = presentationComponents();
   const eventHtml = renderToStaticMarkup(createElement(NextIntlClientProvider, {locale: "en"}, createElement(EventDetail, {
     event: eventFixtureWithPrivateHero,
@@ -167,5 +166,8 @@ test("renders exact own-origin private Event and partner media without optimizat
       tabs: {supporting: "Supporting Organizations", regional: "Regional Partners", media: "Media Partners"},
     },
   })));
-  await expectExactPrivateMedia(page, legacyNetworkHtml, PARTNER_MEDIA_URL);
+  // C4: partner logos remain off the public network wall until recorded consent exists.
+  await page.setContent(legacyNetworkHtml);
+  await expect(page.getByText("Approved partner", {exact: true})).toBeVisible();
+  await expect(page.locator("img")).toHaveCount(0);
 });

@@ -202,7 +202,7 @@ test.describe("M2 authenticated Admin CRM acceptance", () => {
   test("staff records one supported approval decision and persists its audit fact", async ({page}) => {
     await signInForM2(page, "staff");
     await page.goto("/admin/approvals");
-    const campaignApproval = page.getByRole("row", {name: /Campaign delivery/});
+    const campaignApproval = page.getByRole("row", {name: new RegExp(M2_UUIDS.campaigns[0])});
     await expect(campaignApproval).toBeVisible();
     await campaignApproval.getByRole("button", {name: en.Admin.approvals.approve}).click();
     await expect(campaignApproval).toHaveCount(0);

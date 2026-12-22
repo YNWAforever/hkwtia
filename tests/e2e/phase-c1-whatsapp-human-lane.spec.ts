@@ -18,6 +18,7 @@ type Bundle = Readonly<{
       delivery: Readonly<{sent: string}>;
       window: Readonly<{open: string; closed: string; never: string}>;
       compose: Readonly<{legend: string; send: string; sent: string}>;
+      followUp: Readonly<{handling: string; save: string; saved: string}>;
     }>;
   }>;
 }>;
@@ -142,12 +143,17 @@ test.describe("staff reply from the inbox", () => {
     test.skip((await threads.count()) === 0, "no concierge-handled WhatsApp thread on this target");
     await threads.first().click();
 
-    const take = page.getByRole("button", {name: copy.Admin.inbox.actions.take, exact: true});
-    const release = page.getByRole("button", {name: copy.Admin.inbox.actions.release, exact: true});
     const composer = page.locator(COMPOSER);
+    const followUpForm = page.locator("form").filter({
+      has: page.getByRole("combobox", {name: copy.Admin.inbox.followUp.handling, exact: true}),
+    });
+    const handling = followUpForm.getByRole("combobox", {name: copy.Admin.inbox.followUp.handling, exact: true});
+    const saveFollowUp = followUpForm.getByRole("button", {name: copy.Admin.inbox.followUp.save, exact: true});
     // Hidden, not disabled, while the concierge still holds the thread (S-12).
     await expect(composer).toHaveCount(0);
-    await take.click();
+    await handling.selectOption("human");
+    await saveFollowUp.click();
+    await expect(followUpForm.getByRole("status")).toHaveText(copy.Admin.inbox.followUp.saved);
     await expect(composer).toBeVisible();
     // The <legend> element, not `getByText`: "Reply" is a substring of the field
     // label "Your reply", and a substring match would resolve to two nodes.
@@ -161,7 +167,9 @@ test.describe("staff reply from the inbox", () => {
       // Hand the thread back before skipping: `test.skip` throws, so anything
       // after it never runs, and a thread left `human` would stop the concierge
       // answering that person for good.
-      await release.click();
+      await handling.selectOption("bot");
+      await saveFollowUp.click();
+      await expect(followUpForm.getByRole("status")).toHaveText(copy.Admin.inbox.followUp.saved);
       test.skip(true, "no WhatsApp thread inside the 24-hour customer-service window on this target");
     }
     expect(countdown).toMatch(countdownPattern(copy.Admin.inbox.window.open));
@@ -187,10 +195,12 @@ test.describe("staff reply from the inbox", () => {
     await expect(entry).toContainText(copy.Admin.inbox.roles.staff);
     await expect(entry).toContainText(copy.Admin.inbox.delivery.sent);
 
-    await release.click();
+    await handling.selectOption("bot");
+    await saveFollowUp.click();
+    await expect(followUpForm.getByRole("status")).toHaveText(copy.Admin.inbox.followUp.saved);
     // Handing back restores `handling: 'bot'`, which is exactly the pair of facts
     // the page renders from it: the composer goes, the take-over control returns.
     await expect(composer).toHaveCount(0);
-    await expect(take).toBeVisible();
+    await expect(handling).toHaveValue("bot");
   });
 });

@@ -99,7 +99,7 @@ async function openSeededEvent(page: Page, prefix: string): Promise<void> {
 test.describe("phase D-4d event cancellation", () => {
   test.skip(missing.length > 0, `Requires ${missing.join(", ")}`);
 
-  test("staff cancel the seeded event, and every public surface explains it", async ({browser}) => {
+  test("staff cancel the seeded event, and every public surface explains it", async ({browser, baseURL}) => {
     const copyEn = bundle(en.locale);
     const copyZh = bundle(zh.locale);
     const publicSlug = new URL(process.env[en.publicUrlVar]!).pathname.split("/events/")[1]!;
@@ -164,7 +164,10 @@ test.describe("phase D-4d event cancellation", () => {
     // 5. The pass page says the event was cancelled instead of 404ing, in both
     //    locales, and offers no QR -- nothing should invite a scan that the
     //    check-in would refuse.
-    for (const [urlVar, copy] of [[en.passUrlVar, copyEn], [zh.passUrlVar, copyZh]] as const) {
+    for (const [urlVar, copy, locale] of [[en.passUrlVar, copyEn, "en"], [zh.passUrlVar, copyZh, "zh-HK"]] as const) {
+      // Visiting /zh/events sets NEXT_LOCALE; reset it per pass URL so the
+      // unprefixed English URL does not redirect to its Chinese counterpart.
+      await guestContext.addCookies([{name: "NEXT_LOCALE", value: locale, url: baseURL!}]);
       const response = await guestPage.goto(process.env[urlVar]!);
       expect(response?.status()).toBe(200);
       await expect(guestPage.getByRole("heading", {name: copy.Pass.cancelled.heading, exact: true})).toBeVisible();

@@ -5,6 +5,7 @@ import type { OpenStaffTask } from "@/lib/db/repos/staff-tasks";
 import { localizedPath } from "@/lib/urls";
 
 type Labels = Readonly<{
+  caption: string;
   kind: string;
   summary: string;
   member: string;
@@ -111,7 +112,7 @@ export function TaskTable({
   if (tasks.length === 0)
     return <p className="text-muted-foreground">{labels.empty}</p>;
   return (
-    <div className="overflow-x-auto rounded-md border border-border">
+    <div role="region" aria-label={labels.caption} tabIndex={0} className="admin-table-scroll overflow-x-auto rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left">

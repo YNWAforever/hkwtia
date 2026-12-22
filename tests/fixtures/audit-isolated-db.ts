@@ -1,4 +1,4 @@
-import identity from '@/scripts/acceptance/target-identity.json';
+import identity from '@/scripts/acceptance/target-identity.json' with {type: 'json'};
 import {verifyAcceptanceTarget} from '@/scripts/acceptance/target';
 
 /** Historical callers now share the current target gate; old project names cannot authorize writes. */

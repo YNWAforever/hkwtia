@@ -234,7 +234,7 @@ test.describe("staff approve a template and build a reviewed campaign", () => {
     const href = await thread.getAttribute("href");
     expect(href).toMatch(/^\/admin\/inbox\/[0-9a-f-]{36}$/);
     await thread.click();
-    expect(page.url()).toContain(href ?? "");
+    await expect.poll(() => new URL(page.url()).pathname).toBe(href);
   });
 
   test("the wizard refuses a blank template variable and previews a real eligibility partition", async ({page}) => {

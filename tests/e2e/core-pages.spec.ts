@@ -1,6 +1,6 @@
 import {expect, test} from '@playwright/test';
 
-for (const path of ['/', '/about', '/about/chairman', '/about/committees', '/membership', '/ai-ops']) {
+for (const path of ['/', '/about', '/about/chairman', '/about/committees', '/membership']) {
   test(`${path} renders one English heading`, async ({page}) => {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');

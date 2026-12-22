@@ -1,7 +1,7 @@
 import {expect, test} from '@playwright/test';
 
 const paths = [
-  '/showcase', '/ai-ops', '/events', '/news', '/programmes', '/partners',
+  '/showcase', '/events', '/news', '/programmes', '/partners',
   '/about', '/about/chairman', '/about/committees', '/about/history',
   // Sample history detail pages that must keep rendering. Highlights are a separate
   // set (tests/unit/history-page.test.tsx); every milestone-kind record has a page.
@@ -15,7 +15,7 @@ const paths = [
   '/contact', '/privacy', '/ai-transparency', '/media-and-press-coverage'
 ];
 
-for (const path of ['/launchpad']) {
+for (const path of ['/launchpad', '/ai-ops']) {
   for (const prefix of ['', '/zh']) {
     test(`${prefix}${path} is hidden`, async ({page}) => {
       const response = await page.goto(`${prefix}${path}`);

@@ -96,6 +96,19 @@ a { transition: color 160ms ease; }
 .skip-link:focus { transform: translateY(0); outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
 
 .glass-card { border: 1px solid hsl(var(--glass-border) / 0.7); border-radius: var(--radius); background: hsl(var(--card) / 0.8); box-shadow: 0 4px 30px hsl(var(--glow-primary) / 0.08); backdrop-filter: blur(20px); }
+/* Horizontal tables advertise more content without adding another control. Local gradients
+   cover the shadows once the reader reaches either edge; scroll shadows show between them. */
+.admin-table-scroll,
+.overflow-x-auto[role="region"],
+.overflow-x-auto[role="group"] {
+  background:
+    linear-gradient(to right, hsl(var(--card)) 30%, hsl(var(--card) / 0)) left center / 36px 100% no-repeat local,
+    linear-gradient(to left, hsl(var(--card)) 30%, hsl(var(--card) / 0)) right center / 36px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, hsl(var(--foreground) / 0.18), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, hsl(var(--foreground) / 0.18), transparent) right center / 14px 100% no-repeat scroll;
+  scrollbar-color: hsl(var(--foreground) / 0.35) transparent;
+  scrollbar-width: thin;
+}
 /* /join plan chooser: the outer glass card wrapped the plan cards, so a phone
    showed a card inside a card. The inner borders stay. */
 @media (max-width: 640px) {

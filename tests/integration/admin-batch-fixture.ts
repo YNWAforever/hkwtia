@@ -31,7 +31,8 @@ export async function isolatedBatchDatabase() {
       }
     }
     await pool.query(`
-      CREATE TABLE profiles (id text PRIMARY KEY, auth_user_id text UNIQUE, display_name text NOT NULL, email text, phone text, job_title text, locale text NOT NULL, role text NOT NULL, directory_visible boolean NOT NULL DEFAULT false, updated_at timestamptz NOT NULL DEFAULT now());
+      CREATE TYPE user_role AS ENUM ('member', 'staff', 'exco', 'superadmin');
+      CREATE TABLE profiles (id text PRIMARY KEY, auth_user_id text UNIQUE, display_name text NOT NULL, email text, phone text, job_title text, locale text NOT NULL, role user_role NOT NULL, directory_visible boolean NOT NULL DEFAULT false, updated_at timestamptz NOT NULL DEFAULT now());
       CREATE TABLE companies (id uuid PRIMARY KEY, display_name text NOT NULL);
       CREATE TABLE company_members (user_id text NOT NULL, company_id uuid NOT NULL, revoked_at timestamptz);
       CREATE TABLE membership_plans (code text PRIMARY KEY, seat_allowance integer NOT NULL, audience text NOT NULL DEFAULT 'legacy', billing_behavior text NOT NULL DEFAULT 'checkout', annual_price_hkd integer, active boolean NOT NULL DEFAULT true);

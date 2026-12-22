@@ -14,14 +14,16 @@ type Lockfile = Readonly<{
 }>;
 
 describe("Worker package runtime contract", () => {
+  const requiredNode = ">=22.19.0";
+
   it("keeps the package and lockfile Node engine aligned with Wrangler", () => {
     const manifest = packageJson as PackageMetadata;
     const lock = packageLock as Lockfile;
 
-    expect(manifest.engines?.node).toBe(">=22.0.0");
-    expect(lock.packages[""]?.engines?.node).toBe(">=22.0.0");
+    expect(manifest.engines?.node).toBe(requiredNode);
+    expect(lock.packages[""]?.engines?.node).toBe(requiredNode);
     expect(lock.packages["node_modules/wrangler"]?.engines?.node).toBe(
-      ">=22.0.0",
+      requiredNode,
     );
   });
 

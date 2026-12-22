@@ -22,7 +22,7 @@ function planLabel(labels: AtRiskTableLabels, planCode: string): string {
 export function AtRiskTable({locale, labels, members}: Props) {
   const columns = [labels.name, labels.company, labels.tier, labels.status, labels.score, labels.trend, labels.renewal, labels.evidence, labels.actions];
   const dateFormatter = new Intl.DateTimeFormat(locale, {dateStyle: "medium", timeZone: "Asia/Hong_Kong"});
-  return <div className="overflow-x-auto rounded-md border border-border">
+  return <div role="region" aria-label={labels.caption} tabIndex={0} className="admin-table-scroll overflow-x-auto rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
     <table className="min-w-full text-left text-sm">
       <caption className="caption-top px-4 py-3 text-left font-medium text-foreground">{labels.caption}</caption>
       <thead className="border-y border-border bg-muted/40 text-muted-foreground"><tr>{columns.map((label) => <th className="px-4 py-3 font-medium" key={label} scope="col">{label}</th>)}</tr></thead>

@@ -76,6 +76,17 @@ describe.each([["en", en.Admin.reports.leads], ["zh-HK", zh.Admin.reports.leads]
     expect(screen.getByText(text.unassigned)).toBeInTheDocument();
   });
 
+  it("exposes both horizontally scrollable report tables as named keyboard regions", async () => {
+    const withLeads = report();
+    state.summary.mockResolvedValueOnce({
+      ...withLeads,
+      bySource: {...withLeads.bySource, whatsapp: {...withLeads.bySource.whatsapp, new: 1}},
+    });
+    await renderPage(locale);
+    expect(screen.getByRole("region", {name: text.funnelCaption})).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("region", {name: text.ownersCaption})).toHaveAttribute("tabindex", "0");
+  });
+
   it("shows the estimate number beside the estimate label", async () => {
     await renderPage(locale);
     const figure = screen.getByTestId("estimated-fees");

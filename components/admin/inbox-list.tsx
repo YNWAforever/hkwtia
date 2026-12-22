@@ -5,6 +5,7 @@ import type { InboxConversationSummary } from "@/lib/db/repos/inbox";
 import { localizedPath } from "@/lib/urls";
 
 type Labels = Readonly<{
+  caption: string;
   scopes?: Readonly<Record<string, string>>;
   due?: string;
   next?: string;
@@ -119,7 +120,7 @@ export function InboxList({
       {rows.length === 0 ? (
         <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-border">
+        <div role="region" aria-label={labels.caption} tabIndex={0} className="admin-table-scroll relative overflow-x-auto rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left">
