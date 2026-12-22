@@ -39,6 +39,7 @@ export function BillingActions({memberships, labels, supportHref, membershipHref
         // go through" contradicted itself, and the alert already says what to do (final review M12).
         const period = membership.status === "past_due" ? null : detail?.period ?? null;
         const manages = Boolean(action) && !needsSupport && membership.recovery !== "new_checkout";
+        const actionLabel = membership.recovery === "new_checkout" ? labels.recover : needsSupport ? labels.history : labels.manage;
         return (
           <article className="portal-card portal-billing-card" key={membership.id}>
             <StatusLabel>{labels.status(membership.status)}</StatusLabel>
@@ -51,7 +52,7 @@ export function BillingActions({memberships, labels, supportHref, membershipHref
             {needsSupport ? <p>{labels.supportMessage}</p> : null}
             {!membership.providerAvailable ? <p className="portal-billing-muted" role="status">{labels.providerUnavailable}</p> : null}
             <div className="portal-billing-actions">
-              {action ? <form action={action}><button className="button" type="submit">{membership.recovery === "new_checkout" ? labels.recover : needsSupport ? labels.history : labels.manage}{membership.companyName ? <span className="sr-only"> {membership.companyName}</span> : null}</button></form> : null}
+              {action ? <form action={action}><button aria-label={membership.companyName ? `${actionLabel} ${membership.companyName}` : undefined} className="button" type="submit">{actionLabel}{membership.companyName ? <span className="sr-only"> {membership.companyName}</span> : null}</button></form> : null}
               {manages ? <p className="portal-billing-muted">{labels.manageHelp}</p> : null}
               {needsSupport ? <a className="text-link" href={supportHref}>{labels.support}</a> : null}
             </div>
