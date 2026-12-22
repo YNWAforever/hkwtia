@@ -185,7 +185,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   experimental: {serverActions: {bodySizeLimit: 4 * 1024 * 1024}},
   async headers() {
-    return [{source: "/:path*", headers: [...securityHeaders]}];
+    return [
+      {
+        source: "/fonts/:path*",
+        headers: [{key: "Cache-Control", value: "public, max-age=31536000, immutable"}],
+      },
+      {source: "/:path*", headers: [...securityHeaders]},
+    ];
   },
   async redirects() {
     // The two explicit rules pre-date the programme and stay as they are; the WiseTech design

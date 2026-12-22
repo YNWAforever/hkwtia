@@ -12,6 +12,7 @@ import {partnersRepository, type PartnerProjection} from '@/lib/db/repos/partner
 import {buildPageMetadata} from '@/lib/metadata';
 import {groupPublishedPartners} from '@/lib/partners/public-groups';
 import {routeBreadcrumbItems} from '@/lib/seo/route-breadcrumbs';
+import {CoreFontPreloads} from '@/app/[locale]/fonts/core-font-preloads';
 import {buildBreadcrumbData} from '@/lib/structured-data';
 
 export const dynamic = 'force-dynamic';
@@ -53,6 +54,7 @@ export default async function PartnersPage({params}: Props) {
 
   return (
     <>
+      <CoreFontPreloads locale={locale} route="zh/partners" />
       <PageHero
         className="defer-following-sections"
         eyebrow={t('hero.eyebrow')}

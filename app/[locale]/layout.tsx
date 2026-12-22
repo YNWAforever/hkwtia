@@ -1,5 +1,4 @@
 import type {Metadata} from "next";
-import {Noto_Sans, Noto_Sans_TC} from "next/font/google";
 import {hasLocale, NextIntlClientProvider} from "next-intl";
 import {getMessages, getTranslations, setRequestLocale} from "next-intl/server";
 import {notFound} from "next/navigation";
@@ -8,25 +7,8 @@ import type {ReactNode} from "react";
 import {routing} from "@/i18n/routing";
 
 import "../globals.css";
-
-// Family names stay "Noto Sans" and "Noto Sans TC" so they match --font-serif.
-// next/font's Noto Sans TC subset is Latin; Chinese still falls through that
-// named family when a full Noto Sans TC is installed.
-const notoSans = Noto_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-  variable: "--font-noto-sans",
-  preload: true,
-});
-
-const notoSansTC = Noto_Sans_TC({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-  variable: "--font-noto-sans-tc",
-  preload: false,
-});
+import "../fonts.css";
+import {FONT_FILES} from "./fonts/font-manifest";
 
 type LocaleParams = {params: Promise<{locale: string}>};
 type LocaleLayoutProps = LocaleParams & {children: ReactNode};
@@ -67,10 +49,22 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
   const messages = await getMessages();
+  const preloadedFonts = [FONT_FILES.latin];
 
   return (
-    <html className={`${notoSans.variable} ${notoSansTC.variable}`} lang={locale}>
+    <html lang={locale}>
       <body>
+        {preloadedFonts.map((href) => (
+          <link
+            key={href}
+            rel="preload"
+            as="font"
+            type="font/woff2"
+            href={href}
+            crossOrigin="anonymous"
+            fetchPriority="low"
+          />
+        ))}
         <NextIntlClientProvider messages={{Error: messages.Error}}>
           {children}
         </NextIntlClientProvider>

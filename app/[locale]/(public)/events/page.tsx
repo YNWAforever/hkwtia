@@ -28,6 +28,7 @@ import {
 import { submitInterestAction } from "@/lib/growth/interest-action";
 import { buildPageMetadata } from "@/lib/metadata";
 import { routeBreadcrumbItems } from "@/lib/seo/route-breadcrumbs";
+import { CoreFontPreloads } from "@/app/[locale]/fonts/core-font-preloads";
 import { buildBreadcrumbData } from "@/lib/structured-data";
 import { localizedPath } from "@/lib/urls";
 
@@ -150,6 +151,7 @@ export default async function EventsPage({ params, searchParams }: Props) {
 
   return (
     <>
+      <CoreFontPreloads locale={locale} route="zh/events" />
       <PageHero
         className="defer-following-sections"
         breadcrumb={{

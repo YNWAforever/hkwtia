@@ -22,6 +22,7 @@ import { membershipPlansRepository } from "@/lib/db/repos/membership-plans";
 import { buildPageMetadata } from "@/lib/metadata";
 import { routeBreadcrumbItems } from "@/lib/seo/route-breadcrumbs";
 import { buildBreadcrumbData, buildFaqData } from "@/lib/structured-data";
+import { CoreFontPreloads } from "@/app/[locale]/fonts/core-font-preloads";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string }> };
@@ -134,6 +135,7 @@ export default async function MembershipPage({ params }: Props) {
 
   return (
     <>
+      <CoreFontPreloads locale={locale} route="zh/membership" />
       <PageHero
         className="defer-following-sections"
         breadcrumb={{
