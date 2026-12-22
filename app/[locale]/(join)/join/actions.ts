@@ -305,6 +305,10 @@ export async function beginMembershipCheckoutAction(formData: FormData): Promise
     if (error instanceof Error && error.message === "STRIPE_PRICE_NOT_CONFIGURED") {
       redirect(localizedPath(locale.data, "/join/checkout") + "?" + new URLSearchParams({membership_id: state.membership.id, price: "unavailable"}));
     }
+    const providerType = error instanceof Error ? (error as unknown as {type?: unknown}).type : undefined;
+    if (typeof providerType === "string" && providerType.startsWith("Stripe")) {
+      redirect(localizedPath(locale.data, "/join/checkout") + "?" + new URLSearchParams({membership_id: state.membership.id, payment: "unavailable"}));
+    }
     throw error;
   }
   redirect(session.url);

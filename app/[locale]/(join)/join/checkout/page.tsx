@@ -88,6 +88,7 @@ export default async function CheckoutPage({params, searchParams}: Props) {
         </div>
       ) : (
         <>
+          {queryValue(query.payment) === "unavailable" ? <p className="mt-4 text-destructive" role="alert">{t("checkoutSummary.paymentUnavailable")}</p> : null}
           {queryValue(query.policyError) ? <p className="mt-4 text-destructive" role="alert">{t(queryValue(query.policyError) === "stale" ? "policy.stale" : "policy.required")}</p> : null}
           <form action={beginMembershipCheckoutAction} className="mt-8">
             <input name="membershipId" type="hidden" value={state.membership.id}/>
