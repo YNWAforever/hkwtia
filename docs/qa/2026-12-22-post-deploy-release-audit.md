@@ -35,7 +35,7 @@ provider configuration was changed by this work.
 | `/membership` | 100, 99, 99 | 99 | 1212 ms | 2032 ms | 32 ms | 0 |
 | `/partners` | 99, 99, 99 | 99 | 1218 ms | 2029 ms | 27 ms | 0 |
 | `/programmes` | 99, 98, 98 | 98 | 1245 ms | 2295 ms | 59 ms | 0 |
-| `/zh` | 93, 92, 92 | 93 | 1364 ms | 3239 ms | 54 ms | 0 |
+| `/zh` | 93, 92, 92 | 92 | 1364 ms | 3239 ms | 54 ms | 0 |
 | `/zh/events` | 98, 96, 96 | 96 | 1220 ms | 2788 ms | 48 ms | 0 |
 | `/zh/membership` | 96, 96, 96 | 96 | 1212 ms | 2712 ms | 52 ms | 0 |
 | `/zh/partners` | 98, 98, 97 | 98 | 1210 ms | 2348 ms | 46 ms | 0 |
@@ -54,7 +54,7 @@ provider configuration was changed by this work.
 | `/membership` | 100, 99, 98 | 99 | 1211 ms | 2013 ms | 30 ms | 0 |
 | `/partners` | 99, 99, 98 | 99 | 1210 ms | 2072 ms | 62 ms | 0 |
 | `/programmes` | 98, 98, 98 | 98 | 1224 ms | 2274 ms | 56 ms | 0 |
-| `/zh` | 94, 92, 92 | 94 | 1366 ms | 3242 ms | 63 ms | 0 |
+| `/zh` | 94, 92, 92 | 92 | 1366 ms | 3242 ms | 63 ms | 0 |
 | `/zh/events` | 98, 96, 96 | 96 | 1215 ms | 2790 ms | 53 ms | 0 |
 | `/zh/membership` | 98, 96, 96 | 96 | 1214 ms | 2713 ms | 60 ms | 0 |
 | `/zh/partners` | 98, 98, 97 | 98 | 1209 ms | 2258 ms | 62 ms | 0 |
@@ -140,14 +140,15 @@ the companion audit.
 ## Post-deploy live audit
 
 All checks below are read-only against `https://hkwtia.vercel.app`; fixtures and provider tests
-stayed in their isolated environments. The final HTTP audit, route-font/hero check and Lighthouse
-gate ran against the final deployment `dpl_BCqWo9h1NVowJCqYA9uRUfzPxjid` (`7ca1df4a`). The 172-page
-browser/axe sweep, the 12 interactive journeys and the cross-browser smoke ran against
-`dpl_HZvLzfz4yUR8ifG7EXTBbeTF5xfT` (`ccab6009`) before the two font-only follow-ups; those two PRs change
-no visible DOM (the hidden marker span became a small inline script that sets the same attribute on
-`<html>`, and nine alt-text glyphs were added to two route fonts), and the final deployment was
-re-verified for fonts, hero, sitemap/links and Lighthouse. Raw evidence remains in the ignored
-`.tmp/postdeploy-final-20261222/` directory and the GitHub Actions artifacts.
+stayed in their isolated environments. The 172-page browser/axe sweep, the 12 interactive journeys
+and the cross-browser smoke ran against `dpl_HZvLzfz4yUR8ifG7EXTBbeTF5xfT` (`ccab6009`). The HTTP
+sitemap/link audit ran against `dpl_BCqWo9h1NVowJCqYA9uRUfzPxjid` (`7ca1df4a`) at 17:49 UTC, after PR #262
+and before PR #264. The final production Lighthouse run (`51138802878`) ran against
+`dpl_9FVDmoUH45YbWtZYXQxHYkKVScGd` (`1c99fecb`, current production). The two font-only follow-ups change no
+visible DOM (the hidden marker span became a small inline script that sets the same attribute on
+`<html>`, and nine alt-text glyphs plus `年` were added to route fonts); the current production
+deployment was re-verified for route fonts and hero in a real browser below. Raw evidence remains
+in the ignored `.tmp/postdeploy-final-20261222/` directory and the GitHub Actions artifacts.
 
 - **Sitemap and links** (`http-audit.mjs`, final deployment): robots and sitemap HTTP 200;
   **170/170 sitemap pages HTTP 200** (200 targets including extra probes); **216 internal links,

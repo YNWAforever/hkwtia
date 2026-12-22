@@ -221,7 +221,11 @@ const TIER_BENEFITS = {
 // Additions only: Home.hero.slides and Home.hero.slideshow in both bundles.
 // Existing hero sentences, including imageAlt, the headline, and the buttons, are unchanged.
 // The new leaves are pinned in tests/unit/home-hero.test.tsx.
-const NON_ALLOWLIST_FINGERPRINT = "00be86aac7692fee4528bf36eb924b15f0235566ca5a4829bb7bc3837bd94e00";
+// Re-locked for graceful checkout recovery (2026-12-22): additions only —
+// Join.checkoutSummary.paymentUnavailable in both bundles. Existing checkout,
+// policy and price-unavailable wording is unchanged. The recovery notice is
+// pinned in tests/unit/join-billing-pages.test.tsx.
+const NON_ALLOWLIST_FINGERPRINT = "396adebf021f97789f13cd08ff4a962ebe3f8e5af8af68264e3fdb0259f67049";
 
 type MessageTree = Record<string, unknown>;
 

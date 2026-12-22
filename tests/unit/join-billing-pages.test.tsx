@@ -29,8 +29,8 @@ import CheckoutPage from "@/app/[locale]/(join)/join/checkout/page";
 import CompletePage from "@/app/[locale]/(join)/join/complete/page";
 import {loadJoinCompletionState} from "@/lib/membership/join-billing-state";
 
-function props(locale = "en") {
-  return {params: Promise.resolve({locale}), searchParams: Promise.resolve({membership_id: "membership-a"})};
+function props(locale = "en", query: Record<string, string> = {}) {
+  return {params: Promise.resolve({locale}), searchParams: Promise.resolve({membership_id: "membership-a", ...query})};
 }
 
 describe("join billing pages", () => {
@@ -78,6 +78,18 @@ describe("join billing pages", () => {
     expect(markup).toContain("HK$4,800");
     expect(markup).not.toContain("localized:checkoutSummary.priceUnavailable");
     expect(state.checkoutCalls).toHaveLength(0);
+  });
+
+  it("shows the localized payment-unavailable notice after a provider recovery redirect", async () => {
+    const markup = renderToStaticMarkup(await CheckoutPage(props("zh-HK", {payment: "unavailable"})));
+    expect(markup).toContain('role="alert"');
+    expect(markup).toContain("localized:checkoutSummary.paymentUnavailable");
+    expect(markup).not.toContain("localized:checkoutSummary.priceUnavailable");
+  });
+
+  it("does not show the payment-unavailable notice without the recovery query", async () => {
+    const markup = renderToStaticMarkup(await CheckoutPage(props("en")));
+    expect(markup).not.toContain("localized:checkoutSummary.paymentUnavailable");
   });
 
   it("renders only a processing state after Stripe returns while payment is pending", async () => {
