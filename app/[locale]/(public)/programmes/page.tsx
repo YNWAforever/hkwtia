@@ -15,6 +15,7 @@ import type {AppLocale} from '@/i18n/routing';
 import {summarizeProgrammes} from '@/lib/home/programme-summaries';
 import {buildPageMetadata} from '@/lib/metadata';
 import {routeBreadcrumbItems} from '@/lib/seo/route-breadcrumbs';
+import {CoreFontPreloads} from '@/app/[locale]/fonts/core-font-preloads';
 import {buildBreadcrumbData} from '@/lib/structured-data';
 
 type Props = {params: Promise<{locale: string}>};
@@ -63,6 +64,7 @@ export default async function ProgrammesPage({params}: Props) {
 
   return (
     <>
+      <CoreFontPreloads locale={locale} route="zh/programmes" />
       <PageHero
         className="defer-following-sections"
         eyebrow={t('hero.eyebrow')}

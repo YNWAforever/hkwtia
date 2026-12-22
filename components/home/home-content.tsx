@@ -18,6 +18,7 @@ import { Pathways } from "@/components/home/pathways";
 import { ProgrammeShowcase } from "@/components/home/programme-showcase";
 import { CoreAnswer } from "@/components/seo/core-answer";
 import { StructuredData } from "@/components/seo/structured-data";
+import { CoreFontPreloads } from "@/app/[locale]/fonts/core-font-preloads";
 import {
   buildEcosystemIndustries,
   buildEcosystemLabels,
@@ -86,6 +87,7 @@ export async function HomeContent({ locale, copyOverrides }: HomeCopyProps) {
 
   return (
     <>
+      <CoreFontPreloads locale={locale} route="zh" />
       <StructuredData data={buildOrganizationData()} />
       <StructuredData data={buildWebSiteData()} />
       {hero}
