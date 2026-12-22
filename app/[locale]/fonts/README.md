@@ -26,12 +26,13 @@ route-scoped family per primary Chinese route:
 The route inventory lives in `config/noto-tc-route-codepoints.json`: the rendered
 CJK code points of `/zh`, `/zh/membership`, `/zh/events`, `/zh/programmes` and
 `/zh/partners`. It is collected from the rendered DOM after hydration (text nodes
-plus input placeholders) and the streamed server HTML, then extended with the
+plus input placeholders and image `alt` text, which Chromium shapes while an image
+loads) and the streamed server HTML, then extended with the
 route's degraded-state copy (`unavailable`, `empty`, `error`, `retry` strings) and
 the navigation/announcement labels, so an empty list, a failed load, or an opened
-menu never has to fall through to `extended`. Attributes such as `aria-label` and
-`alt` are not rendered text, so they do not trigger a font download. Characters
-outside this inventory fall through the CSS
+menu never has to fall through to `extended`. Attributes such as `aria-label` are
+not painted, so they do not trigger a font download. Characters outside this
+inventory fall through the CSS
 stack to the platform's Traditional Chinese families (`PingFang TC`,
 `Microsoft JhengHei`, `sans-serif`), or to `extended` when they are part of the
 message/content inventory. Refresh the route list when primary-route copy changes
@@ -53,7 +54,7 @@ Per-route cold-load font payload (`latin` + the route file, two requests):
 |---|---:|---:|
 | `/zh` | ~138 KiB | ~157 KiB |
 | `/zh/membership` | ~109 KiB | ~127 KiB |
-| `/zh/events` | ~80 KiB | ~98 KiB |
+| `/zh/events` | ~81 KiB | ~100 KiB |
 | `/zh/programmes` | ~63 KiB | ~81 KiB |
 | `/zh/partners` | ~52 KiB | ~70 KiB |
 
