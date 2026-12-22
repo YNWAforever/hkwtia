@@ -4,7 +4,7 @@ import {NextIntlClientProvider} from "next-intl";
 import {Children, type ReactElement, type ReactNode} from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
-import {CORE_SHARED_FONT, FONT_FILES} from "@/app/[locale]/fonts/font-manifest";
+import {FONT_FILES} from "@/app/[locale]/fonts/font-manifest";
 
 const state = vi.hoisted(() => ({locale: "en", unauthorized: false, getMessages: vi.fn()}));
 vi.mock("next-intl/server", () => ({
@@ -65,7 +65,7 @@ describe("client translation payload boundaries", () => {
 
   it.each([
     ["en", [FONT_FILES.latin]],
-    ["zh-HK", [FONT_FILES.latin, CORE_SHARED_FONT]],
+    ["zh-HK", [FONT_FILES.latin]],
   ] as const)("preloads the needed %s font subsets at low priority", async (locale, expected) => {
     const tree = await LocaleLayout({children: <p>Public content</p>, params: Promise.resolve({locale})});
     const body = tree.props.children as ReactElement<{children: ReactNode}>;

@@ -11,6 +11,7 @@ import {
   FONT_FILES,
   LATIN_UNICODE_RANGE,
   PRIMARY_ZH_ROUTES,
+  ROUTE_FONTS,
 } from "@/app/[locale]/fonts/font-manifest";
 import nextConfig from "@/next.config";
 
@@ -125,7 +126,12 @@ describe("WiseTech design tokens", () => {
   it("self-hosts size-budgeted Latin, route-scoped core and extended subset faces with disjoint unicode ranges", () => {
     const fontsCss = readFileSync(resolve(process.cwd(), "app/fonts.css"), "utf8");
     const licensePath = resolve(process.cwd(), "public/fonts/OFL-NotoSansTC.txt");
-    const allUrls = [FONT_FILES.latin, FONT_FILES.extended, ...CORE_SHARDS.map((shard) => shard.url)];
+    const allUrls = [
+      FONT_FILES.latin,
+      FONT_FILES.extended,
+      ...CORE_SHARDS.map((shard) => shard.url),
+      ...ROUTE_FONTS.map((font) => font.url),
+    ];
     expect(new Set(allUrls).size).toBe(allUrls.length);
     expect(fontsCss.match(/@font-face\s*\{/g)).toHaveLength(allUrls.length);
     expect(fontsCss).toContain("font-family: \"Noto Sans TC\";");
@@ -138,6 +144,14 @@ describe("WiseTech design tokens", () => {
     expect(fontsCss).toContain(`unicode-range: ${LATIN_UNICODE_RANGE};`);
     expect(fontsCss).toContain(`unicode-range: ${EXTENDED_UNICODE_RANGE};`);
     for (const shard of CORE_SHARDS) expect(fontsCss).toContain(`unicode-range: ${shard.unicodeRange};`);
+    for (const font of ROUTE_FONTS) {
+      expect(fontsCss).toContain(`font-family: "${font.family}";`);
+      expect(fontsCss).toContain(`unicode-range: ${font.unicodeRange};`);
+      expect(fontsCss).toContain(`html[lang="zh-HK"]:has([data-core-font="${font.route}"])`);
+      expect(fontsCss).toContain(`--font-sans: "${font.family}", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;`);
+      expect(fontsCss).toContain(`--font-serif: "${font.family}", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;`);
+      expect(fontsCss).toContain(`--font-display-zh: "${font.family}", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;`);
+    }
     expect(rootLayout).toContain("FONT_FILES");
     expect(rootLayout).not.toContain("Noto_Sans_TC");
     expect(existsSync(licensePath)).toBe(true);
@@ -199,30 +213,43 @@ describe("WiseTech design tokens", () => {
       expect(shard.routes.length).toBeGreaterThan(0);
       expect(shard.routes.every((route) => (PRIMARY_ZH_ROUTES as readonly string[]).includes(route))).toBe(true);
     }
+    expect(ROUTE_FONTS.map((font) => font.route)).toEqual([...PRIMARY_ZH_ROUTES]);
 
     const latinFace = faces[0]!;
-    const shardFaces = faces.filter((face) => face.routes);
+    const routeFonts = ROUTE_FONTS.map((font) => ({
+      ...font,
+      font: loadFont(readFileSync(resolve(process.cwd(), `public${font.url}`))),
+      range: parseUnicodeRange(font.unicodeRange),
+    }));
     const budgets: Record<string, number> = {
-      "zh": 185 * 1024,
-      "zh/membership": 164 * 1024,
-      "zh/events": 116 * 1024,
+      "zh": 172 * 1024,
+      "zh/membership": 145 * 1024,
+      "zh/events": 112 * 1024,
       "zh/programmes": 92 * 1024,
-      "zh/partners": 88 * 1024,
+      "zh/partners": 80 * 1024,
     };
     for (const route of PRIMARY_ZH_ROUTES) {
       const routeRange = parseUnicodeRange(routeConfig[route]!);
       expect(routeRange.size).toBeGreaterThan(100);
-      const routeFaces = [latinFace, ...shardFaces.filter((face) => face.routes!.includes(route))];
-      expect(routeFaces.length - 1, `${route} downloads too many font shards`).toBeLessThanOrEqual(6);
+      const routeFont = routeFonts.find((font) => font.route === route)!;
       for (const codePoint of routeRange) {
-        const face = routeFaces.find((candidate) => candidate.range.has(codePoint));
-        expect(face, `U+${codePoint.toString(16)} on ${route} is not served by a shard the route downloads`).toBeDefined();
-        expect(face!.font.hasGlyphForCodePoint(codePoint)).toBe(true);
+        const servedBy = routeFont.range.has(codePoint) ? routeFont : latinFace.range.has(codePoint) ? latinFace : null;
+        expect(servedBy, `U+${codePoint.toString(16)} on ${route} is not served by the route font or latin`).not.toBeNull();
+        expect(servedBy!.font.hasGlyphForCodePoint(codePoint)).toBe(true);
       }
-      const payload = routeFaces.reduce((sum, face) => sum + statSync(resolve(process.cwd(), `public${face.url}`)).size, 0);
+      const payload = statSync(latinFontPath).size + statSync(resolve(process.cwd(), `public${routeFont.url}`)).size;
       expect(payload, `${route} font payload`).toBeLessThan(budgets[route]!);
     }
-    expect(allUrls.reduce((sum, url) => sum + statSync(resolve(process.cwd(), `public${url}`)).size, 0)).toBeLessThan(900 * 1024);
+    for (const shard of CORE_SHARDS) {
+      const range = parseUnicodeRange(shard.unicodeRange);
+      const font = loadFont(readFileSync(resolve(process.cwd(), `public${shard.url}`)));
+      const allowed = new Set(shard.routes.flatMap((route) => [...parseUnicodeRange(routeConfig[route]!)]));
+      for (const codePoint of range) {
+        expect(allowed.has(codePoint), `shard ${shard.id} carries U+${codePoint.toString(16)} outside its routes`).toBe(true);
+        expect(font.hasGlyphForCodePoint(codePoint)).toBe(true);
+      }
+    }
+    expect(allUrls.reduce((sum, url) => sum + statSync(resolve(process.cwd(), `public${url}`)).size, 0)).toBeLessThan(1400 * 1024);
   });
 
   it("caches content-hashed font files immutably", async () => {
@@ -254,7 +281,7 @@ describe("WiseTech design tokens", () => {
     const experience = readFileSync(resolve(process.cwd(), "app/styles/wisetech-experience.css"), "utf8");
     const chrome = readFileSync(resolve(process.cwd(), "app/styles/wisetech-chrome.css"), "utf8");
     expect(experience).toContain(`--font-display-zh: ${zh}`);
-    expect(chrome).toContain(`.site-root[lang^="zh"] {\n  font-family: ${zh};`);
+    expect(chrome).toContain(".site-root[lang^=\"zh\"] {\n  font-family: var(--font-sans);");
   });
 
   it("marks the public wrapper with the design's Traditional Chinese language tag", () => {

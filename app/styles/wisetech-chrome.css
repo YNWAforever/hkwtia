@@ -380,7 +380,7 @@
 /* Donor `.site-root[lang^="zh"]` leads with PingFang and then the Latin stack.
    Under /zh the order is Noto Sans TC, PingFang TC, Microsoft JhengHei. */
 .site-root[lang^="zh"] {
-  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Honest directory empty (SPECS §6). Dashed slots are labels only. */

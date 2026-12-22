@@ -8,7 +8,7 @@ import {routing} from "@/i18n/routing";
 
 import "../globals.css";
 import "../fonts.css";
-import {CORE_SHARED_FONT, FONT_FILES} from "./fonts/font-manifest";
+import {FONT_FILES} from "./fonts/font-manifest";
 
 type LocaleParams = {params: Promise<{locale: string}>};
 type LocaleLayoutProps = LocaleParams & {children: ReactNode};
@@ -49,9 +49,7 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
   const messages = await getMessages();
-  const preloadedFonts = locale === "zh-HK"
-    ? [FONT_FILES.latin, CORE_SHARED_FONT]
-    : [FONT_FILES.latin];
+  const preloadedFonts = [FONT_FILES.latin];
 
   return (
     <html lang={locale}>

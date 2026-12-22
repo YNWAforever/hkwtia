@@ -1,18 +1,25 @@
 # Noto Sans TC site subsets
 
 Disjoint `unicode-range` subsets of the upstream Noto Sans TC variable font
-(`wght` 100-900) are served under one `"Noto Sans TC"` family:
+(`wght` 100-900) are served under one base `"Noto Sans TC"` family, plus one
+route-scoped family per primary Chinese route:
 
 - `latin` (~19 KB): ASCII, Latin-1 punctuation, currency, arrows, geometric
   symbols, and the ten CJK characters rendered in the English chrome
   (`中文香港無線科技商會`). Preloaded at low priority on every page.
-- `core-*` (one shard per route signature, ~2.6-50 KB each): CJK punctuation and
-  every CJK character rendered by the five primary public routes. Each character
-  first lands in the shard named by the exact set of routes that render it; small
-  shared shards are then folded into the smallest existing superset shard (or the
-  all-routes `shared` shard) until each route downloads at most six core files, one
-  HTTP/1.1 connection wave per origin. `core-shared` is the only core shard, and it
-  is preloaded at low priority together with `latin` on Chinese pages.
+- `route-*` (`"Noto Sans TC Home"`, `"Noto Sans TC Membership"`, `"Noto Sans TC
+  Events"`, `"Noto Sans TC Programmes"`, `"Noto Sans TC Partners"`, ~53-142 KB):
+  every CJK character rendered by one primary Chinese route. Each page renders
+  `CoreFontPreloads`, which preloads its route file at low priority and emits a
+  hidden `data-core-font` marker; `app/fonts.css` then switches `--font-sans`,
+  `--font-serif` and `--font-display-zh` to the route family for the whole
+  document. One preloaded request covers the page's CJK text, so a route never
+  queues several shards behind the stylesheets and LCP image.
+- `core-*` (one base-family shard per route signature, ~2.6-50 KB each): the same
+  five route inventories, partitioned by exact route usage and folded into
+  supersets until each route needs at most six shards. The base family serves the
+  non-primary Chinese pages (`/zh/news`, `/zh/about`, ...), which keep loading on
+  demand; primary routes only fall back to it for glyphs outside their route file.
 - `extended` (~315 KB): every remaining code point from the messages and
   content inventory, fetched on demand when a page renders one of them.
 
@@ -33,22 +40,22 @@ sorted unicode-range) and rerun the generator.
 
 The generated files live in `public/fonts/noto-sans-tc-*.{hash}.woff2` and are
 served with a one-year immutable cache header. `app/fonts.css` holds their
-`@font-face` rules with `font-display: swap`; `font-manifest.ts` exposes the
-hashed URLs, per-shard unicode ranges and the routes that download each shard to
-the root layout and tests. Subsetting trims glyph names, non-Latin name records,
-vertical metrics/features (`vhea`, `vmtx`, `vert`, `vrt2`, `vhal`, `vpal`) and
-hinting, which are unused by horizontal web text and cost about a kilobyte per
-shard.
+`@font-face` rules with `font-display: swap` and the `:has([data-core-font=...])`
+stack overrides; `font-manifest.ts` exposes the hashed URLs, per-face unicode
+ranges, route inventories and payload sizes to the preload component and tests.
+Subsetting trims glyph names, non-Latin name records, vertical metrics/features
+(`vhea`, `vmtx`, `vert`, `vrt2`, `vhal`, `vpal`) and hinting, which are unused by
+horizontal web text and cost about a kilobyte per file.
 
-Per-route cold-load font payload including `latin`:
+Per-route cold-load font payload (`latin` + the route file, two requests):
 
-| Route | Core shards | Payload |
+| Route | Route file | Payload |
 |---|---:|---:|
-| `/zh` | 6 | ~179 KiB |
-| `/zh/membership` | 6 | ~158 KiB |
-| `/zh/events` | 4 | ~112 KiB |
-| `/zh/programmes` | 3 | ~86 KiB |
-| `/zh/partners` | 3 | ~82 KiB |
+| `/zh` | ~138 KiB | ~157 KiB |
+| `/zh/membership` | ~109 KiB | ~127 KiB |
+| `/zh/events` | ~80 KiB | ~98 KiB |
+| `/zh/programmes` | ~63 KiB | ~81 KiB |
+| `/zh/partners` | ~52 KiB | ~70 KiB |
 
 Before the route split, every Chinese route downloaded one 179 KB core file
 (about 195 KiB with `latin`); the old Google Fonts CSS split Traditional Chinese
