@@ -3,7 +3,7 @@ import {beforeEach, describe, expect, it, vi} from "vitest";
 const authState = vi.hoisted(() => ({input: null as null | {email: string; callbackURL?: string}}));
 const redirectState = vi.hoisted(() => ({url: null as string | null, order: [] as string[], attributed: [] as unknown[][]}));
 const brState = vi.hoisted(() => ({staged: [] as unknown[][], read: [] as unknown[][], saved: [] as unknown[][], cleaned: 0}));
-const billingState = vi.hoisted(() => ({scoped: true, calls: [] as unknown[][], sessionCalls: [] as unknown[][]}));
+const billingState = vi.hoisted(() => ({scoped: true, calls: [] as unknown[][], sessionCalls: [] as unknown[][], sessionError: null as unknown}));
 const repoState = vi.hoisted(() => ({
   application: {id: "application-a", applicantUserId: "user-a", companyId: null as string | null, planCode: "startup", currentStep: "company", status: "draft"},
   company: {id: "company-a", legalName: "Acme Limited", displayName: "Acme"},
@@ -76,6 +76,7 @@ vi.mock("@/lib/membership/join-billing-state", () => ({loadPendingJoinBillingSta
 }}));
 vi.mock("@/lib/billing/checkout-service", () => ({createCheckoutSession: async (...args: unknown[]) => {
   billingState.sessionCalls.push(args);
+  if (billingState.sessionError) throw billingState.sessionError;
   return {url: "https://checkout.stripe.test/session-a"};
 }}));
 vi.mock("@/lib/membership/join-service", () => ({
@@ -106,6 +107,7 @@ describe("join Server Actions", () => {
     billingState.scoped = true;
     billingState.calls = [];
     billingState.sessionCalls = [];
+    billingState.sessionError = null;
     repoState.createdCompanyInput = null;
     repoState.updatedCompanyInput = null;
     repoState.linkedContactInput = null;
@@ -427,5 +429,21 @@ describe("explicit membership checkout action", () => {
     await expect(beginMembershipCheckoutAction(form("not-an-id"))).rejects.toThrow("INVALID_CHECKOUT_REQUEST");
     expect(billingState.calls).toHaveLength(0);
     expect(billingState.sessionCalls).toHaveLength(0);
+  });
+
+  it("returns to the checkout page with a payment-unavailable notice when Stripe rejects the session", async () => {
+    billingState.scoped = true; billingState.calls = []; billingState.sessionCalls = [];
+    billingState.sessionError = Object.assign(new Error("Expired API Key provided"), {type: "StripeAuthenticationError"});
+    await expect(beginMembershipCheckoutAction(form())).rejects.toThrow("NEXT_REDIRECT");
+    expect(billingState.sessionCalls).toHaveLength(1);
+    expect(redirectState.url).toContain("/join/checkout");
+    expect(redirectState.url).toContain("membership_id=" + id);
+    expect(redirectState.url).toContain("payment=unavailable");
+  });
+
+  it("still surfaces non-provider checkout failures", async () => {
+    billingState.scoped = true; billingState.calls = []; billingState.sessionCalls = [];
+    billingState.sessionError = new Error("FORBIDDEN");
+    await expect(beginMembershipCheckoutAction(form())).rejects.toThrow("FORBIDDEN");
   });
 });
