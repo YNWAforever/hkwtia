@@ -8,7 +8,12 @@ import {routing} from "@/i18n/routing";
 
 import "../globals.css";
 import "../fonts.css";
-import {FONT_FILES} from "./fonts/font-manifest";
+import {FONT_FILES, ROUTE_FONTS} from "./fonts/font-manifest";
+
+const routeByPath = Object.fromEntries(ROUTE_FONTS.map((font) => [`/${font.route}`, font.route]));
+// Runs before the header markup is parsed so the route font family is selected from the
+// first layout; otherwise streamed header text briefly falls back to the sharded base family.
+const coreFontRouteScript = `(function(){var r=${JSON.stringify(routeByPath)}[location.pathname.replace(/\\/+$/,"")];if(r)document.documentElement.setAttribute("data-core-font",r)})()`;
 
 type LocaleParams = {params: Promise<{locale: string}>};
 type LocaleLayoutProps = LocaleParams & {children: ReactNode};
@@ -54,6 +59,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale}>
       <body>
+        {locale === "zh-HK" ? <script dangerouslySetInnerHTML={{__html: coreFontRouteScript}} /> : null}
         {preloadedFonts.map((href) => (
           <link
             key={href}

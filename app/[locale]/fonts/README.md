@@ -8,13 +8,14 @@ route-scoped family per primary Chinese route:
   symbols, and the ten CJK characters rendered in the English chrome
   (`中文香港無線科技商會`). Preloaded at low priority on every page.
 - `route-*` (`"Noto Sans TC Home"`, `"Noto Sans TC Membership"`, `"Noto Sans TC
-  Events"`, `"Noto Sans TC Programmes"`, `"Noto Sans TC Partners"`, ~53-142 KB):
+  Events"`, `"Noto Sans TC Programmes"`, `"Noto Sans TC Partners"`, ~52-143 KB):
   every CJK character rendered by one primary Chinese route. Each page renders
-  `CoreFontPreloads`, which preloads its route file at low priority and emits a
-  hidden `data-core-font` marker; `app/fonts.css` then switches `--font-sans`,
-  `--font-serif` and `--font-display-zh` to the route family for the whole
-  document. One preloaded request covers the page's CJK text, so a route never
-  queues several shards behind the stylesheets and LCP image.
+  `CoreFontPreloads`, which preloads its route file at low priority; the layout's
+  inline script sets `data-core-font` on `<html>` from the pathname before the
+  header parses, and `app/fonts.css` switches `--font-sans`, `--font-serif` and
+  `--font-display-zh` for that attribute to the route family. One preloaded
+  request covers the page's CJK text, so a route never queues several shards
+  behind the stylesheets and LCP image.
 - `core-*` (one base-family shard per route signature, ~2.6-50 KB each): the same
   five route inventories, partitioned by exact route usage and folded into
   supersets until each route needs at most six shards. The base family serves the
@@ -41,8 +42,8 @@ sorted unicode-range) and rerun the generator.
 
 The generated files live in `public/fonts/noto-sans-tc-*.{hash}.woff2` and are
 served with a one-year immutable cache header. `app/fonts.css` holds their
-`@font-face` rules with `font-display: swap` and the `:has([data-core-font=...])`
-stack overrides; `font-manifest.ts` exposes the hashed URLs, per-face unicode
+`@font-face` rules with `font-display: swap` and the `[data-core-font=...]` stack
+overrides; `font-manifest.ts` exposes the hashed URLs, per-face unicode
 ranges, route inventories and payload sizes to the preload component and tests.
 Subsetting trims glyph names, non-Latin name records, vertical metrics/features
 (`vhea`, `vmtx`, `vert`, `vrt2`, `vhal`, `vpal`) and hinting, which are unused by
