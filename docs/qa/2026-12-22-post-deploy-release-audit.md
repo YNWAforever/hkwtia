@@ -89,9 +89,15 @@ All ten routes passed (assertions unchanged, 3 runs per route, median): `/zh` 91
 
 ## Post-deploy live audit
 
-All checks below are read-only against `https://hkwtia.vercel.app` after the final promotion;
-fixtures and provider tests stayed in their isolated environments. Raw evidence remains in the
-ignored `.tmp/postdeploy-final-20261222/` directory and the GitHub Actions artifacts.
+All checks below are read-only against `https://hkwtia.vercel.app`; fixtures and provider tests
+stayed in their isolated environments. The final HTTP audit, route-font/hero check and Lighthouse
+gate ran against the final deployment `dpl_BCqWo9h1NVowJCqYA9uRUfzPxjid` (`7ca1df4a`). The 172-page
+browser/axe sweep, the 12 interactive journeys and the cross-browser smoke ran against
+`dpl_HZvLzfz4yUR8ifG7EXTBbeTF5xfT` (`ccab6009`) before the two font-only follow-ups; those two PRs change
+no visible DOM (the hidden marker span became a small inline script that sets the same attribute on
+`<html>`, and nine alt-text glyphs were added to two route fonts), and the final deployment was
+re-verified for fonts, hero, sitemap/links and Lighthouse. Raw evidence remains in the ignored
+`.tmp/postdeploy-final-20261222/` directory and the GitHub Actions artifacts.
 
 - **Sitemap and links** (`http-audit.mjs`, final deployment): robots and sitemap HTTP 200;
   **170/170 sitemap pages HTTP 200** (200 targets including extra probes); **216 internal links,
