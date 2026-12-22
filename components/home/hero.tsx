@@ -18,8 +18,9 @@ import {Link} from '@/i18n/navigation';
 const HERO_SLIDES = [
   {
     src: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038.jpg',
-    preload: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038-960.webp',
-    srcSet: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038-480.webp 480w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-960.webp 960w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-1600.webp 1600w',
+    preload: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038-768.avif',
+    avifSrcSet: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038-480.avif 480w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-768.avif 768w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-960.avif 960w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-1600.avif 1600w',
+    srcSet: '/images/history/2026-hong-kong-ict-awards-09-startup-group-038-480.webp 480w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-768.webp 768w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-960.webp 960w, /images/history/2026-hong-kong-ict-awards-09-startup-group-038-1600.webp 1600w',
     altKey: 'slides.startupGroup',
     eager: true,
     frame: 'group',
@@ -27,7 +28,8 @@ const HERO_SLIDES = [
   {
     src: '/images/history/2026-tech-to-connect-forum-ict-moderator-640.jpg',
     preload: '',
-    srcSet: '/images/history/2026-tech-to-connect-forum-ict-moderator-640-480.webp 480w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-960.webp 960w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-1400.webp 1400w',
+    avifSrcSet: '/images/history/2026-tech-to-connect-forum-ict-moderator-640-480.avif 480w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-768.avif 768w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-960.avif 960w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-1400.avif 1400w',
+    srcSet: '/images/history/2026-tech-to-connect-forum-ict-moderator-640-480.webp 480w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-768.webp 768w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-960.webp 960w, /images/history/2026-tech-to-connect-forum-ict-moderator-640-1400.webp 1400w',
     altKey: 'slides.moderator',
     eager: false,
     frame: 'moderator',
@@ -42,6 +44,7 @@ export async function Hero({locale, copyOverrides}: HomeCopyProps) {
   const slides: HeroSlide[] = HERO_SLIDES.map((slide) => ({
     src: assertOwnOriginEditorialImage(slide.src),
     srcSet: slide.srcSet,
+    avifSrcSet: slide.avifSrcSet,
     alt: t(slide.altKey),
     eager: slide.eager,
     frame: slide.frame,
@@ -61,7 +64,7 @@ export async function Hero({locale, copyOverrides}: HomeCopyProps) {
       }}
     >
       <section className="hero hero-slideshow defer-following-sections" aria-labelledby="hero-title">
-        <link rel="preload" as="image" href={first.preload} imageSrcSet={first.srcSet} imageSizes="100vw" fetchPriority="high" type="image/webp" />
+        <link rel="preload" as="image" href={first.preload} imageSrcSet={first.avifSrcSet} imageSizes="100vw" fetchPriority="high" type="image/avif" />
         <HeroSlides slides={slides} />
         <div className="hero-scrim" aria-hidden="true" />
         <div className="network-field" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>

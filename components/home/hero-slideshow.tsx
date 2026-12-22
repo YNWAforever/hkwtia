@@ -20,6 +20,7 @@ export const HERO_SECOND_SLIDE_PRELOAD_MS = 6000;
 export type HeroSlide = Readonly<{
   src: string;
   srcSet: string;
+  avifSrcSet: string;
   alt: string;
   eager: boolean;
   frame: 'group' | 'moderator';
@@ -140,6 +141,7 @@ export function HeroSlides({slides}: {slides: readonly HeroSlide[]}) {
             inert={active ? undefined : true}
           >
             <picture>
+              <source type="image/avif" sizes="100vw" srcSet={slide.avifSrcSet} />
               <source type="image/webp" sizes="100vw" srcSet={slide.srcSet} />
               <Image
                 alt={slide.alt}
