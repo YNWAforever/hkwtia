@@ -4,6 +4,7 @@ import {
   CONCIERGE_OWNER_COOKIE,
   resolveAnonymousOwnership,
 } from "@/lib/ai/conversation-cookie";
+import {getAiReadiness} from "@/lib/ai/readiness";
 import {getActor} from "@/lib/auth/actor";
 import {aiEnv, appEnv} from "@/lib/config/env";
 import {agentRunsRepository} from "@/lib/db/repos/agent-runs";
@@ -142,13 +143,28 @@ export function createFeedbackPostHandler(
   };
 }
 
+function aiUnavailable(error: "AI_DISABLED" | "AI_CONFIGURATION_UNAVAILABLE"): Response {
+  return Response.json({error}, {status: 503, headers: {"cache-control": "no-store"}});
+}
+
 export async function POST(
   request: Request,
   context: RouteContext,
 ): Promise<Response> {
-  const env = aiEnv();
+  const readiness = getAiReadiness();
+  if (readiness.state !== "ready") {
+    return aiUnavailable(readiness.state === "disabled" ? "AI_DISABLED" : "AI_CONFIGURATION_UNAVAILABLE");
+  }
+  let env: ReturnType<typeof aiEnv>;
+  let expectedOrigin: string;
+  try {
+    env = aiEnv();
+    expectedOrigin = appEnv().appUrl || new URL(request.url).origin;
+  } catch {
+    return aiUnavailable("AI_CONFIGURATION_UNAVAILABLE");
+  }
   return createFeedbackPostHandler({
-    expectedOrigin: appEnv().appUrl || new URL(request.url).origin,
+    expectedOrigin,
     cookieSecret: env.conciergeCookieSecret ?? "",
     getActor: async () => {
       const actor = await getActor();
