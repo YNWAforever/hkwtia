@@ -131,6 +131,13 @@ describe("preview session harness", () => {
       expect(ci.collect.settings.extraHeaders).toBeUndefined();
     });
 
+    it("pins the browser language so locale detection cannot redirect English audit URLs", async () => {
+      const {ci} = await loadLighthouse({});
+      expect(ci.collect.settings.chromeFlags.split(" ")).toEqual(
+        expect.arrayContaining(["--lang=en-US", "--accept-lang=en-US,en"]),
+      );
+    });
+
     it("never uploads a cookie-bearing report to public storage (C1)", async () => {
       // Lighthouse copies settings.extraHeaders into every report (lhr.configSettings), so a
       // cookie run must stay on the filesystem under the ignored .playwright/ directory.

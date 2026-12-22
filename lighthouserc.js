@@ -34,6 +34,9 @@ const config = {
         // Lighthouse reuses its browser profile: visiting /zh stores NEXT_LOCALE=zh-HK.
         // Keep every unprefixed English route before Chinese routes so the next English
         // audit is not silently redirected to Chinese by that persisted cookie.
+        // Pin the browser language too: a host whose Accept-Language prefers Chinese would
+        // redirect unprefixed English URLs to /zh even on a fresh profile, collapsing the
+        // ten-URL matrix into the five prefixed Chinese routes.
         `${baseUrl}/`, `${baseUrl}/membership`, `${baseUrl}/events`,
         `${baseUrl}/programmes`, `${baseUrl}/partners`,
         `${baseUrl}/zh`, `${baseUrl}/zh/membership`, `${baseUrl}/zh/events`,
@@ -46,7 +49,7 @@ const config = {
       startServerReadyPattern: 'Ready in',
       startServerReadyTimeout: 120_000,
       settings: {
-        chromeFlags: '--no-sandbox --disable-gpu --disable-dev-shm-usage',
+        chromeFlags: '--no-sandbox --disable-gpu --disable-dev-shm-usage --lang=en-US --accept-lang=en-US,en',
         // `extraHeaders` rides on every request the audited page makes, cross-origin included --
         // not just the navigation to `baseUrl`. Today the ten routes make no third-party requests
         // on a passive render, so the session cookie only ever reaches the Preview host; a future
