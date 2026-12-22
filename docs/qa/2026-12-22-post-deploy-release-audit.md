@@ -14,7 +14,8 @@ Lighthouse gate, and the post-deploy HTTP and browser re-audit.
 | #261 | fix: cover hero alt glyphs in the route-scoped fonts | `95da1d42` (`61b3c309`) | `dpl_4Hc1TRQGXgDFUSCzsq9jLyfG3FbF`, promoted from preview `dpl_71QgcDMAtAEnyS2HoKKwnsYCLZKa` |
 | #262 | fix: set the route font attribute before the header parses | `7ca1df4a` (`6ce293ba`) | `dpl_BCqWo9h1NVowJCqYA9uRUfzPxjid`, promoted from preview `dpl_ATcEDM835tTXxwcnS9YkyMbornmJ` (verified production at report time) |
 | #264 | fix: cover the events month-input year glyph in the route font | `1c99fecb` (`38dda87c`) | `dpl_9FVDmoUH45YbWtZYXQxHYkKVScGd`, promoted from preview `dpl_CuL1xLVSbgbFwdb2xXAq7fiXrJVz` (production until PR #265) |
-| #265 | fix: degrade checkout gracefully when Stripe rejects a session; pin the recovery notice and correct audit medians | `4a8b05eb` (`8c4104b2`, `d8be4179`) | `dpl_7nZmGGhL2SHcTwxKTMSS3npUxqFM`, promoted from main preview `dpl_8zZ7J2t46yiKuy6EyCp78H79CqVK` (current production) |
+| #265 | fix: degrade checkout gracefully when Stripe rejects a session; pin the recovery notice and correct audit medians | `4a8b05eb` (`8c4104b2`, `d8be4179`) | `dpl_7nZmGGhL2SHcTwxKTMSS3npUxqFM`, promoted from main preview `dpl_8zZ7J2t46yiKuy6EyCp78H79CqVK` (production until PR #267) |
+| #267 | fix: return 503 when disabled provider routes are unconfigured; keep backfill authorisation ahead of provider env | `ba87223f` (`8dd09cf6`, `486cb4af`) | `dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`, promoted from main preview `dpl_skZezdo7hf8YDAkcFkkc5vMuiKPb` (current production) |
 
 Each promotion used `vercel promote <main-preview> --scope ynwaforevers-projects`; after the
 alias flipped, `https://hkwtia.vercel.app` was verified to serve the promoted build (HTML preloads,
@@ -22,8 +23,13 @@ route font files, AVIF hero, immutable font cache header). PR #265's main CI run
 [51149055730](https://github.com/YNWAforever/hkwtia/actions/runs/51149055730) passed all
 checks, tests, worker and quality jobs before its exact main preview
 (`https://hkwtia-9p8kun7su-ynwaforevers-projects.vercel.app`) was promoted to production
-`dpl_7nZmGGhL2SHcTwxKTMSS3npUxqFM` (`https://hkwtia-hd6pn0o29-ynwaforevers-projects.vercel.app`). No
-production database, secret, or provider configuration was changed by this work.
+`dpl_7nZmGGhL2SHcTwxKTMSS3npUxqFM` (`https://hkwtia-hd6pn0o29-ynwaforevers-projects.vercel.app`). PR #267's
+main CI run [51159244213](https://github.com/YNWAforever/hkwtia/actions/runs/51159244213)
+passed all jobs before its exact main preview
+(`dpl_skZezdo7hf8YDAkcFkkc5vMuiKPb`, `https://hkwtia-dmwiiylkd-ynwaforevers-projects.vercel.app`)
+was promoted to production `dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`
+(`https://hkwtia-3upecgo7y-ynwaforevers-projects.vercel.app`). No production database, secret, or
+provider configuration was changed by this work.
 
 ## Performance: Lighthouse gate
 
@@ -136,6 +142,13 @@ now redirects back to `/join/checkout?membership_id=…&payment=unavailable` and
 notice (`Join.checkoutSummary.paymentUnavailable`) instead of surfacing an unhandled server
 error. Non-provider failures and the existing policy/price branches are unchanged.
 
+PR #267 adds the same fail-closed contract to disabled provider route boundaries:
+`/api/ai/conversations/[id]/feedback` checks AI readiness and returns 503 `AI_DISABLED` or
+`AI_CONFIGURATION_UNAVAILABLE`; `/api/webhooks/woztell` returns 503 `WEBHOOK_NOT_CONFIGURED`;
+and the admin `/api/admin/woztell/backfill` wrapper keeps unauthenticated callers at 404 and
+returns 503 `BACKFILL_NOT_CONFIGURED` for an authorised caller when configuration is absent.
+These responses use `cache-control: no-store`, and integration tests pin each boundary.
+
 Admin/member write functions could not be exercised against the live site in this pass: no
 production staff/member credentials are available to the agent, and prior approval review
 declined live POST probes. Access gates, login surfaces and API method restrictions were
@@ -183,7 +196,7 @@ in the ignored `.tmp/postdeploy-final-20261222/` directory and the GitHub Action
   prefetch-cancelled ("Load request cancelled" / access-control prefetch) notes on the same
   kind of RSC prefetches; every page returned HTTP 200.
 
-## Final post-deploy live audit (PR #265, deployment `dpl_7nZmGGhL2SHcTwxKTMSS3npUxqFM`)
+## Post-deploy live audit (PR #265, deployment `dpl_7nZmGGhL2SHcTwxKTMSS3npUxqFM`)
 
 The PR #265 production deployment `dpl_7nZmGGhL2SHcTwxKTMSS3npUxqFM`
 (`https://hkwtia-hd6pn0o29-ynwaforevers-projects.vercel.app`, promoted from main preview
@@ -234,6 +247,51 @@ Raw evidence is in the ignored `.tmp/postdeploy-265-20261222/` directory.
   200 anonymous `null`; Stripe account API still returns 401 `api_key_expired`; `/admin` and
   `/portal` localized gates redirect 307 to localized login pages, and all four login pages
   return 200 with one form, one `h1` and the Google control.
+
+## Final post-deploy live audit (PR #267, deployment `dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`)
+
+The final production deployment `dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`
+(`https://hkwtia-3upecgo7y-ynwaforevers-projects.vercel.app`), promoted from the CI-verified main
+preview `dpl_skZezdo7hf8YDAkcFkkc5vMuiKPb`
+(`https://hkwtia-dmwiiylkd-ynwaforevers-projects.vercel.app`), was checked read-only after
+promotion. `https://hkwtia.vercel.app` returned 200 with
+`Link: …?dpl=dpl_3ntzmv2DQXrQd94RMiwLKpfxLKNU`, `Age: 0`, HSTS, CSP and the other security headers;
+`http://hkwtia.vercel.app/` returned 308 to HTTPS. Raw evidence is in the ignored
+`.tmp/postdeploy-267-20261222/` directory.
+
+- **HTTP, sitemap and links** (`http-audit.mjs`, 20:25:09 UTC): robots and sitemap HTTP 200;
+  **170/170 sitemap pages HTTP 200** (200 targets); **216 internal links, 0 failures**, 4
+  intentional redirects; 0 canonical, 0 hreflang and 0 JSON-LD errors. The same intentional
+  307/404 extra probes as the PR #265 run; `.env`, `.env.local`, `.git/config` and
+  `package.json` probes return 404.
+- **Browser and accessibility sweep** (`browser-audit.mjs full`, 20:28–20:36 UTC): 172 pages —
+  170 HTTP 200 plus the retired `/launchpad` and `/zh/launchpad` probes (404); **224 axe scans,
+  0 WCAG 2.2 A/AA violations**; 0 horizontal overflow, 0 broken images, 0 missing alt
+  attributes, and exactly one visible `h1` per viewport; only the 2 intentional 404s are
+  reported.
+- **Interactive journeys** (`interactions.mjs`): **12/12 passed** with the same 12 journeys as
+  the PR #265 run.
+- **Route fonts and hero** (live Playwright, 412px @ 1.75 DPR): `/` loads 1 font (`latin`),
+  `/zh` and the other four primary Chinese routes load 2 each, `/zh/news` loads the 10-file
+  sharded base family as designed, `data-core-font`/computed `h1` families are correct, and
+  there are no failed responses or console errors. `/` and `/zh` select the 768w AVIF hero
+  (`image/avif`, 36,161 bytes, HTTP 200). The `/zh/events` route font
+  `/fonts/noto-sans-tc-route-events.66073a45.woff2` returns 200 `font/woff2`, 83,160 bytes,
+  `Cache-Control: public, max-age=31536000, immutable`.
+- **Cross-browser smoke** (30 routes each): Firefox returns 28/30 HTTP 200 plus the 2
+  intentional `/launchpad` 404s with no request failures; WebKit returns 28/30 HTTP 200 plus
+  the same 2 intentional 404s, with the known RSC-prefetch "Load request cancelled" noise on
+  23 pages (41 cancelled requests) and 3 access-control prefetch page errors (prior runs:
+  25/2 and 19/1). No real page failed.
+- **Live probes and monitoring**: `/admin` and `/portal` localized gates return 307 to login,
+  all four login pages return 200 with one form, one `h1` and the Google control; `/api/og`
+  returns 200 `image/png`; both R2 media assets return 200 `image/png` and `?w=640` returns
+  200 `image/webp`; `/api/jobs/*`, `/api/ai/concierge`, `/api/webhooks/woztell`,
+  `/api/stripe/webhook` and `/api/unsubscribe` reject GET with 405; invalid pass returns 404,
+  invalid unsubscribe returns 200 recovery, and retired `/launchpad` pages return 404. A
+  30-minute Vercel production log query found no HTTP 500 entries. Provider configuration is
+  unchanged from the PR #265 read-back (Neon Auth healthy, Stripe 401 `api_key_expired`,
+  Resend/Turnstile/cron/AI/Woztell missing).
 
 ## Remaining production configuration and acceptance gaps
 
