@@ -7,7 +7,7 @@ import {z} from "zod";
 
 import type {JoinFormState} from "@/components/join/join-form";
 import type {AppLocale} from "@/i18n/routing";
-import {auth} from "@/lib/auth/server";
+import {sendMagicLink} from "@/lib/auth/magic-link";
 import {checkAuthSend} from "@/lib/auth/rate-limit";
 import {requireActor} from "@/lib/auth/actor";
 import {appEnv} from "@/lib/config/env";
@@ -119,7 +119,7 @@ export async function requestMagicLink(locale: AppLocale, plan: PlanCode | null,
   const next = continuation == null ? null : parseJoinContinuation(continuation, locale);
   if (continuation != null && !next) return {message: t("errors.auth")};
   if (plan == null && next == null) return {message: t("errors.auth")};
-  // `auth.signIn.magicLink` fetches the upstream auth service directly, so it
+  // `sendMagicLink` fetches the upstream auth service directly, so it
   // never passes through our /api/auth catch-all. The shared guard has to be
   // applied here too or this path stays an unauthenticated email amplifier.
   const send = await checkAuthSend({
@@ -134,7 +134,7 @@ export async function requestMagicLink(locale: AppLocale, plan: PlanCode | null,
   catch { return {message: t("errors.auth")}; }
 
   try {
-    const result = await auth.signIn.magicLink({email: email.data, callbackURL});
+    const result = await sendMagicLink({email: email.data, callbackURL});
     if (result.error) return {message: t("errors.auth")};
   } catch {
     return {message: t("errors.auth")};

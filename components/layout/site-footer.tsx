@@ -63,7 +63,7 @@ function EnquiryBand({title, email}: {title: string; email: string}) {
   const at = title.indexOf(email);
   const label = at < 0 ? title : title.slice(0, at).trimEnd();
   return (
-    <h2 className="footer-enquiry">
+    <h2 className="footer-enquiry" aria-label={title}>
       <span className="footer-enquiry-label">{label}</span>
       {at < 0 ? null : (
         <a className="footer-enquiry-email" href={`mailto:${email}`}>{email}</a>

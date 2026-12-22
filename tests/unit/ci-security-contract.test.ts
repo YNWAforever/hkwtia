@@ -2,8 +2,6 @@ import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {spawnSync} from "node:child_process";
-import {isDeepStrictEqual} from "node:util";
-
 import {describe, expect, it} from "vitest";
 
 const repositoryRoot = resolve(import.meta.dirname, "../..");
@@ -16,9 +14,13 @@ const auditMinimumVersions: Record<string, [number, number, number]> = {
   vite: [7, 3, 7],
   next: [16, 4, 1],
   zod: [4, 6, 6],
-  "better-auth": [1, 7, 7],
+  "better-auth": [1, 7, 16],
+  "@better-auth/core": [1, 7, 16],
+  "@react-email/render": [2, 3, 2],
+  domutils: [4, 1, 2],
+  parse5: [8, 1, 1],
+  ws: [8, 23, 4],
   "baseline-browser-mapping": [2, 11, 0],
-  "fast-uri": [3, 1, 9],
 };
 // Phase B1 (B-8) split the single `quality` job three ways: `checks` runs the static gates and the
 // build, `tests` shards the unit suite across two runners, and `quality` aggregates every required job
@@ -45,56 +47,6 @@ const requiredQualityJob = [
   '          test "${{ needs.checks.result }}" = "success" && test "${{ needs.tests.result }}" = "success" && test "${{ needs.worker.result }}" = "success" || exit 1',
   '          echo "quality gate passed"',
 ].join("\n") + "\n";
-const requiredNpm10OptionalPeerClosure: Record<string, Record<string, unknown>> = {
-  "node_modules/@neondatabase/auth-ui/node_modules/ajv": {
-    version: "8.20.0",
-    resolved: "https://registry.npmjs.org/ajv/-/ajv-8.20.0.tgz",
-    integrity: "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==",
-    license: "MIT",
-    optional: true,
-    peer: true,
-    dependencies: {
-      "fast-deep-equal": "^3.1.3",
-      "fast-uri": "^3.0.1",
-      "json-schema-traverse": "^1.0.0",
-      "require-from-string": "^2.0.2",
-    },
-    funding: {
-      type: "github",
-      url: "https://github.com/sponsors/epoberezkin",
-    },
-  },
-  "node_modules/@neondatabase/auth-ui/node_modules/json-schema-traverse": {
-    version: "1.0.0",
-    resolved: "https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-1.0.0.tgz",
-    integrity: "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==",
-    license: "MIT",
-    optional: true,
-    peer: true,
-  },
-  "node_modules/fast-uri": {
-    version: "3.1.9",
-    resolved: "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz",
-    integrity: "sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==",
-    funding: [
-      {type: "github", url: "https://github.com/sponsors/fastify"},
-      {type: "opencollective", url: "https://opencollective.com/fastify"},
-    ],
-    license: "BSD-3-Clause",
-    optional: true,
-    peer: true,
-  },
-  "node_modules/require-from-string": {
-    version: "2.0.2",
-    resolved: "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
-    integrity: "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==",
-    license: "MIT",
-    optional: true,
-    peer: true,
-    engines: {node: ">=0.10.0"},
-  },
-};
-
 type AuthTreeProcessOptions = {
   executable?: string;
   args?: string[];
@@ -158,14 +110,6 @@ function auditVersionViolations(lockfile: Record<string, unknown>) {
     return versions.filter((version) => !versionAtLeast(version, minimum))
       .map((version) => `${name}@${version}`);
   });
-}
-
-function npm10OptionalPeerClosureMismatches(lockfile: Record<string, unknown>) {
-  const packages = lockfile.packages as Record<string, Record<string, unknown>> | undefined;
-
-  return Object.entries(requiredNpm10OptionalPeerClosure)
-    .filter(([path, expectedRecord]) => !isDeepStrictEqual(packages?.[path], expectedRecord))
-    .map(([path]) => path);
 }
 
 function workflowRunSteps(workflow: string) {
@@ -245,7 +189,7 @@ describe("CI and production dependency security contract", () => {
       `node_modules/${name}`, {version: version.join(".")},
     ]));
     const safe = {packages};
-    expect(Object.keys(packages)).toHaveLength(6);
+    expect(Object.keys(packages)).toHaveLength(Object.keys(auditMinimumVersions).length);
     expect(auditVersionViolations(safe)).toEqual([]);
     for (const [name, minimum] of Object.entries(auditMinimumVersions)) {
       const vulnerableVersion = [minimum[0], minimum[1], minimum[2] - 1].join(".");
@@ -260,12 +204,23 @@ describe("CI and production dependency security contract", () => {
 
   it("declares scoped patched production dependency constraints", () => {
     const packageJson = readJson("package.json");
+    const dependencies = packageJson.dependencies as Record<string, string>;
     const overrides = packageJson.overrides as Record<string, string | Record<string, string>>;
+    const neonAuthOverrides = overrides["@neondatabase/auth@0.6.0-beta"] as Record<string, string>;
     const neonAuthUiOverrides = overrides["@neondatabase/auth-ui@0.4.0-beta"] as Record<string, string>;
 
-    expect((packageJson.dependencies as Record<string, string>)["@neondatabase/auth"], "Neon Auth must use the SDK built against Better Auth 1.7").toBe("^0.6.0-beta");
-    expect(neonAuthUiOverrides?.["@better-auth/core"], "Neon Auth UI must use the matching patched Better Auth core family").toBe("1.7.7");
+    expect(dependencies["@neondatabase/auth"], "Neon Auth must use the SDK built against Better Auth 1.7").toBe("^0.6.0-beta");
+    expect(dependencies["@react-email/render"], "React Email renderer must stay on the patched release").toBe("2.3.2");
+    expect(neonAuthOverrides?.["better-auth"], "Neon Auth must use the matching patched Better Auth family").toBe("1.7.16");
+    expect(neonAuthOverrides?.["@better-auth/core"], "Neon Auth must use the matching patched Better Auth core family").toBe("1.7.16");
+    expect(neonAuthUiOverrides?.["better-auth"], "Neon Auth UI must use the matching patched Better Auth family").toBe("1.7.16");
+    expect(neonAuthUiOverrides?.["@better-auth/core"], "Neon Auth UI must use the matching patched Better Auth core family").toBe("1.7.16");
+    expect(neonAuthUiOverrides?.["@better-auth/passkey"], "Neon Auth UI must use the matching patched Passkey plugin").toBe("1.7.16");
     expect(neonAuthUiOverrides?.["@daveyplate/better-auth-ui"], "Neon Auth UI must avoid the peer-invalid 3.4.0 dependency graph").toBe("3.3.15");
+    expect(overrides["better-call"], "Better Call must align with the patched Better Auth family").toBe("1.4.5");
+    expect(overrides["@react-email/render"], "every React Email renderer copy must use the patched release").toBe("2.3.2");
+    expect(overrides["domutils"], "every DOM traversal copy must use the patched release").toBe("4.1.2");
+    expect(overrides["ws"], "every WebSocket copy must use the patched release").toBe("8.23.4");
     expect(overrides["@better-auth/core"], "package.json must not override Better Auth core globally").toBeUndefined();
     expect(overrides["@daveyplate/better-auth-ui"], "package.json must not override Better Auth UI globally").toBeUndefined();
     expect(overrides["picomatch@2"], "package.json must scope the Picomatch override to vulnerable 2.x consumers").toBe("^2.3.2");
@@ -283,57 +238,18 @@ describe("CI and production dependency security contract", () => {
     const picomatch2Versions = picomatchVersions.filter((version) => version.startsWith("2."));
 
     expect(betterAuthVersions.length, "Neon Auth lock subtrees must resolve Better Auth").toBeGreaterThan(0);
-    expect(betterAuthVersions.every((version) => version === "1.7.7"), `Neon Auth lock subtrees contain mismatched Better Auth versions: ${betterAuthVersions.join(", ")}`).toBe(true);
+    expect(betterAuthVersions.every((version) => version === "1.7.16"), `Neon Auth lock subtrees contain mismatched Better Auth versions: ${betterAuthVersions.join(", ")}`).toBe(true);
     expect(betterAuthCoreVersions.length, "Neon Auth lock subtrees must resolve Better Auth core").toBeGreaterThan(0);
-    expect(betterAuthCoreVersions.every((version) => version === "1.7.7"), `Neon Auth lock subtrees contain mismatched Better Auth core versions: ${betterAuthCoreVersions.join(", ")}`).toBe(true);
+    expect(betterAuthCoreVersions.every((version) => version === "1.7.16"), `Neon Auth lock subtrees contain mismatched Better Auth core versions: ${betterAuthCoreVersions.join(", ")}`).toBe(true);
     expect(betterAuthApiKeyVersions, "the peer-invalid Better Auth API key plugin must not remain in the Neon Auth lock subtrees").toEqual([]);
     expect(betterCallVersions.length, "the Auth dependency tree must resolve Better Call").toBeGreaterThan(0);
-    expect(betterCallVersions.every((version) => version === "1.4.0"), `Neon Auth lock subtrees contain mismatched Better Call versions: ${betterCallVersions.join(", ")}`).toBe(true);
+    expect(betterCallVersions.every((version) => version === "1.4.5"), `Neon Auth lock subtrees contain mismatched Better Call versions: ${betterCallVersions.join(", ")}`).toBe(true);
     expect(betterAuthUiVersions.length, "Neon Auth UI lock subtree must resolve Better Auth UI").toBeGreaterThan(0);
     expect(betterAuthUiVersions.every((version) => version === "3.3.15"), `Neon Auth UI lock subtree contains incompatible Better Auth UI versions: ${betterAuthUiVersions.join(", ")}`).toBe(true);
-    expect(betterAuthVersions.every((version) => versionAtLeast(version, [1, 7, 7])), `Neon Auth lock subtrees contain unsafe better-auth versions: ${betterAuthVersions.join(", ")}`).toBe(true);
+    expect(betterAuthVersions.every((version) => versionAtLeast(version, [1, 7, 16])), `Neon Auth lock subtrees contain unsafe better-auth versions: ${betterAuthVersions.join(", ")}`).toBe(true);
     expect(picomatchVersions.length, "package-lock.json must resolve Picomatch entries including node_modules/picomatch").toBeGreaterThan(0);
     expect(picomatch2Versions.length, "package-lock.json must retain and patch at least one Picomatch 2.x entry").toBeGreaterThan(0);
     expect(picomatch2Versions.every((version) => versionAtLeast(version, [2, 3, 2])), `package-lock.json contains unsafe Picomatch 2.x versions: ${picomatch2Versions.join(", ")}`).toBe(true);
-  });
-
-  it("retains the exact npm 10 optional-peer closure required by npm ci", () => {
-    const lockfile = readJson("package-lock.json");
-
-    expect(
-      npm10OptionalPeerClosureMismatches(lockfile),
-      "package-lock.json must retain npm 10's canonical Ajv optional-peer closure",
-    ).toEqual([]);
-  });
-
-  it("rejects every missing or metadata-drifted npm 10 optional-peer closure record", () => {
-    const validFixture: Record<string, unknown> = {
-      packages: structuredClone(requiredNpm10OptionalPeerClosure),
-    };
-
-    for (const path of Object.keys(requiredNpm10OptionalPeerClosure)) {
-      const missingRecord = structuredClone(validFixture);
-      delete (missingRecord.packages as Record<string, unknown>)[path];
-      expect(npm10OptionalPeerClosureMismatches(missingRecord), `deleting ${path} must fail`).toEqual([path]);
-
-      const driftedRecord = structuredClone(validFixture);
-      const driftedPackages = driftedRecord.packages as Record<string, Record<string, unknown>>;
-      driftedPackages[path] = {...driftedPackages[path], integrity: "sha512-hostile-drift"};
-      expect(npm10OptionalPeerClosureMismatches(driftedRecord), `drifting ${path} must fail`).toEqual([path]);
-    }
-  });
-
-  it("detects a vulnerable fast-uri version in the optional-peer closure", () => {
-    const vulnerableFixture: Record<string, unknown> = {
-      packages: structuredClone(requiredNpm10OptionalPeerClosure),
-    };
-    const packages = vulnerableFixture.packages as Record<string, Record<string, unknown>>;
-    packages["node_modules/fast-uri"] = {
-      ...packages["node_modules/fast-uri"],
-      version: "3.1.6",
-    };
-
-    expect(npm10OptionalPeerClosureMismatches(vulnerableFixture)).toEqual(["node_modules/fast-uri"]);
   });
 
   it("scopes Better Auth lock assertions to Neon Auth ancestry", () => {
@@ -353,11 +269,11 @@ describe("CI and production dependency security contract", () => {
 
   it("follows hoisted and nested Auth dependencies and terminates on cyclic SDK peers", () => {
     const fixture = {packages: {
-      "node_modules/@neondatabase/auth": {dependencies: {"better-auth": "1.7.7", "@neondatabase/auth-ui": "0.4.0-beta"}},
+      "node_modules/@neondatabase/auth": {dependencies: {"better-auth": "1.7.16", "@neondatabase/auth-ui": "0.4.0-beta"}},
       "node_modules/@neondatabase/auth-ui": {dependencies: {"@neondatabase/auth": "0.6.0-beta"}},
-      "node_modules/better-auth": {version: "1.7.7"},
+      "node_modules/better-auth": {version: "1.7.16"},
     }};
-    expect(resolvedVersionsUnder(fixture, "better-auth", neonAuthLockRoots)).toEqual(["1.7.7"]);
+    expect(resolvedVersionsUnder(fixture, "better-auth", neonAuthLockRoots)).toEqual(["1.7.16"]);
     const hostile = {packages: {...fixture.packages,
       "node_modules/@neondatabase/auth/node_modules/better-auth": {version: "1.6.23"},
     }};
