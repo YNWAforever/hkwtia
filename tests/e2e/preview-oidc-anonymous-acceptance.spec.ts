@@ -16,7 +16,7 @@ test.beforeEach(async ({previewOidc}) => {
 });
 
 const TIERS = ['community', 'startup', 'corporate', 'patron'];
-const paths = ['/', '/about', '/about/chairman', '/about/committees', '/membership', '/ai-ops', '/contact', '/members'];
+const paths = ['/', '/about', '/about/chairman', '/about/committees', '/membership', '/contact', '/members'];
 // Vercel's Preview toolbar is injected on Preview deployments only; it is not product UI.
 const axeFor = (page: import('@playwright/test').Page) => new AxeBuilder({page}).exclude('vercel-live-feedback');
 

@@ -467,6 +467,14 @@
  * the port rather than introducing a fourth dark shade. */
 .event-interest { background: var(--wt-ink-soft); }
 
+/* Full-route axe follow-up: these two label treatments measured below 4.5:1 at
+   their small sizes (`event-action-bar` 2.96:1 on white; showcase/practical
+   `dt` 4.27:1 on paper). Use the existing AA shades without changing shared
+   --wt-blue call sites that sit on other grounds. */
+.event-action-bar strong { color: #4a738c; }
+.event-card-body dt,
+.practical-grid dt { color: var(--wt-steel); }
+
 /* 3. The same whole-branch run surfaced a related, but genuinely separate, finding on the same
  * two routes: `.honest-empty .status-label { color: var(--wt-cyan) }` (wisetech.css:194,
  * #1a80b6) measures 4.36:1 against the `.light-empty` block's white `--wt-paper-bright`

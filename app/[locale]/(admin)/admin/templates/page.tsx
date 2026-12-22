@@ -88,7 +88,7 @@ export default async function AdminTemplatesPage({params}: Props) {
             support thread. */}
         <p className="rounded-md border border-border/70 bg-muted/40 px-4 py-3 text-sm text-muted-foreground">{t("goLive")}</p>
       </header>
-      <section className="glass-card p-6">
+      <section className="glass-card overflow-hidden p-6">
         {rows === null
           ? <p className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-4 text-destructive" role="alert">{t("error")}</p>
           : <TemplateRegistryTable

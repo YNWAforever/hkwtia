@@ -70,7 +70,7 @@ export function LeadReport({report, labels, locale}: Props) {
       <section aria-labelledby="lead-report-funnel" className="glass-card space-y-3 p-6">
         <h2 className="font-serif text-2xl font-semibold" id="lead-report-funnel">{labels.funnelHeading}</h2>
         {anyLeads ? (
-          <div className="overflow-x-auto">
+          <div role="region" aria-label={labels.funnelCaption} tabIndex={0} className="admin-table-scroll relative overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <table className="w-full min-w-[40rem] text-sm">
               <caption className="pb-2 text-left text-muted-foreground">{labels.funnelCaption}</caption>
               <thead>
@@ -99,7 +99,7 @@ export function LeadReport({report, labels, locale}: Props) {
       <section aria-labelledby="lead-report-owners" className="glass-card space-y-3 p-6">
         <h2 className="font-serif text-2xl font-semibold" id="lead-report-owners">{labels.ownersHeading}</h2>
         {report.byOwner.length > 0 ? (
-          <div className="overflow-x-auto">
+          <div role="region" aria-label={labels.ownersCaption} tabIndex={0} className="admin-table-scroll relative overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <table className="w-full min-w-[36rem] text-sm">
               <caption className="pb-2 text-left text-muted-foreground">{labels.ownersCaption}</caption>
               <thead>

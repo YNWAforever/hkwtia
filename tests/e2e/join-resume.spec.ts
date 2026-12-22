@@ -22,7 +22,7 @@ for (const {locale, prefix} of [{locale: "en" as const, prefix: ""}, {locale: "z
     const start = first.getByRole("button", {name: labels.resume.start});
     const fresh = first.getByRole("button", {name: labels.resume.new});
     await (await start.isVisible() ? start : fresh).click();
-    await first.waitForURL((url) => url.pathname === `${prefix}/join/profile` && url.searchParams.get("plan") === "startup" && Boolean(url.searchParams.get("application")));
+    await first.waitForURL((url) => url.pathname === `${prefix}/join/profile` && url.searchParams.get("plan") === "individual" && Boolean(url.searchParams.get("application")));
     await expect(first.getByRole("heading", {name: labels.profileTitle})).toBeVisible();
     const second = await context.newPage();
     await second.goto(`${prefix}/join?plan=startup`);

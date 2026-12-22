@@ -152,7 +152,7 @@ export function LeadBoard({
         </label>
         <button className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground" type="submit">{labels.filters.apply}</button>
       </form>
-      <div aria-label={labels.caption} className="grid gap-4 overflow-x-auto md:auto-cols-fr md:grid-flow-col" role="group">
+      <div aria-label={labels.caption} className="admin-table-scroll relative grid gap-4 overflow-x-auto md:auto-cols-fr md:grid-flow-col" role="group">
         {columns.map((stage) => {
           const cards = board[stage];
           return (

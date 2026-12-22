@@ -140,7 +140,7 @@ export function AutomationDashboardView({
         >
           {labels.jobsHeading}
         </h2>
-        <div className="overflow-x-auto rounded-md border border-border">
+        <div role="region" aria-label={labels.jobsHeading} tabIndex={0} className="overflow-x-auto rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <table className="min-w-full text-left text-sm">
             <caption>{labels.jobsCaption}</caption>
             <thead className="border-y border-border bg-muted/40 text-muted-foreground">
@@ -192,7 +192,7 @@ export function AutomationDashboardView({
         >
           {labels.queueHeading}
         </h2>
-        <div className="overflow-x-auto rounded-md border border-border">
+        <div role="region" aria-label={labels.queueHeading} tabIndex={0} className="overflow-x-auto rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <table className="min-w-full text-left text-sm">
             <caption>{labels.queueCaption}</caption>
             <thead className="border-y border-border bg-muted/40 text-muted-foreground">

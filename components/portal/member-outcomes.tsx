@@ -5,7 +5,7 @@ import {useId, useRef, useState, type FormEvent} from "react";
 
 import {saveMemberOutcome, setMemberOutcomeActionStatus} from "@/app/actions/member-outcomes";
 import type {MemberOutcomeLabels} from "@/lib/member-outcomes/labels";
-import {MAX_OUTCOME_ACTIONS, outcomeDraftSchema, type MemberOutcome, type OutcomeActionStatus} from "@/lib/member-outcomes/types";
+import {MAX_OUTCOME_ACTIONS, outcomeDraftSchema, outcomeStatus, type MemberOutcome, type OutcomeActionStatus} from "@/lib/member-outcomes/types";
 
 function interpolate(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
@@ -103,18 +103,37 @@ export function OutcomeCard({outcome, labels}: Readonly<{outcome: MemberOutcome;
   const router = useRouter();
   const id = useId();
   const [busy, setBusy] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<Readonly<{id: string; status: OutcomeActionStatus; fromVersion: number}> | null>(null);
+  const [confirmed, setConfirmed] = useState<MemberOutcome | null>(null);
   const [notice, setNotice] = useState<"stale" | "failed" | null>(null);
+  const current = confirmed?.id === outcome.id && confirmed.version >= outcome.version ? confirmed : outcome;
+  const optimistic = pendingAction?.fromVersion === current.version ? pendingAction : null;
+  const actions = current.actions.map((action) =>
+    optimistic?.id === action.id ? {...action, status: optimistic.status} : action,
+  );
+  const status = optimistic ? outcomeStatus(actions) : current.status;
 
   async function toggle(actionId: string, status: OutcomeActionStatus) {
     if (busy) return;
     setBusy(actionId);
+    setPendingAction({id: actionId, status, fromVersion: current.version});
     setNotice(null);
     try {
-      const result = await setMemberOutcomeActionStatus({outcomeId: outcome.id, actionId, status, expectedVersion: outcome.version});
-      if (result.status === "rejected" && result.code === "stale_version") setNotice("stale");
-      else if (result.status !== "updated") setNotice("failed");
+      const result = await setMemberOutcomeActionStatus({outcomeId: current.id, actionId, status, expectedVersion: current.version});
+      if (result.status === "rejected" && result.code === "stale_version") {
+        setPendingAction(null);
+        setNotice("stale");
+      } else if (result.status !== "updated") {
+        setPendingAction(null);
+        setNotice("failed");
+      } else {
+        // The server's version is authoritative until refreshed props catch up.
+        setConfirmed(result.outcome);
+        setPendingAction(null);
+      }
       router.refresh();
     } catch {
+      setPendingAction(null);
       setNotice("failed");
     } finally {
       setBusy(null);
@@ -123,13 +142,13 @@ export function OutcomeCard({outcome, labels}: Readonly<{outcome: MemberOutcome;
 
   return (
     <li className="portal-card portal-outcome-card" aria-labelledby={`${id}-title`}>
-      <h3 id={`${id}-title`}>{outcome.title}</h3>
-      <p className="portal-status-note">{labels.status[outcome.status]}</p>
-      {outcome.brief ? <p>{outcome.brief}</p> : null}
+      <h3 id={`${id}-title`}>{current.title}</h3>
+      <p className="portal-status-note">{labels.status[status]}</p>
+      {current.brief ? <p>{current.brief}</p> : null}
       <fieldset aria-busy={busy !== null}>
         <legend>{labels.actionsLegend}</legend>
         <ul>
-          {outcome.actions.map((action) => (
+          {actions.map((action) => (
             <li key={action.id}>
               <input
                 aria-describedby={`${id}-${action.id}-done`}
@@ -149,10 +168,10 @@ export function OutcomeCard({outcome, labels}: Readonly<{outcome: MemberOutcome;
           ))}
         </ul>
       </fieldset>
-      {outcome.assumptions.length ? (
+      {current.assumptions.length ? (
         <>
           <h4>{labels.assumptions}</h4>
-          <ul>{outcome.assumptions.map((assumption, index) => <li key={index}>{assumption}</li>)}</ul>
+          <ul>{current.assumptions.map((assumption, index) => <li key={index}>{assumption}</li>)}</ul>
         </>
       ) : null}
       {busy ? <p className="portal-status-note" role="status">{labels.updating}</p> : null}

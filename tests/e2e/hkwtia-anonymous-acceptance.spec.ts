@@ -9,7 +9,7 @@ test.beforeEach(async ({context, baseURL}) => {
   expect(baseURL).toBe('http://localhost:3212');
   await context.route('**/*', route => new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
 });
-const paths = ['/', '/about', '/about/chairman', '/about/committees', '/membership', '/ai-ops', '/contact', '/members'];
+const paths = ['/', '/about', '/about/chairman', '/about/committees', '/membership', '/contact', '/members'];
 for (const prefix of ['', '/zh']) for (const width of [375, 768, 1024, 1440]) {
   test(`${prefix || 'en'} ${width} public render, keyboard and axe`, async ({page}, info) => {
     await page.setViewportSize({width, height: 900});

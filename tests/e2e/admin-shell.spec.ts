@@ -4,6 +4,7 @@ import {Pool} from "pg";
 import {writeFileSync} from "node:fs";
 import {missingM2IdentityEnvironment, signInForM2} from "../fixtures/m2-auth";
 import {finalAuditIsolatedDatabaseUrl} from "../fixtures/audit-isolated-db";
+import {adminNavigationLinks} from "../fixtures/admin-navigation";
 
 const missing = missingM2IdentityEnvironment();
 test.describe("isolated admin workspace shell", () => {
@@ -14,7 +15,7 @@ test.describe("isolated admin workspace shell", () => {
     await page.goto("/admin");
     const sidebar = page.getByTestId("admin-desktop-sidebar");
     await expect(sidebar).toBeVisible();
-    await expect(sidebar.getByRole("navigation").getByRole("link")).toHaveCount(25);
+    await expect(sidebar.getByRole("navigation").getByRole("link")).toHaveCount(adminNavigationLinks.length);
     await expect(sidebar.getByRole("link", {name: /Dashboard/})).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("link", {name: /Find a member/})).toHaveAttribute("href", "/admin/members");
     await page.getByRole("button", {name: /Collapse sidebar/}).click();
@@ -43,11 +44,25 @@ test.describe("isolated admin workspace shell", () => {
     await expect(page.getByTestId("admin-desktop-sidebar").getByRole("link", {name: "Members", exact: true})).toHaveAttribute("aria-current", "page");
   });
 
+  test("staff can reach worker health from its navigation anchor", async ({page}) => {
+    await signInForM2(page, "staff");
+    await page.goto("/admin");
+    const sidebar = page.getByTestId("admin-desktop-sidebar");
+    const healthLink = sidebar.locator('a[href="/admin/automations#verified-worker-health"]');
+    await expect(sidebar.getByRole("navigation").getByRole("link")).toHaveCount(adminNavigationLinks.length);
+    await expect(healthLink).toHaveCount(1);
+    await healthLink.click();
+    await expect(page).toHaveURL(/\/admin\/automations#verified-worker-health$/);
+    const health = page.locator("#verified-worker-health");
+    await expect(health).toBeVisible();
+    await expect(health).toBeInViewport();
+  });
+
   test("zh-HK superadmin keeps locale and authorized navigation", async ({page}) => {
     await signInForM2(page, "superadmin");
     await page.goto("/zh/admin");
     const sidebar = page.getByTestId("admin-desktop-sidebar");
-    await expect(sidebar.getByRole("navigation").getByRole("link")).toHaveCount(25);
+    await expect(sidebar.getByRole("navigation").getByRole("link")).toHaveCount(adminNavigationLinks.length);
     await expect(sidebar.getByRole("link", {name: "控制台"})).toHaveAttribute("aria-current", "page");
     await expect(page.getByText("超級管理員")).toBeVisible();
     await sidebar.getByRole("link", {name: "會員", exact: true}).click();

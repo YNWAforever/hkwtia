@@ -132,7 +132,7 @@ export function MemberBulkTable({locale, items, totalMatching, labels, selection
       <button className="min-h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50" disabled={selectedCount === 0 || selectedCount > 5000 || exportFields.length === 0 || batchPending} onClick={prepareExport} type="button">{batchLabels.export.preview}</button>
       {exportError ? <p className="text-sm text-destructive" role="alert">{batchLabels.export.error}</p> : null}
     </div> : null}
-    <div className="overflow-x-auto rounded-md border border-border"><table className="min-w-full text-left text-sm">
+    <div role="region" aria-label={labels.caption} tabIndex={0} className="admin-table-scroll overflow-x-auto rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><table className="min-w-full text-left text-sm">
       <caption className="caption-top px-4 py-3 text-left font-medium text-foreground">{labels.caption}</caption>
       <thead className="border-y border-border bg-muted/40 text-muted-foreground"><tr>{canSelect ? <th className="px-4 py-3" scope="col"><input aria-label={selectionLabels.page} checked={pageSelected} onChange={togglePage} type="checkbox"/></th> : null}{columns.map((label) => <th className="px-4 py-3 font-medium" key={label} scope="col">{label}</th>)}</tr></thead>
       <tbody>{items.map((member) => <tr className="border-b border-border last:border-0" key={member.profileId}>

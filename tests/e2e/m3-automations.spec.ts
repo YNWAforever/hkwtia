@@ -8,7 +8,7 @@ import {
 } from "@/tests/fixtures/m3-acceptance-safety";
 
 type M3Messages = Readonly<{
-  NotFound: {title: string};
+  AdminLogin: {accessDenied: string};
   Unsubscribe: {
     confirmTitle: string;
     confirmAction: string;
@@ -112,45 +112,31 @@ test.describe("M3 authenticated automation Preview", () => {
 
   test("staff sees seeded automation history in Member 360", async ({page}) => {
     await signIn(page, "staff");
-    const response = await page.goto(
-      "/admin/members/m3-marketing-unsubscribed",
-    );
-    expect(response?.status()).toBe(200);
-    await expect(
-      page.getByRole("heading", {
-        level: 2,
-        name: en.Admin.member360.journeys,
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", {
-        level: 2,
-        name: en.Admin.member360.suppressions,
-      }),
-    ).toBeVisible();
-
-    await page.goto("/admin/members/m3-renewal-whatsapp-opted-in");
-    await expect(
-      page.getByRole("heading", {
-        level: 2,
-        name: en.Admin.member360.whatsapp,
-      }),
-    ).toBeVisible();
+    for (const [member, section, heading] of [
+      ["m3-marketing-unsubscribed", "journeys", en.Admin.member360.journeys],
+      ["m3-marketing-unsubscribed", "suppressions", en.Admin.member360.suppressions],
+      ["m3-renewal-whatsapp-opted-in", "whatsapp", en.Admin.member360.whatsapp],
+    ] as const) {
+      const response = await page.goto(`/admin/members/${member}?section=${section}`);
+      expect(response?.status()).toBe(200);
+      await expect(page.getByRole("heading", {level: 2, name: heading, exact: true})).toBeVisible();
+    }
   });
 
-  test("a member receives a real 404 for both automation console locales", async ({
+  test("a member is denied both automation console locales", async ({
     page,
   }) => {
     await signIn(page, "member");
     for (const route of [
-      {path: "/admin/automations", title: en.NotFound.title},
-      {path: "/zh/admin/automations", title: zh.NotFound.title},
+      {path: "/admin/automations", locale: "en", loginPath: "/admin-login", message: en.AdminLogin.accessDenied},
+      {path: "/zh/admin/automations", locale: "zh-HK", loginPath: "/zh/admin-login", message: zh.AdminLogin.accessDenied},
     ]) {
       const response = await page.goto(route.path);
-      expect(response?.status(), route.path).toBe(404);
-      await expect(
-        page.getByRole("heading", {level: 1, name: route.title}),
-      ).toBeVisible();
+      expect(response?.status(), route.path).toBe(200);
+      expect(new URL(page.url()).pathname).toBe(route.loginPath);
+      await expect(page.locator("html")).toHaveAttribute("lang", route.locale);
+      await expect(page.getByRole("heading", {level: 1, name: route.message})).toBeVisible();
+      await expect(page.getByRole("alert").filter({hasText: route.message})).toBeVisible();
     }
   });
 });
@@ -196,7 +182,7 @@ test.describe("M3 unsubscribe confirmation Preview", () => {
         {name: tokenCase.copy.confirmAction},
       ).click();
       await expect(page).toHaveURL(
-        new RegExp(`${tokenCase.path.replace("/", "\\/")}\\?status=success$`),
+        new RegExp(`${tokenCase.path.replace("/", "\\/")}\\?status=success(?:&.*)?$`),
       );
       await expect(
         page.getByRole("heading", {

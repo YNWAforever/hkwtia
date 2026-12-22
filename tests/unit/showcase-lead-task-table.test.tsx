@@ -13,7 +13,7 @@ describe("staff task queue", () => {
         context: {orderId: "33333333-3333-4333-8333-333333333333", noticeKind: "refund"},
         status: "open", createdAt: new Date("2026-09-26T00:00:00Z"),
       }]}
-      labels={{kind: "Kind", summary: "Summary", member: "Member", conversation: "Conversation",
+      labels={{caption: "Staff tasks", kind: "Kind", summary: "Summary", member: "Member", conversation: "Conversation",
         created: "Created", actions: "Actions", resolve: "Resolve", openConversation: "Open", empty: "Empty",
         leadEmail: "Showcase introduction email", leadEmailBlocked: "Lead blocked",
         leadEmailUncertain: "Lead uncertain", leadAck: "Acknowledgement", leadStaff: "Staff notification",
@@ -27,6 +27,7 @@ describe("staff task queue", () => {
     expect(screen.getByText("Ticket email status is uncertain; check before resending")).toBeInTheDocument();
     expect(screen.getByText("Refund notice")).toBeInTheDocument();
     expect(screen.getByText("33333333-3333-4333-8333-333333333333")).toBeInTheDocument();
+    expect(screen.getByRole("region", {name: "Staff tasks"})).toHaveAttribute("tabindex", "0");
   });
 
   it("shows the contact address for a showcase email delivery escalation", () => {
@@ -41,7 +42,7 @@ describe("staff task queue", () => {
         status: "open",
         createdAt: new Date("2026-09-26T00:00:00Z"),
       }]}
-      labels={{kind: "Kind", summary: "Summary", member: "Member", conversation: "Conversation",
+      labels={{caption: "Staff tasks", kind: "Kind", summary: "Summary", member: "Member", conversation: "Conversation",
         created: "Created", actions: "Actions", resolve: "Resolve",
         openConversation: "Open", empty: "Empty", leadEmail: "Showcase introduction email",
         leadEmailBlocked: "Email delivery needs manual follow-up",

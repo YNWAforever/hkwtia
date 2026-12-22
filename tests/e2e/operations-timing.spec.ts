@@ -70,9 +70,9 @@ for (const [index, locale, prefix, width] of [[0, "en", "", 1440], [1, "zh-HK", 
     expect(axe.violations.filter(v => v.impact === "serious" || v.impact === "critical")).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await test.info().attach(`${locale}-${width}-staff-timing`, {body: await page.screenshot(), contentType: "image/png"});
-    await page.goto(prefix + "/ai-ops");
-    await expect(page.getByRole("heading", {name: messages.AiOps.operationsHeading, exact: true})).toBeVisible();
-    await expect(page.getByText(messages.AiOps.operationsUnmeasured, {exact: true})).toBeVisible();
+    const retired = await page.goto(prefix + "/ai-ops");
+    expect(retired?.status()).toBe(404);
+    await expect(page.getByRole("heading", {name: messages.AiOps.operationsHeading, exact: true})).toHaveCount(0);
   });
 }
 

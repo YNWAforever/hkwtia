@@ -18,6 +18,8 @@ import {resolve} from 'node:path';
 import {AxeBuilder} from '@axe-core/playwright';
 import {expect, test, type Page} from '@playwright/test';
 
+import {portalNavigationGroups} from '@/config/internal-navigation';
+
 const fixtureDir = resolve(process.cwd(), '.tmp/portal-fixtures');
 const shotDir = resolve(process.cwd(), 'test-results/portal');
 const viewports = [{width: 1440, height: 900}, {width: 390, height: 844}] as const;
@@ -25,7 +27,7 @@ const viewports = [{width: 1440, height: 900}, {width: 390, height: 844}] as con
 const dashboardStates = ['dashboard-new-member', 'dashboard-onboarding', 'dashboard-past-due', 'dashboard-all-done'] as const;
 const otherPages = [
   'profile', 'company', 'company-listing', 'company-seats', 'company-seats-accept', 'directory', 'documents',
-  'events', 'events-new', 'events-edit', 'tools', 'tools-detail', 'billing',
+  'events', 'events-new', 'events-edit', 'tools', 'billing',
 ] as const;
 
 // The member forms, each rendered in English (-en) and Traditional Chinese (-zh).
@@ -37,8 +39,10 @@ const formPages = [
 // Events, directory, documents, tools and billing (sub-projects 3 + 4), each in -en and -zh.
 const portalPages = [
   'events-list-own', 'events-list-plain', 'event-new', 'event-edit-rejected', 'directory-results', 'directory-no-hits', 'directory-page2',
-  'documents-both', 'documents-empty', 'tools-available', 'tools-locked', 'tool-page', 'billing-active', 'billing-ending', 'billing-past-due', 'billing-error',
+  'documents-both', 'documents-empty', 'tools-available', 'tools-locked', 'billing-active', 'billing-ending', 'billing-past-due', 'billing-error',
 ].flatMap((name) => [`${name}-en`, `${name}-zh`]);
+
+const portalNavigationLinkCount = portalNavigationGroups.reduce((total, group) => total + group.links.length, 0);
 
 let css = '';
 
@@ -86,7 +90,9 @@ async function expectNavClearsHeader(page: Page) {
     return document.querySelector('.portal-nav')!.getBoundingClientRect().top - header.bottom;
   });
   await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
-  expect(gap, 'nav column under the header').toBeGreaterThanOrEqual(0);
+  // Subpixel layout can report the adjacent sticky edges ~0.14px apart; a real
+  // underlap (the regression this pins) was measured in full pixels.
+  expect(gap, 'nav column under the header').toBeGreaterThanOrEqual(-0.5);
 }
 
 /**
@@ -177,7 +183,7 @@ test.describe('portal dashboard', () => {
     await screenshot(page, 'dashboard-phone-menu', 390, false);
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator('.portal-nav-link')).toHaveCount(10);
+    await expect(dialog.locator('.portal-nav-link')).toHaveCount(portalNavigationLinkCount);
     await expectNoHorizontalScroll(page);
     expect(await smallText(page), 'text under 11px').toEqual([]);
     expect(await smallTargets(page), 'targets under 24x24').toEqual([]);
@@ -187,7 +193,7 @@ test.describe('portal dashboard', () => {
   });
 });
 
-test.describe('the thirteen other portal pages', () => {
+test.describe('the twelve other portal pages', () => {
   for (const name of otherPages) {
     for (const viewport of viewports) {
       test(`${name} at ${viewport.width}`, async ({page}) => {
@@ -239,12 +245,6 @@ test.describe('events, directory, documents, tools and billing, in English and C
         // empty list would otherwise pass the target and axe checks vacuously.
         if (/^events-list-/.test(name)) {
           expect(await page.locator('main form button[type="submit"]').count(), 'RSVP buttons in main').toBeGreaterThan(0);
-        }
-        // The framed tool owns the only scrollbar: the page itself must fit the window, whatever the
-        // headers wrap to (final review M16).
-        if (/^tool-page-/.test(name)) {
-          const fit = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-          expect(fit, 'tool page scrolls as well as its frame').toBeLessThanOrEqual(1);
         }
         expect(await unlabelledControls(page), 'form controls without a label').toEqual([]);
         // The fixture writer checks the markup; this checks what actually painted.

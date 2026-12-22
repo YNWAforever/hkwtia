@@ -80,6 +80,7 @@ export default async function AdminTasksPage({ params,searchParams }: Props) {
       <TaskTable
         action={resolveStaffTaskAction}
         labels={{
+          caption: t("title"),
           owner: supportT("owner"),
           due: supportT("due"),
           unassigned: supportT("unassigned"),

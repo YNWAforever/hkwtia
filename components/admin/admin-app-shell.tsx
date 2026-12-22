@@ -23,7 +23,12 @@ function AdminAppShellContent({children, locale, identity, role, skipLabel}: She
   const mobileTrigger = <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
     <SheetTrigger asChild><button aria-label={t("shell.menu")} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border" type="button">☰</button></SheetTrigger>
     <SheetContent aria-label={t("navigation.label")} closeLabel={t("shell.closeMenu")} side="left">
-      <AdminSidebar locale={locale} onNavigate={() => setMobileOpen(false)}/>
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="min-h-0 flex-1"><AdminSidebar locale={locale} onNavigate={() => setMobileOpen(false)}/></div>
+        <div className="mt-4 border-t border-border pt-4">
+          <GuardedAdminLink className="inline-flex min-h-11 w-full items-center rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary" href={localizedPath(locale, "/")} onNavigate={() => setMobileOpen(false)}>{t("shell.viewSite")}</GuardedAdminLink>
+        </div>
+      </div>
     </SheetContent>
   </Sheet>;
   return <div className="min-h-screen bg-muted/30 lg:flex">

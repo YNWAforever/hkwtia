@@ -138,7 +138,7 @@ export function ContactPipelineTable({
       </form>
 
       {rows.length === 0 ? <p className="text-muted-foreground">{labels.empty}</p> : (
-        <div className="overflow-x-auto">
+        <div role="region" aria-label={labels.caption} tabIndex={0} className="admin-table-scroll relative overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <table className="w-full min-w-[960px] text-left text-sm">
             <caption className="sr-only">{labels.caption}</caption>
             <thead>

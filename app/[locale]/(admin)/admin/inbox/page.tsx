@@ -81,6 +81,7 @@ export default async function AdminInboxPage({ params, searchParams }: Props) {
         channel={channel}
         handling={handling}
         labels={{
+          caption: t("title"),
           scopes: Object.fromEntries(
             ["all", "mine", "unassigned", "overdue"].map((key) => [
               key,

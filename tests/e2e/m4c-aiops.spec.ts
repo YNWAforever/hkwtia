@@ -1,35 +1,14 @@
-import {readFileSync, writeFileSync} from "node:fs";
+import {readFileSync} from "node:fs";
 
-import AxeBuilder from "@axe-core/playwright";
 import {expect, test, type Page} from "@playwright/test";
 
-type Locale = "en" | "zh-HK";
-type AiOpsMessages = Readonly<{
-  metaTitle: string;
-  metaDescription: string;
-  title: string;
-  currentMonth: string;
-  conversations: string;
-  resolved: string;
-  firstResponse: string;
-  csat: string;
-  escalation: string;
-  failure: string;
-  hoursSaved: string;
-  llmCost: string;
-  renewalHeading: string;
-  renewalChartTitle: string;
-  architectureHeading: string;
-  evidenceHeading: string;
-  buildLogs: string;
-}>;
+type AiOpsMessages = Readonly<{title: string; currentMonth: string}>;
 
 const target = process.env.PLAYWRIGHT_BASE_URL?.trim() || null;
-const canaryToken = "M4C_PRIVATE_CANARY";
-const localePaths: Record<Locale, string> = {
-  en: "/en",
-  "zh-HK": "/zh",
-};
+const localePaths = {
+  en: {prefix: "", path: "/ai-ops"},
+  "zh-HK": {prefix: "/zh", path: "/zh/ai-ops"},
+} as const;
 const messages = Object.fromEntries(
   (["en", "zh-HK"] as const).map((locale) => [
     locale,
@@ -38,7 +17,7 @@ const messages = Object.fromEntries(
       "utf8",
     )) as {AiOps: AiOpsMessages}).AiOps,
   ]),
-) as Record<Locale, AiOpsMessages>;
+) as Record<keyof typeof localePaths, AiOpsMessages>;
 
 async function enterProtectedPreview(page: Page): Promise<void> {
   const shareToken = process.env.VERCEL_SHARE_TOKEN?.trim();
@@ -49,10 +28,16 @@ async function enterProtectedPreview(page: Page): Promise<void> {
   await page.goto(url.href);
 }
 
-test.describe("M4C public AI-Ops acceptance", () => {
+/**
+ * The public AI-Ops dashboard was retired on 2026-11-03 (A8): its KPIs stay off
+ * the public site. The acceptance surface here is therefore retirement: both
+ * locales 404 with noindex metadata, no dashboard region renders, no public
+ * navigation links to it, and the sitemap omits both localized URLs.
+ */
+test.describe("M4C retired public AI-Ops route", () => {
   test.skip(
     !target,
-    "Task 10 must provide PLAYWRIGHT_BASE_URL for the isolated protected Preview.",
+    "Requires PLAYWRIGHT_BASE_URL for the isolated protected target.",
   );
 
   test.beforeEach(async ({page}) => {
@@ -61,91 +46,29 @@ test.describe("M4C public AI-Ops acceptance", () => {
   });
 
   for (const locale of ["en", "zh-HK"] as const) {
-    test(`${locale} exposes the complete privacy-safe dashboard`, async ({
-      page,
-    }) => {
-      const labels = messages[locale];
-      const response = await page.goto(`${localePaths[locale]}/ai-ops`);
-      expect(response?.status()).toBe(200);
-      await expect(page).toHaveTitle(labels.metaTitle);
-      await expect(page.locator('meta[name="description"]'))
-        .toHaveAttribute("content", labels.metaDescription);
-
-      await expect(page.getByRole("heading", {level: 1})).toHaveCount(1);
-      await expect(page.getByRole("heading", {
-        level: 1,
-        name: labels.title,
-      })).toBeVisible();
-
-      const metrics = page.getByRole("region", {name: labels.currentMonth});
-      for (const name of [
-        labels.conversations,
-        labels.resolved,
-        labels.firstResponse,
-        labels.csat,
-        labels.escalation,
-        labels.failure,
-        labels.hoursSaved,
-        labels.llmCost,
-      ]) {
-        await expect(metrics.getByText(name, {exact: true}))
-          .toBeVisible();
-      }
-      await expect(page.getByText(labels.escalation, {exact: true})).toBeVisible();
-      await expect(page.getByText(labels.failure, {exact: true})).toBeVisible();
-
-      await expect(page.getByRole("img", {name: labels.renewalChartTitle}))
-        .toBeVisible();
-      const renewalTable = page.getByRole("table", {
-        name: labels.renewalHeading,
-      });
-      await expect(renewalTable).toBeVisible();
-      await expect(renewalTable.getByRole("row")).toHaveCount(13);
-
-      await expect(page.getByRole("heading", {
-        level: 2,
-        name: labels.architectureHeading,
-      })).toBeVisible();
-      const evidence = page.getByRole("region", {
-        name: labels.evidenceHeading,
-      });
-      await expect(evidence).toBeVisible();
-      const buildLogLinks = evidence.locator('a[href*="/news/"]');
-      await expect(buildLogLinks).toHaveCount(2);
-      for (const href of await buildLogLinks.evaluateAll((links) =>
-        links.map((link) => (link as HTMLAnchorElement).href)
-      )) {
-        const buildLog = await page.request.get(href);
-        expect(buildLog.status(), href).toBe(200);
-      }
-
-      const overflow = await page.evaluate(() =>
-        document.documentElement.scrollWidth
-        - document.documentElement.clientWidth
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
-
-      const accessibility = await new AxeBuilder({page})
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .analyze();
-      writeFileSync(`.playwright/t22-aiops-axe-${locale}-safe.json`, JSON.stringify({locale, violations: accessibility.violations.filter(v => v.impact === "serious" || v.impact === "critical").map(v => ({id: v.id, impact: v.impact, nodes: v.nodes.map(n => ({targets: n.target, contrast: n.any.filter(c => c.id === "color-contrast").map(c => ({foreground: c.data?.fgColor, background: c.data?.bgColor, ratio: c.data?.contrastRatio, expected: c.data?.expectedContrastRatio}))}))})), production: false}, null, 2));
-      expect(
-        accessibility.violations.filter(({impact}) =>
-          impact === "serious" || impact === "critical"
-        ),
-      ).toEqual([]);
-      expect(await page.locator("html").innerText()).not.toContain(canaryToken);
-      expect(await page.content()).not.toContain(canaryToken);
+    test(`${locale} keeps the retired public dashboard hidden`, async ({page}) => {
+      const response = await page.goto(localePaths[locale].path);
+      expect(response?.status()).toBe(404);
+      const robots = page.locator('meta[name="robots"]');
+      expect(await robots.count()).toBeGreaterThan(0);
+      for (const meta of await robots.all()) await expect(meta).toHaveAttribute("content", "noindex");
+      await expect(page.getByRole("heading", {level: 1, name: messages[locale].title, exact: true})).toHaveCount(0);
+      await expect(page.getByRole("region", {name: messages[locale].currentMonth, exact: true})).toHaveCount(0);
     });
   }
 
-  test("sitemap publishes the canonical AI-Ops route", async ({page}) => {
+  test("public navigation and sitemap omit the retired route", async ({page}) => {
+    for (const locale of ["en", "zh-HK"] as const) {
+      const {prefix} = localePaths[locale];
+      await page.goto(prefix || "/");
+      await expect(page.locator('a[href="/ai-ops"], a[href="/zh/ai-ops"]')).toHaveCount(0);
+    }
     const response = await page.request.get("/sitemap.xml");
     expect(response.status()).toBe(200);
     const sitemap = await response.text();
     const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)]
       .map(([, location]) => new URL(location).pathname);
-    expect(paths).toContain("/ai-ops");
-    expect(sitemap).not.toContain(canaryToken);
+    expect(paths).not.toContain("/ai-ops");
+    expect(paths).not.toContain("/zh/ai-ops");
   });
 });

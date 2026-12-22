@@ -38,6 +38,7 @@ type SlideshowState = Readonly<{
   count: number;
   playing: boolean;
   reduceMotion: boolean;
+  announcement: string;
   labels: HeroSlideshowLabels;
   step: (delta: number) => void;
   toggle: () => void;
@@ -68,6 +69,7 @@ export function HeroSlideshowState({
   const [userPaused, setUserPaused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
   const playing = count > 1 && !userPaused && !reduceMotion && !hidden;
 
   useEffect(() => {
@@ -90,16 +92,23 @@ export function HeroSlideshowState({
     if (!playing) return;
     const id = window.setInterval(() => {
       setIndex((current) => (current + 1) % count);
+      setAnnouncement("");
     }, HERO_SLIDESHOW_INTERVAL_MS);
     return () => window.clearInterval(id);
   }, [playing, count, index]);
 
   const step = (delta: number) => {
-    setIndex((current) => (current + delta + count) % count);
+    const next = (index + delta + count) % count;
+    setIndex(next);
+    if (playing) setAnnouncement(statusText(labels.status, next + 1, count));
+  };
+  const toggle = () => {
+    setUserPaused((paused) => !paused);
+    setAnnouncement("");
   };
 
   return (
-    <SlideshowContext.Provider value={{index, count, playing, reduceMotion, labels, step, toggle: () => setUserPaused((paused) => !paused)}}>
+    <SlideshowContext.Provider value={{index, count, playing, reduceMotion, announcement, labels, step, toggle}}>
       {children}
     </SlideshowContext.Provider>
   );
@@ -141,7 +150,7 @@ export function HeroSlides({slides}: {slides: readonly HeroSlide[]}) {
 }
 
 export function HeroSlideshowControls() {
-  const {index, count, playing, reduceMotion, labels, step, toggle} = useSlideshow();
+  const {index, count, playing, reduceMotion, announcement, labels, step, toggle} = useSlideshow();
 
   return (
     <div className="hero-slideshow-controls" role="group" aria-label={labels.controls}>
@@ -151,7 +160,7 @@ export function HeroSlideshowControls() {
         </svg>
       </button>
       {reduceMotion ? null : (
-        <button type="button" aria-label={playing ? labels.pause : labels.play} aria-pressed={playing ? undefined : true} onClick={toggle}>
+        <button type="button" aria-label={playing ? labels.pause : labels.play} onClick={toggle}>
           {playing ? (
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path d="M5 3 H7 V13 H5 Z M9 3 H11 V13 H9 Z" fill="currentColor" />
@@ -168,7 +177,8 @@ export function HeroSlideshowControls() {
           <path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </button>
-      <p className="hero-slideshow-status sr-only" aria-live="polite">{statusText(labels.status, index + 1, count)}</p>
+      <p className="hero-slideshow-status sr-only" aria-atomic="true" aria-live={playing ? "off" : "polite"}>{statusText(labels.status, index + 1, count)}</p>
+      <p className="hero-slideshow-announcement sr-only" aria-atomic="true" role="status">{announcement}</p>
     </div>
   );
 }

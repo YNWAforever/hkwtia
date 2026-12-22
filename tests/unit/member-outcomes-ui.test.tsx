@@ -1,4 +1,4 @@
-import {cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {act, cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 
 import en from "@/messages/en.json";
@@ -99,5 +99,85 @@ describe("portal outcomes", () => {
     await screen.findByText(labels.staleVersion);
     expect(mocks.setMemberOutcomeActionStatus).toHaveBeenCalledWith({outcomeId: outcome.id, actionId: "a1", status: "done", expectedVersion: 3});
     expect(mocks.refresh).toHaveBeenCalled();
+  });
+
+  it("ticks an action immediately while saving and rolls back when the server refuses", async () => {
+    let resolveUpdate: (value: {status: "rejected"; code: "forbidden"}) => void = () => {};
+    mocks.setMemberOutcomeActionStatus.mockImplementationOnce(() => new Promise((resolve) => {resolveUpdate = resolve;}));
+    render(<ul><OutcomeCard labels={labels} outcome={outcome} /></ul>);
+    const action = screen.getByLabelText("Set an away message");
+    expect(action).not.toBeChecked();
+
+    fireEvent.click(action);
+    expect(action).toBeChecked();
+    expect(screen.getByText(labels.updating)).toBeTruthy();
+
+    await act(async () => resolveUpdate({status: "rejected", code: "forbidden"}));
+    await waitFor(() => expect(action).not.toBeChecked());
+    expect(screen.getByText(labels.updateFailed)).toBeTruthy();
+    expect(screen.queryByText(labels.updating)).toBeNull();
+  });
+
+  it("keeps the optimistic tick through refresh until the confirmed outcome arrives", async () => {
+    let resolveUpdate: (value: {status: "updated"; outcome: MemberOutcome}) => void = () => {};
+    mocks.setMemberOutcomeActionStatus.mockImplementationOnce(() => new Promise((resolve) => {resolveUpdate = resolve;}));
+    const updated: MemberOutcome = {
+      ...outcome,
+      version: 4,
+      status: "completed",
+      actions: outcome.actions.map((action) => ({...action, status: "done"})),
+    };
+    const {rerender} = render(<ul><OutcomeCard labels={labels} outcome={outcome} /></ul>);
+    const action = screen.getByLabelText("Set an away message");
+    fireEvent.click(action);
+    expect(action).toBeChecked();
+
+    await act(async () => resolveUpdate({status: "updated", outcome: updated}));
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
+    expect(action).toBeChecked();
+
+    rerender(<ul><OutcomeCard labels={labels} outcome={updated} /></ul>);
+    await waitFor(() => expect(screen.queryByText(labels.updating)).toBeNull());
+    expect(action).toBeChecked();
+  });
+
+  it("uses the confirmed server version for another tick before refreshed props arrive", async () => {
+    const updated: MemberOutcome = {
+      ...outcome,
+      version: 4,
+      status: "completed",
+      actions: outcome.actions.map((action) => ({...action, status: "done"})),
+    };
+    const reverted: MemberOutcome = {
+      ...updated,
+      version: 5,
+      status: "in_progress",
+      actions: updated.actions.map((action) => action.id === "a1" ? {...action, status: "todo"} : action),
+    };
+    mocks.setMemberOutcomeActionStatus
+      .mockResolvedValueOnce({status: "updated", outcome: updated})
+      .mockResolvedValueOnce({status: "updated", outcome: reverted});
+    render(<ul><OutcomeCard labels={labels} outcome={outcome} /></ul>);
+    const action = screen.getByLabelText("Set an away message");
+
+    fireEvent.click(action);
+    await waitFor(() => expect(action).toBeChecked());
+    expect(screen.getByText(labels.status.completed)).toBeTruthy();
+
+    fireEvent.click(action);
+    await waitFor(() => expect(action).not.toBeChecked());
+    expect(screen.getByText(labels.status.in_progress)).toBeTruthy();
+    expect(mocks.setMemberOutcomeActionStatus).toHaveBeenNthCalledWith(1, {
+      outcomeId: outcome.id,
+      actionId: "a1",
+      status: "done",
+      expectedVersion: 3,
+    });
+    expect(mocks.setMemberOutcomeActionStatus).toHaveBeenNthCalledWith(2, {
+      outcomeId: outcome.id,
+      actionId: "a1",
+      status: "todo",
+      expectedVersion: 4,
+    });
   });
 });

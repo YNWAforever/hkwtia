@@ -49,7 +49,7 @@ export async function markCompletedImportRuns(tx: Executor, batches: readonly Co
       RETURNING r.id, ready.batch_id, ready.actor_profile_id
     )
     INSERT INTO ${auditEvents} (actor_user_id, actor_type, action, target_type, target_id, metadata)
-    SELECT u.actor_profile_id, coalesce(p.role, 'system'), 'member.import.committed', 'member_import_run', u.id::text, jsonb_build_object('batchId', u.batch_id::text)
+    SELECT u.actor_profile_id, coalesce(p.role::text, 'system'), 'member.import.committed', 'member_import_run', u.id::text, jsonb_build_object('batchId', u.batch_id::text)
     FROM updated u
     LEFT JOIN ${profiles} p ON p.id = u.actor_profile_id
   `);

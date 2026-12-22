@@ -34,7 +34,7 @@ export function OrdersTable({action, rows, labels, locale}: Readonly<{action: (s
   const refundedOn = new Intl.DateTimeFormat(locale, {dateStyle: "medium", timeZone: "Asia/Hong_Kong"});
   if (rows.length === 0) return <p className="text-muted-foreground">{labels.empty}</p>;
   return (
-    <div className="overflow-x-auto">
+    <div role="region" aria-label={labels.caption} tabIndex={0} className="admin-table-scroll relative overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <table className="w-full text-left">
         <caption className="sr-only">{labels.caption}</caption>
         <thead><tr>

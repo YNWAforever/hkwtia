@@ -27,11 +27,14 @@ export function AdminTopbar({locale, identity, role, mobileTrigger}: Readonly<{l
     const href = localizedPath(locale, link.href);
     return href === pathname || pathname.startsWith(`${href}/`);
   }).sort((a, b) => b.href.length - a.href.length)[0];
-  return <header className="sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur sm:px-6">
+  return <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b bg-background/95 px-3 py-2 backdrop-blur sm:gap-3 sm:px-6 sm:py-0">
     <div className="lg:hidden">{mobileTrigger}</div>
-    <nav aria-label={t("shell.breadcrumbs")} className="min-w-0 flex-1 truncate text-sm">
-      <GuardedAdminLink className="text-muted-foreground underline underline-offset-4" href={localizedPath(locale, "/admin")}>{t("navigation.dashboard")}</GuardedAdminLink>
-      {current && current.href !== "/admin" ? <><span aria-hidden="true" className="mx-2">/</span><span aria-current="page">{t(linkLabelKeys[current.id])}</span></> : null}
+    <nav aria-label={t("shell.breadcrumbs")} className="min-w-0 flex-1 text-sm leading-tight">
+      {current && current.href !== "/admin" ? <>
+        <GuardedAdminLink className="hidden text-muted-foreground underline underline-offset-4 sm:inline" href={localizedPath(locale, "/admin")}>{t("navigation.dashboard")}</GuardedAdminLink>
+        <span aria-hidden="true" className="mx-2 hidden sm:inline">/</span>
+        <span aria-current="page" className="break-words">{t(linkLabelKeys[current.id])}</span>
+      </> : <GuardedAdminLink className="text-muted-foreground underline underline-offset-4" href={localizedPath(locale, "/admin")}>{t("navigation.dashboard")}</GuardedAdminLink>}
     </nav>
     <GuardedAdminLink className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md border px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary" aria-label={t("shell.searchWorkspace")} href={localizedPath(locale, "/admin/search")}><Search className="size-4 shrink-0" aria-hidden="true"/><span className="hidden xl:inline">{t("shell.searchWorkspace")}</span></GuardedAdminLink>
     <GuardedAdminLink className="hidden min-h-11 items-center text-sm underline sm:inline-flex" href={localizedPath(locale, "/admin/members")}>{t("shell.searchMembers")}</GuardedAdminLink>

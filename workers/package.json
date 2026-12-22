@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "npm@11.16.0",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "deploy:preview": "wrangler deploy --env preview",
@@ -16,7 +16,11 @@
     "@cloudflare/workers-types": "5.20260726.1",
     "@types/node": "22.16.5",
     "typescript": "7.0.2",
-    "vitest": "4.1.10",
-    "wrangler": "4.114.0"
+    "vitest": "4.1.12",
+    "wrangler": "4.176.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261217.1": true
   }
 }
