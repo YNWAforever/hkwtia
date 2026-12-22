@@ -14,8 +14,44 @@ describe("signed ticket URL locale routing", () => {
     expect(matches(prefix + token)).toBe(true);
   });
 
-  it.each(["/api/stripe/webhook", "/_next/static/app.js", "/_vercel/insights/script.js", "/images/logo.png", "/robots.txt", "/unrelated/file.pdf"])("keeps infrastructure and static paths excluded: %s", (path) => {
+  it.each([
+    "/api/stripe/webhook",
+    "/_next/static/app.js",
+    "/_vercel/insights/script.js",
+    "/images/wtia-logo.png",
+    "/archive/photo.webp",
+    "/editorial/photo.webp",
+    "/files/report.pdf",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/manifest.webmanifest",
+    "/llms.txt",
+    "/favicon.ico",
+    "/favicon.svg",
+    "/favicon-32x32.png",
+    "/android-chrome-512x512.png",
+    "/apple-touch-icon.png",
+  ])("keeps infrastructure and static paths excluded: %s", (path) => {
     expect(matches(path)).toBe(false);
+  });
+
+  it.each(["/.env", "/package.json", "/.env.local", "/foo.json", "/favicon-missing.ico", "/unrelated/file.pdf"])(
+    "routes unknown dotted paths through locale middleware for a clean 404: %s",
+    async (path) => {
+      expect(matches(path)).toBe(true);
+      const response = await middleware(new NextRequest(`https://example.test${path}`));
+      expect(new URL(response.headers.get("x-middleware-rewrite")!).pathname).toBe(`/en${path}`);
+    },
+  );
+
+  it.each([
+    ["/zh/foo.json", "/zh-HK/foo.json"],
+    ["/zh/images/missing.png", "/zh-HK/images/missing.png"],
+    ["/zh/.env", "/zh-HK/.env"],
+  ])("routes %s through the locale-aware 404 path", async (path, rewritten) => {
+    expect(matches(path)).toBe(true);
+    const response = await middleware(new NextRequest(`https://example.test${path}`));
+    expect(new URL(response.headers.get("x-middleware-rewrite")!).pathname).toBe(rewritten);
   });
 
   it("detects the former dot exclusion while retaining ordinary locale routes", () => {

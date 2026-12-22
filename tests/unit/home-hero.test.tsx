@@ -93,26 +93,24 @@ describe("Hero", () => {
       bundles[locale].Home.hero.slides.moderator,
     ];
     const photos = section.querySelectorAll("img.hero-slide-photo");
-    expect(photos).toHaveLength(2);
-    photos.forEach((photo, index) => {
-      const slide = SLIDES[index]!;
-      expect(photo).toHaveAttribute("src", slide.src);
-      expect(photo).toHaveAttribute("alt", alts[index]);
-      expect(sha256("public" + slide.src)).toBe(slide.sha256);
-      const source = photo.closest("picture")?.querySelector("source") ?? null;
-      expect(source, "Each slide uses precomputed responsive files").not.toBeNull();
-      expect(source).toHaveAttribute("type", "image/webp");
-      expect(source).toHaveAttribute("sizes", "100vw");
-      const entries = source!.getAttribute("srcset")!.split(",").map(entry => entry.trim().split(" "));
-      expect(entries.map(entry => entry[1])).toEqual([...slide.widths]);
-      const approved = readFileSync(resolve(process.cwd(), "public" + slide.src));
-      for (const [path, width] of entries) {
-        expect(path).toBe(slide.src.replace(/\.jpg$/, `-${width.slice(0, -1)}.webp`));
-        const derivative = readFileSync(resolve(process.cwd(), "public" + path));
-        expect(derivative.byteLength).toBeLessThan(approved.byteLength);
-        expect(createHash("sha256").update(derivative).digest("hex")).toBe(DERIVATIVE_SHA256[path]);
-      }
-    });
+    expect(photos).toHaveLength(1);
+    const firstSlide = SLIDES[0];
+    expect(photos[0]).toHaveAttribute("src", firstSlide.src);
+    expect(photos[0]).toHaveAttribute("alt", alts[0]);
+    expect(sha256("public" + firstSlide.src)).toBe(firstSlide.sha256);
+    const firstSource = photos[0]!.closest("picture")?.querySelector("source") ?? null;
+    expect(firstSource, "Each slide uses precomputed responsive files").not.toBeNull();
+    expect(firstSource).toHaveAttribute("type", "image/webp");
+    expect(firstSource).toHaveAttribute("sizes", "100vw");
+    const firstEntries = firstSource!.getAttribute("srcset")!.split(",").map(entry => entry.trim().split(" "));
+    expect(firstEntries.map(entry => entry[1])).toEqual([...firstSlide.widths]);
+    const approved = readFileSync(resolve(process.cwd(), "public" + firstSlide.src));
+    for (const [path, width] of firstEntries) {
+      expect(path).toBe(firstSlide.src.replace(/\.jpg$/, `-${width.slice(0, -1)}.webp`));
+      const derivative = readFileSync(resolve(process.cwd(), "public" + path));
+      expect(derivative.byteLength).toBeLessThan(approved.byteLength);
+      expect(createHash("sha256").update(derivative).digest("hex")).toBe(DERIVATIVE_SHA256[path]);
+    }
 
     const image = screen.getByRole("img", {name: alts[0]});
     expect(image).toHaveClass("hero-image");
@@ -160,11 +158,39 @@ describe("Hero", () => {
     const next = bundles.en.Home.hero.slideshow.next;
     const previous = bundles.en.Home.hero.slideshow.previous;
     fireEvent.click(screen.getByRole("button", {name: next}));
-    expect(screen.getByRole("img", {name: bundles.en.Home.hero.slides.moderator})).toHaveAttribute("src", SLIDES[1].src);
+    const moderator = screen.getByRole("img", {name: bundles.en.Home.hero.slides.moderator});
+    expect(moderator).toHaveAttribute("src", SLIDES[1].src);
+    const source = moderator.closest("picture")?.querySelector("source") ?? null;
+    expect(source).not.toBeNull();
+    const entries = source!.getAttribute("srcset")!.split(",").map(entry => entry.trim().split(" "));
+    expect(entries.map(entry => entry[1])).toEqual([...SLIDES[1].widths]);
+    for (const [path] of entries) {
+      expect(createHash("sha256").update(readFileSync(resolve(process.cwd(), "public" + path))).digest("hex")).toBe(DERIVATIVE_SHA256[path]);
+    }
     expect(screen.queryByRole("img", {name: bundles.en.Home.hero.slides.startupGroup})).toBeNull();
     expect(screen.getByRole("heading", {level: 1, name: bundles.en.Home.hero.title})).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", {name: previous}));
     expect(screen.getByRole("img", {name: bundles.en.Home.hero.slides.startupGroup})).toHaveAttribute("src", SLIDES[0].src);
+  });
+
+  it("defers mounting the second hero photograph until the preload window", async () => {
+    vi.useFakeTimers();
+    try {
+      const {Hero} = await import("@/components/home/hero");
+      const {container} = render(await Hero({locale: "en"}));
+      expect(container.querySelectorAll("img.hero-slide-photo")).toHaveLength(1);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5999);
+      });
+      expect(container.querySelectorAll("img.hero-slide-photo")).toHaveLength(1);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+      expect(container.querySelectorAll("img.hero-slide-photo")).toHaveLength(2);
+      expect(screen.queryByRole("img", {name: bundles.en.Home.hero.slides.moderator})).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("auto-advances after 8 seconds and holds still when paused", async () => {

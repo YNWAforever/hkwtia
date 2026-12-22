@@ -26,7 +26,9 @@ vi.mock("@/components/portal/portal-navigation", () => ({PortalNavigation: () =>
 vi.mock("@/components/ai/deferred-concierge-widget", () => ({DeferredConciergeWidget: () => null}));
 vi.mock("next/font/google", () => ({
   Noto_Sans: () => ({variable: "noto-sans", className: "noto-sans"}),
-  Noto_Sans_TC: () => ({variable: "noto-sans-tc", className: "noto-sans-tc"}),
+}));
+vi.mock("next/font/local", () => ({
+  default: () => ({variable: "noto-sans-tc", className: "noto-sans-tc"}),
 }));
 
 import LocaleLayout from "@/app/[locale]/layout";

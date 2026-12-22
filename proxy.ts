@@ -199,7 +199,7 @@ export default async function middleware(request: NextRequest): Promise<NextResp
 
 export const config = {
   matcher: [
-    "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+    "/((?!api|trpc|_next|_vercel|images/|archive/|editorial/|files/|favicon\\.ico|favicon\\.svg|favicon-32x32\\.png|android-chrome-512x512\\.png|apple-touch-icon\\.png|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|llms\\.txt).*)",
     // Signed tickets use payload.signature. These are application routes even
     // though their capability contains a dot; token and staff checks stay in
     // the existing pages/repositories. Static files retain the exclusion above.

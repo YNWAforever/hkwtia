@@ -15,6 +15,7 @@ import {assertOwnOriginEditorialImage} from '@/components/marketing/institutiona
 // unless the visitor paused. The old 14-second hero scale is off so the
 // cover crop stays at center 46%.
 export const HERO_SLIDESHOW_INTERVAL_MS = 8000;
+export const HERO_SECOND_SLIDE_PRELOAD_MS = 6000;
 
 export type HeroSlide = Readonly<{
   src: string;
@@ -115,11 +116,20 @@ export function HeroSlideshowState({
 }
 
 export function HeroSlides({slides}: {slides: readonly HeroSlide[]}) {
-  const {index} = useSlideshow();
+  const {index, reduceMotion} = useSlideshow();
+  const [preloadAll, setPreloadAll] = useState(false);
+
+  useEffect(() => {
+    if (preloadAll || reduceMotion) return;
+    const id = window.setTimeout(() => setPreloadAll(true), HERO_SECOND_SLIDE_PRELOAD_MS);
+    return () => window.clearTimeout(id);
+  }, [preloadAll, reduceMotion]);
+
+  const visibleSlides = preloadAll || index !== 0 ? slides : slides.slice(0, 1);
 
   return (
     <div className="hero-slides">
-      {slides.map((slide, slideIndex) => {
+      {visibleSlides.map((slide, slideIndex) => {
         const active = slideIndex === index;
         const image = assertOwnOriginEditorialImage(slide.src);
         return (

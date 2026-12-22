@@ -1,12 +1,29 @@
-import {readFileSync} from "node:fs";
+import {existsSync, readFileSync, statSync} from "node:fs";
+import {createRequire} from "node:module";
 import {resolve} from "node:path";
 
 import {describe, expect, it} from "vitest";
+
+import {CORE_UNICODE_RANGE, EXTENDED_UNICODE_RANGE, LATIN_UNICODE_RANGE} from "@/app/[locale]/fonts/unicode-ranges";
 
 const globals = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
 const tailwind = readFileSync(resolve(process.cwd(), "tailwind.config.ts"), "utf8");
 const rootLayout = readFileSync(resolve(process.cwd(), "app/[locale]/layout.tsx"), "utf8");
 const publicLayout = readFileSync(resolve(process.cwd(), "app/[locale]/(public)/layout.tsx"), "utf8");
+const require = createRequire(import.meta.url);
+const loadFont = require("next/dist/compiled/@next/font/dist/fontkit").default as (buffer: Buffer) => {
+  hasGlyphForCodePoint(codePoint: number): boolean;
+  variationAxes: Record<string, {min: number; max: number; default: number}>;
+};
+
+function parseUnicodeRange(value: string): Set<number> {
+  const codePoints = new Set<number>();
+  for (const token of value.split(",")) {
+    const [start, end] = token.replace(/^U\+/i, "").split("-").map((part) => Number.parseInt(part, 16));
+    for (let codePoint = start; codePoint <= (end ?? start); codePoint += 1) codePoints.add(codePoint);
+  }
+  return codePoints;
+}
 
 // Donor app/globals.css :root blocks at f91ecc5, values verbatim (spec §4.1 plus the
 // readability and revision passes that later rules depend on; errata E-10).
@@ -86,13 +103,78 @@ describe("WiseTech design tokens", () => {
     expect(globals).not.toContain("h1, h2, h3 { font-family");
   });
 
-  it("loads Noto through next/font and does not embed Avenir", () => {
+  it("keeps Noto Sans through next/font and does not embed Avenir", () => {
     expect(rootLayout).toContain("next/font/google");
     expect(rootLayout).toContain("Noto_Sans");
-    expect(rootLayout).toContain("Noto_Sans_TC");
     expect(rootLayout).not.toContain("Playfair");
     expect(rootLayout).not.toMatch(/Avenir.*\.woff/i);
-    expect(rootLayout).toContain("<html className={`${notoSans.variable} ${notoSansTC.variable}`} lang={locale}>");
+    expect(rootLayout).toContain("<html className={`${notoSans.variable} ${notoSansTCLatin.variable} ${notoSansTC.variable} ${notoSansTCExtended.variable}`} lang={locale}>");
+  });
+
+  it("self-hosts size-budgeted Latin, core and extended subset faces with disjoint unicode ranges", () => {
+    const latinFontPath = resolve(process.cwd(), "app/[locale]/fonts/noto-sans-tc-latin-wtia.woff2");
+    const coreFontPath = resolve(process.cwd(), "app/[locale]/fonts/noto-sans-tc-core-wtia.woff2");
+    const extendedFontPath = resolve(process.cwd(), "app/[locale]/fonts/noto-sans-tc-extended-wtia.woff2");
+    const licensePath = resolve(process.cwd(), "public/fonts/OFL-NotoSansTC.txt");
+    expect(rootLayout).toContain('next/font/local');
+    expect(rootLayout).toContain('src: "./fonts/noto-sans-tc-latin-wtia.woff2"');
+    expect(rootLayout).toContain('src: "./fonts/noto-sans-tc-core-wtia.woff2"');
+    expect(rootLayout).toContain('src: "./fonts/noto-sans-tc-extended-wtia.woff2"');
+    expect(rootLayout).toContain('weight: "100 900"');
+    expect(rootLayout).toContain("preload: false");
+    expect(rootLayout).toContain(`value: "${LATIN_UNICODE_RANGE}"`);
+    expect(rootLayout).toContain(`value: "${CORE_UNICODE_RANGE}"`);
+    expect(rootLayout).toContain(`value: "${EXTENDED_UNICODE_RANGE}"`);
+    expect(rootLayout).not.toContain("Noto_Sans_TC");
+    expect(existsSync(latinFontPath)).toBe(true);
+    expect(existsSync(coreFontPath)).toBe(true);
+    expect(existsSync(extendedFontPath)).toBe(true);
+    expect(existsSync(licensePath)).toBe(true);
+    expect(statSync(latinFontPath).size).toBeGreaterThan(10 * 1024);
+    expect(statSync(coreFontPath).size).toBeGreaterThan(140 * 1024);
+    expect(statSync(extendedFontPath).size).toBeGreaterThan(250 * 1024);
+    expect(statSync(latinFontPath).size + statSync(coreFontPath).size + statSync(extendedFontPath).size).toBeLessThan(512 * 1024);
+    expect(readFileSync(licensePath, "utf8")).toContain("SIL OPEN FONT LICENSE");
+
+    const latinFont = loadFont(readFileSync(latinFontPath));
+    const coreFont = loadFont(readFileSync(coreFontPath));
+    const extendedFont = loadFont(readFileSync(extendedFontPath));
+    expect(latinFont.variationAxes.wght).toMatchObject({min: 100, max: 900});
+    expect(coreFont.variationAxes.wght).toMatchObject({min: 100, max: 900});
+    expect(extendedFont.variationAxes.wght).toMatchObject({min: 100, max: 900});
+    expect(latinFont.hasGlyphForCodePoint("A".codePointAt(0)!)).toBe(true);
+    expect(latinFont.hasGlyphForCodePoint("中".codePointAt(0)!)).toBe(true);
+    expect(latinFont.hasGlyphForCodePoint("大".codePointAt(0)!)).toBe(false);
+    expect(coreFont.hasGlyphForCodePoint("A".codePointAt(0)!)).toBe(false);
+    expect(coreFont.hasGlyphForCodePoint("大".codePointAt(0)!)).toBe(true);
+    expect(extendedFont.hasGlyphForCodePoint("A".codePointAt(0)!)).toBe(false);
+    expect(extendedFont.hasGlyphForCodePoint("好".codePointAt(0)!)).toBe(true);
+
+    const faces = [
+      {font: latinFont, range: parseUnicodeRange(LATIN_UNICODE_RANGE)},
+      {font: coreFont, range: parseUnicodeRange(CORE_UNICODE_RANGE)},
+      {font: extendedFont, range: parseUnicodeRange(EXTENDED_UNICODE_RANGE)},
+    ];
+    const union = new Set<number>();
+    let total = 0;
+    for (const face of faces) {
+      total += face.range.size;
+      for (const codePoint of face.range) {
+        expect(union.has(codePoint)).toBe(false);
+        union.add(codePoint);
+      }
+    }
+    expect(union.size).toBe(total);
+
+    for (const messageFile of ["messages/en.json", "messages/zh-HK.json"]) {
+      const messages = readFileSync(resolve(process.cwd(), messageFile), "utf8");
+      const missing = [...new Set([...messages].filter((character) => {
+        const codePoint = character.codePointAt(0)!;
+        if (codePoint < 0x20) return false;
+        return !faces.some((face) => face.range.has(codePoint) && face.font.hasGlyphForCodePoint(codePoint));
+      }))];
+      expect(missing, `${messageFile} contains glyphs missing from the local fonts`).toEqual([]);
+    }
   });
 
   it("exposes the tokens, breakpoints and families through Tailwind", () => {
