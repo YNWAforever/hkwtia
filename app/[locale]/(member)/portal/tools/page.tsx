@@ -32,6 +32,7 @@ export default async function PortalToolsPage({params}: Props) {
   return (
     <div className="portal-tools">
       <PortalPageHeader eyebrow={t("navGroups.benefits")} lead={t("tools.description")} title={t("tools.title")} />
+      {MEMBER_TOOLS.length === 0 ? <p className="portal-welcome-lead">{t("tools.empty")}</p> : null}
       <ul className="portal-card-grid">
         {MEMBER_TOOLS.map((tool) => {
           const available = isToolAvailable(tool, dashboard.memberships);

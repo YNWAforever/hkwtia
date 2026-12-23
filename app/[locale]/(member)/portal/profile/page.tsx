@@ -61,7 +61,7 @@ export default async function ProfilePage({params}: Props) {
             <p className="portal-field-help" id="profile-whatsapp-consent">{t("whatsapp.consent")}</p>
           </div>
         </fieldset>
-        <PortalInput name="locale" type="hidden" value={locale} />
+        <PortalInput name="locale" type="hidden" value={profile.locale === "zh-HK" ? "zh-HK" : "en"} />
         <div className="portal-field portal-consent">
           <label className="portal-consent-row">
             <PortalInput aria-describedby="profile-directory-help" defaultChecked={profile.directoryVisible} name="directoryVisible" type="checkbox" />

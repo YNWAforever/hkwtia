@@ -371,3 +371,123 @@ These provider dependencies and authenticated acceptance scenarios remain open:
   Owner-supplied production test identities and approval for sanctioned live writes are required
   to finish that part of the live verification.
 - `/launchpad` and `/zh/launchpad` remain intentionally retired (HTTP 404 with recovery page).
+
+## Authenticated production follow-up — 2026-12-23 UTC
+
+The owner completed sign-in in the in-app browser. The dashboard identified the session as
+superadmin and rendered its work queues and entitlement summary. At the time of the checks,
+the canonical production alias served the ready PR #269 release from main `5c614376`.
+The independent concierge signing secret was present in the Vercel Production environment.
+
+### Staff workspace browser checks
+
+All 26 navigation views rendered a visible page heading in both English and Traditional
+Chinese, for 52 authenticated page checks. No visible alert or document-level horizontal
+overflow was detected at the browser's current viewport. These checks used the owner's existing
+session and read-only navigation.
+
+| Area | Views exercised in both languages |
+|---|---|
+| Daily work | Dashboard, tasks and search |
+| Members and organisations | Members, applications and payments, at-risk queue, batches, contacts, segments, showcase review, member-page review and cohorts |
+| Events and payments | Event management and approvals |
+| Messages and support | Inbox, campaigns and WhatsApp templates |
+| Site content | Announcements, news, page copy, media, partners and Launch Pad partners |
+| System and audit | Knowledge and policies, reports and automations |
+
+The English-to-Chinese dashboard switch and Chinese-to-English search switch preserved
+authenticated navigation. A search for a unique QA marker returned the intended
+no-match state and preserved the query in the URL.
+
+The dashboard's Unassigned, All work and My work controls updated the active scope in the
+URL and selected navigation state. Opening an existing canary-labelled application from
+the dashboard rendered the application case and its form controls. No case was edited.
+
+The automation health panel displayed `Unknown` and “Expected worker version is not configured”
+for its monitored jobs, with no observed poll or completion timestamps. A rendered dashboard
+therefore establishes the admin viewing workflow; scheduler operation remains unverified.
+
+### Account and provider prerequisites
+
+- The member editor has no staff-role creation control. The repository's reviewed identity
+  boundary excludes role and email changes from that editor. A new member profile requires
+  an email-verified provider session. Dedicated test mailboxes must be reachable and controlled
+  by the operator before provisioning and sign-in.
+- The accessible Stripe dashboard offered a sandbox and other businesses, with no HKWTIA
+  account identified in its account switcher. No payment configuration was changed.
+- The accessible Resend dashboard did not list an HKWTIA or WiseTech sending domain.
+  The domain and its DNS verification remain prerequisites for live delivery.
+- Cloudflare and Woztell browser sessions required sign-in. Production Turnstile,
+  scheduler, email, AI and WhatsApp configuration variables were still absent in the
+  Vercel environment inventory.
+- The documented production Neon project has managed Better Auth with magic-link sign-up
+  enabled and the canonical HKWTIA trusted origin. The auth email provider is shared SMTP.
+  No changes were made to its account directory or authentication configuration in this pass.
+
+The live superadmin read-only baseline is complete for the exposed navigation views.
+Dedicated staff and member identities, production write journeys, actual payments,
+notifications, AI and verified scheduler execution remain open.
+
+### Dedicated QA identity follow-up — 2026-12-23, 18:22 UTC
+
+The operator supplied a controlled inbox for two distinct test aliases. Both designated
+QA identities were created successfully using the official Neon Auth management interface
+on the documented production branch. The member identity's normal sign-in form accepted
+an email-link request at 18:24 UTC. Receipt and verified member session remain pending.
+The staff identity has no application staff entitlement yet; the reviewed staff profile
+role process must follow identity verification. No application role, live payment or
+provider configuration was changed by these account-directory operations.
+
+### QA member live walk — 2026-12-23, 19:12–19:31 UTC
+
+The in-app browser session was the verified QA member
+`laichiwillyjp+hkwtia-qa-member@gmail.com` (Neon Auth subject
+`d4864365-3030-4c11-bb3a-edd100f24351`, `emailVerified: true`). Production remained
+`dpl_4zR8z47Ah5zQboijGX5b1dxcxooX` on main `5c614376`.
+
+- Before a profile existed, `/member-login?next=/portal` offered **Create member profile**.
+  The normal provision action created `profiles.role = member`. The portal then showed the
+  honest no-membership recovery, and `/admin` refused staff access in both locales.
+- Profile save on `/zh/portal/profile` persisted job title `QA acceptance check` after reload
+  and in the production row, then the job title was cleared again. Saving that Chinese page
+  also changed the stored profile locale from `en` to `zh-HK`; an English save restored `en`.
+- Community join created application `59855a70-0dc6-4ca9-80bb-7edcae00628e` and active
+  membership `c9479a0a-6406-4781-9ed9-26b9d1a3c568` with no Stripe customer. The portal
+  dashboard, events, directory, documents, billing, applications, company and registrations
+  pages then rendered for that membership. Paid checkout was not started.
+- Ask WTIA accepted one QA message and failed closed with reference
+  `a9dd1c9a-d53d-45cc-a1a3-7014f141446f`. Production logs recorded
+  `CONCIERGE_READINESS` code `DISABLED` and HTTP 503 because `AGENTS_ENABLED` is not `true`.
+- `/join/complete` told the already signed-in member to sign in. `/portal/tools` renders an
+  empty list because `MEMBER_TOOLS` is intentionally empty, with no empty-state sentence.
+- The QA staff Auth user `8485ed1d-28b1-42fe-afc7-7ab3440e0694` still has
+  `emailVerified: false` and no application profile. A staff magic link was requested at
+  19:31 UTC. Staff role grant remains blocked until that identity completes sign-in.
+  Production still has no Resend, Turnstile, cron, `AGENTS_ENABLED`, AI or Woztell variables.
+
+### QA staff live walk — 2026-12-23, 19:38–19:50 UTC
+
+The QA staff identity completed magic-link sign-in. Neon Auth then showed
+`emailVerified: true` for `8485ed1d-28b1-42fe-afc7-7ab3440e0694`, with no application
+profile. A single `staff` profile was created for that verified subject and recorded once
+as `profile.staff_provisioned`. The QA member profile stayed `member`, with consent and
+directory flags unchanged.
+
+- Reloading `/admin-login` opened `/admin` as `HKWTIA QA Staff` with role Staff.
+- All 26 staff navigation views rendered one heading in English and Traditional Chinese
+  (52 checks). No error alert, wrong destination, or horizontal overflow was detected at
+  the 304–319px browser width. Escape closed the workspace menu and returned focus to the
+  menu button.
+- Workspace search and the member-list filter both returned only `HKWTIA QA Member`.
+  Member 360 showed Community / Active, and the application case showed completed. The
+  language switch kept that case open. `/portal` redirected the staff session to `/admin`,
+  and a reload kept the staff workspace.
+- All work listed unfinished applications and a payment follow-up. Staff tasks listed
+  existing canary application cases. No case, note, or member record was edited.
+- Background job health remained `Unknown` because the expected worker version is not
+  configured. The only Turnstile widget in the signed-in Cloudflare account is still
+  `HKSCDA` for `hkscda.vercel.app`. The deployed Worker remains the July preview
+  `hkwtia-m3-preview`.
+- Local fixes, not yet deployed: profile save now keeps the stored preferred language,
+  the empty tools page explains that no tools are configured, and the join confirmation
+  no longer tells a signed-in member to sign in.

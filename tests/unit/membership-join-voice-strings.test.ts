@@ -225,7 +225,12 @@ const TIER_BENEFITS = {
 // Join.checkoutSummary.paymentUnavailable in both bundles. Existing checkout,
 // policy and price-unavailable wording is unchanged. The recovery notice is
 // pinned in tests/unit/join-billing-pages.test.tsx.
-const NON_ALLOWLIST_FINGERPRINT = "396adebf021f97789f13cd08ff4a962ebe3f8e5af8af68264e3fdb0259f67049";
+// Re-locked for the signed-in join confirmation and empty member-tools copy
+// (2026-12-23): Join.nextSteps.individualLead no longer tells an already
+// signed-in member to sign in, and Portal.tools.empty explains an empty tool
+// list. Both changes are pinned in tests/unit/join-complete-copy.test.ts and
+// tests/unit/portal-tools-list-page.test.tsx.
+const NON_ALLOWLIST_FINGERPRINT = "902c57c08cd74d674628bbd71526e7d494e9b3037a29d07e9336f055f06c596b";
 
 type MessageTree = Record<string, unknown>;
 

@@ -41,4 +41,9 @@ describe("/portal/tools", () => {
     expect(screen.queryByRole("heading", {level: 2})).toBeNull();
     expect(screen.queryByRole("link", {name: "tools.open"})).toBeNull();
   });
+
+  it("explains that no member tools are configured", async () => {
+    render(await PortalToolsPage({params: Promise.resolve({locale: "en"})}));
+    expect(screen.getByText("tools.empty")).toBeVisible();
+  });
 });

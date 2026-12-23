@@ -1202,7 +1202,7 @@
     },
     "nextSteps": {
       "title": "What to do next",
-      "individualLead": "Your membership is active. Sign in and pick a first event.",
+      "individualLead": "Your membership is active. Open your member portal and pick a first event.",
       "processingLead": "Payment is being confirmed. These links are ready for when your membership is active.",
       "organisationLead": "If this application needs a manual exception, email contact@hkwtia.org.",
       "noPayment": "No payment has been taken yet.",
@@ -2889,6 +2889,7 @@
     "tools": {
       "title": "Your member tools",
       "description": "Tools included with your membership plan.",
+      "empty": "No member tools are available yet.",
       "open": "Open tool",
       "lockedTitle": "Not included in your plan",
       "includedWith": "Included with {plans}",

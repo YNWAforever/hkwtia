@@ -18,6 +18,10 @@ async function render() {
   return renderToStaticMarkup(await ProfilePage({params: Promise.resolve({locale: "en"})}));
 }
 
+async function renderLocale(locale: "en" | "zh-HK") {
+  return renderToStaticMarkup(await ProfilePage({params: Promise.resolve({locale})}));
+}
+
 describe("portal profile form", () => {
   it("groups the fields into Contact then WhatsApp updates", async () => {
     const html = await render();
@@ -32,6 +36,12 @@ describe("portal profile form", () => {
     const html = await render();
     const names = [...html.matchAll(/<(?:input|select|textarea)\b[^>]*\bname="([^"]+)"/g)].map((m) => m[1]);
     expect([...names].sort()).toEqual(["directoryVisible", "displayName", "jobTitle", "locale", "phone", "whatsappNumber", "whatsappOptIn"].sort());
+  });
+
+  it("keeps the stored preferred language when the page is shown in the other locale", async () => {
+    const html = await renderLocale("zh-HK");
+    expect(html).toMatch(/name="locale"[^>]*value="en"|value="en"[^>]*name="locale"/);
+    expect(html).not.toMatch(/name="locale"[^>]*value="zh-HK"|value="zh-HK"[^>]*name="locale"/);
   });
 
   it("has one submit button and keeps the consent copy", async () => {
