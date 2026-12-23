@@ -1,6 +1,7 @@
 import {publicConciergeFactsReader} from "@/lib/db/repos/ai-public-facts";
 import {randomUUID} from "node:crypto";
 import {z} from "zod";
+import {CONCIERGE_TURNSTILE_ACTION, TURNSTILE_TOKEN_MAX_LENGTH} from "@/config/turnstile";
 
 import {
   createConciergeService,
@@ -62,7 +63,7 @@ export const conciergeRequestSchema = z.object({
   contactEmail: optionalContactEmailSchema,
   locale: z.enum(["en", "zh-HK"]),
   website: z.string().max(0).optional(),
-  turnstileToken: z.string().max(4096).optional(),
+  turnstileToken: z.string().max(TURNSTILE_TOKEN_MAX_LENGTH).optional(),
   // R3 pilot: the widget sends this only on a surface that can show action
   // cards (the portal). Without it the prepare tools are not offered, so the
   // model never prepares a preview the member has no way to see or confirm.
@@ -91,6 +92,8 @@ type HandlerDependencies = Readonly<{
     secret?: string;
     token?: string;
     remoteIp: string;
+    expectedHostname: string;
+    expectedAction: string;
   }>) => Promise<boolean>;
   getActor: () => Promise<Actor>;
   createAnonymousOwnership?: () => AnonymousOwnership;
@@ -222,6 +225,8 @@ export function createConciergePostHandler(
         ? {}
         : {token: parsed.turnstileToken}),
       remoteIp,
+      expectedHostname: new URL(dependencies.expectedOrigin).hostname,
+      expectedAction: CONCIERGE_TURNSTILE_ACTION,
     })) {
       return jsonError("TURNSTILE_FAILED", 403);
     }

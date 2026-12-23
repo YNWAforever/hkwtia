@@ -1,7 +1,11 @@
+import {TURNSTILE_TOKEN_MAX_LENGTH} from "@/config/turnstile";
+
 type TurnstileOptions = Readonly<{
   secret?: string;
   token?: string;
   remoteIp?: string | null;
+  expectedHostname: string;
+  expectedAction: string;
   fetchImpl?: typeof fetch;
 }>;
 
@@ -12,7 +16,7 @@ export async function verifyTurnstile(
   const secret = options.secret.trim();
   if (!secret) return false;
   const token = options.token?.trim();
-  if (!token || token.length > 4_096) return false;
+  if (!token || token.length > TURNSTILE_TOKEN_MAX_LENGTH) return false;
 
   const body = new URLSearchParams({
     secret,
@@ -28,6 +32,7 @@ export async function verifyTurnstile(
         headers: {"content-type": "application/x-www-form-urlencoded"},
         body,
         cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
       },
     );
     if (!response.ok) return false;
@@ -36,7 +41,11 @@ export async function verifyTurnstile(
       value
       && typeof value === "object"
       && "success" in value
-      && value.success === true,
+      && value.success === true
+      && "hostname" in value
+      && value.hostname === options.expectedHostname
+      && "action" in value
+      && value.action === options.expectedAction,
     );
   } catch {
     return false;

@@ -9,6 +9,7 @@ import {ConciergeLauncher} from "@/components/ai/concierge-launcher";
 import {MemberActionCardView, parseMemberActionCards} from "@/components/ai/member-action-card";
 import {Button} from "@/components/ui/button";
 import {Arrow} from "@/components/wt/arrow";
+import {CONCIERGE_TURNSTILE_ACTION} from "@/config/turnstile";
 import type {ConciergeLabels} from "@/lib/ai/concierge-labels";
 import {CONCIERGE_OPEN_EVENT} from "@/lib/ai/concierge-open";
 import type {MemberActionCardLabels} from "@/lib/member-actions/labels";
@@ -99,6 +100,7 @@ type TurnstileApi = Readonly<{
     container: HTMLElement,
     options: Readonly<{
       sitekey: string;
+      action: string;
       callback: (token: string) => void;
       "expired-callback": () => void;
       "error-callback": () => void;
@@ -337,6 +339,7 @@ export function ConciergeWidget({
         }
         widgetId = api.render(container, {
           sitekey: turnstileSiteKey,
+          action: CONCIERGE_TURNSTILE_ACTION,
           callback: (token) => setTurnstileToken(token),
           "expired-callback": () => setTurnstileToken(null),
           "error-callback": () => {

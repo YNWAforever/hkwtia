@@ -26,6 +26,7 @@ function request() {
 }
 function configure(secret: string | undefined, enabled = "true") {
   vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("VERCEL_ENV", "preview");
   vi.stubEnv("AGENTS_ENABLED", enabled);
   vi.stubEnv("APP_URL", "https://isolated.example.test");
   vi.stubEnv("CONCIERGE_COOKIE_SECRET", secret);
@@ -73,6 +74,22 @@ describe("Concierge production readiness boundary", () => {
     await response.text();
     expect(effects.service).toHaveBeenCalledOnce();
     expect(effects.databaseWrite).toHaveBeenCalledOnce();
+  });
+  it.each([
+    {secret: undefined, siteKey: undefined},
+    {secret: "fixture-key", siteKey: undefined},
+    {secret: undefined, siteKey: "fixture-site"},
+  ])("keeps enabled production AI unavailable while Turnstile is incomplete", async ({secret, siteKey}) => {
+    configure("independent-concierge-secret-".repeat(2));
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("TURNSTILE_SECRET", secret);
+    vi.stubEnv("TURNSTILE_SITE_KEY", siteKey);
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({error: "AI_CONFIGURATION_UNAVAILABLE", requestId: expect.any(String)});
+    expect(effects.actor).not.toHaveBeenCalled();
+    expect(effects.provider).not.toHaveBeenCalled();
+    expect(effects.databaseWrite).not.toHaveBeenCalled();
   });
 });
 

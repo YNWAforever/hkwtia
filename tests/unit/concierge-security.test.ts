@@ -141,6 +141,8 @@ describe("Concierge public request security", () => {
     await expect(verifyTurnstile({
       secret: undefined,
       token: undefined,
+      expectedHostname: "www.hkwtia.org",
+      expectedAction: "concierge",
       remoteIp: "203.0.113.10",
       fetchImpl,
     })).resolves.toBe(true);
@@ -156,6 +158,8 @@ describe("Concierge public request security", () => {
     await expect(verifyTurnstile({
       secret: "   ",
       token: "proof",
+      expectedHostname: "www.hkwtia.org",
+      expectedAction: "concierge",
       remoteIp: "203.0.113.10",
       fetchImpl,
     })).resolves.toBe(false);
@@ -164,6 +168,8 @@ describe("Concierge public request security", () => {
     await expect(verifyTurnstile({
       secret: "turnstile-secret",
       token: undefined,
+      expectedHostname: "www.hkwtia.org",
+      expectedAction: "concierge",
       remoteIp: "203.0.113.10",
       fetchImpl,
     })).resolves.toBe(false);
@@ -172,6 +178,8 @@ describe("Concierge public request security", () => {
     await expect(verifyTurnstile({
       secret: "turnstile-secret",
       token: "proof",
+      expectedHostname: "www.hkwtia.org",
+      expectedAction: "concierge",
       remoteIp: "203.0.113.10",
       fetchImpl,
     })).resolves.toBe(false);
@@ -184,8 +192,45 @@ describe("Concierge public request security", () => {
     await expect(verifyTurnstile({
       secret: "turnstile-secret",
       token: "proof",
+      expectedHostname: "www.hkwtia.org",
+      expectedAction: "concierge",
       remoteIp: "203.0.113.10",
       fetchImpl,
+    })).resolves.toBe(false);
+  });
+
+  it("accepts a successful Turnstile response for the configured hostname and concierge action", async () => {
+    const fetchImpl = vi.fn(async () => Response.json({
+      success: true,
+      hostname: "www.hkwtia.org",
+      action: "concierge",
+    }));
+
+    await expect(verifyTurnstile({
+      secret: "fixture-secret",
+      token: "fixture-proof",
+      expectedHostname: "www.hkwtia.org",
+      expectedAction: "concierge",
+      fetchImpl,
+    })).resolves.toBe(true);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      expect.objectContaining({signal: expect.any(AbortSignal)}),
+    );
+  });
+
+  it.each([
+    {success: true, hostname: "www.hkwtia.org"},
+    {success: true, action: "concierge"},
+    {success: true, hostname: "other.example.test", action: "concierge"},
+    {success: true, hostname: "www.hkwtia.org", action: "contact"},
+  ])("rejects incomplete or mismatched verification metadata", async (result) => {
+    await expect(verifyTurnstile({
+      secret: "fixture-secret",
+      token: "fixture-proof",
+      expectedHostname: "www.hkwtia.org",
+      expectedAction: "concierge",
+      fetchImpl: vi.fn(async () => Response.json(result)),
     })).resolves.toBe(false);
   });
 });

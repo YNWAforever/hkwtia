@@ -102,6 +102,23 @@ afterEach(() => {
 });
 
 describe("ConciergeWidget", () => {
+  it("registers the concierge action when rendering Turnstile", async () => {
+    const renderChallenge = vi.fn(() => "widget-1");
+    vi.stubGlobal("turnstile", {
+      render: renderChallenge,
+      remove: vi.fn(),
+      reset: vi.fn(),
+    });
+
+    render(<ConciergeWidget locale="en" labels={labels} turnstileSiteKey="test-site-key" />);
+    await openWidget();
+
+    await waitFor(() => expect(renderChallenge).toHaveBeenCalledWith(
+      expect.any(HTMLElement),
+      expect.objectContaining({sitekey: "test-site-key", action: "concierge"}),
+    ));
+  });
+
   it("falls back to the native trigger after a no-payload event from the document body", async () => {
     render(widget());
     const launcher = screen.getByRole("button", {name: labels.launcher});

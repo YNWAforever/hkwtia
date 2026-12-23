@@ -223,6 +223,8 @@ describe("Concierge SSE route", () => {
     expect(verifyTurnstile).toHaveBeenCalledWith(expect.objectContaining({
       secret: "turnstile-secret",
       token: "client-token",
+      expectedHostname: "www.hkwtia.org",
+      expectedAction: "concierge",
     }));
   });
 
@@ -285,6 +287,7 @@ describe("Concierge SSE route", () => {
   it("loads only app and AI contracts for the production Concierge route", async () => {
     vi.resetModules();
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("APP_URL", "https://www.hkwtia.org");
     vi.stubEnv("CONCIERGE_COOKIE_SECRET", SECRET);
     // This test exercises a configured route factory, with a mocked provider service.
@@ -486,6 +489,7 @@ describe("owned Concierge feedback route", () => {
   it("loads only app and AI contracts for the production feedback route", async () => {
     vi.resetModules();
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("APP_URL", "https://www.hkwtia.org");
     vi.stubEnv("CONCIERGE_COOKIE_SECRET", SECRET);
     // This test exercises a configured route factory, with a mocked provider service.
