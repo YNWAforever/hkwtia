@@ -491,3 +491,21 @@ directory flags unchanged.
 - Local fixes, not yet deployed: profile save now keeps the stored preferred language,
   the empty tools page explains that no tools are configured, and the join confirmation
   no longer tells a signed-in member to sign in.
+
+## Signed-in member verification after PR #270
+
+Production deployment `dpl_HFGJFogtW8oMFkkudxBqUqJWeAtJ` is live on
+`https://hkwtia.vercel.app`. The in-app browser session is the verified QA member
+`d4864365-3030-4c11-bb3a-edd100f24351`.
+
+- `/zh/portal/tools` shows `目前尚未提供會員工具。`
+- `/portal/tools` shows `No member tools are available yet.`
+- `/zh/join/complete` shows `你的會籍已生效。請前往會員專區，並選擇第一個活動。`
+- `/join/complete` shows `Your membership is active. Open your member portal and pick a first event.`
+- Saving the Chinese profile left `profiles.locale` as `en` at `2026-12-23T21:02:15.299Z`.
+- Applications, billing, directory, events, documents, and registrations still load.
+- `/admin` still denies this member account.
+- The confirmation page still offers a Member login link while the member is signed in.
+  The follow-up change hides that link for a signed-in viewer.
+- Resend still lists only the verified `fimmick.com` domain. `AGENTS_ENABLED`,
+  `CRON_SECRET`, model keys, and Woztell credentials remain unset.

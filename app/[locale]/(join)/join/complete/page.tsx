@@ -86,6 +86,7 @@ export default async function CompletePage({params, searchParams}: Props) {
             events: t("nextSteps.events"),
           }}
           locale={locale}
+          signedIn={Boolean(actor)}
           variant={state.display === "review" ? "organisation" : "individual"}
         />
       )}
