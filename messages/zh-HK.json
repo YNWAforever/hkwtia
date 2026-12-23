@@ -1203,7 +1203,7 @@
     },
     "nextSteps": {
       "title": "下一步",
-      "individualLead": "你的會籍已生效。請登入，並選擇第一個活動。",
+      "individualLead": "你的會籍已生效。請前往會員專區，並選擇第一個活動。",
       "processingLead": "付款正在確認。會籍生效後即可使用這些連結。",
       "organisationLead": "如這宗申請需要人工例外處理，請電郵 contact@hkwtia.org。",
       "noPayment": "現時尚未收款。WTIA 會在審核後與你聯絡。",
@@ -2890,6 +2890,7 @@
     "tools": {
       "title": "你的會員工具",
       "description": "包含於你的會籍計劃的工具。",
+      "empty": "目前尚未提供會員工具。",
       "open": "開啟工具",
       "lockedTitle": "你的計劃未包含此工具",
       "includedWith": "包含於{plans}計劃",
