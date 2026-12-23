@@ -24,6 +24,12 @@ export function getAiReadiness(env: Environment = process.env): AiReadiness {
   if (Buffer.byteLength(secret, "utf8") < 32 || secret === env.NEON_AUTH_COOKIE_SECRET) {
     return {state: "misconfigured", code: "CONFIG_INVALID", missingKeys: ["CONCIERGE_COOKIE_SECRET"]};
   }
+  const turnstileKeys = ["TURNSTILE_SECRET", "TURNSTILE_SITE_KEY"] as const;
+  const turnstileMissing = turnstileKeys.filter((key) => !env[key]?.trim());
+  const production = env.NODE_ENV === "production" && env.VERCEL_ENV !== "preview";
+  if (turnstileMissing.length && (production || turnstileMissing.length !== turnstileKeys.length)) {
+    return {state: "misconfigured", code: "CONFIG_MISSING", missingKeys: turnstileMissing};
+  }
   try {
     // Keep the strict feature parser, including the independent cookie-secret checks.
     const parsed = parseAiEnv(env);
