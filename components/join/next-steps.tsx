@@ -26,7 +26,8 @@ export function JoinNextSteps({
   variant,
   labels,
   kitLinks = MEMBERSHIP_KIT_LINKS,
-}: Readonly<{locale: AppLocale; variant: Variant; labels: Labels; kitLinks?: MembershipKitLinks}>) {
+  signedIn = false,
+}: Readonly<{locale: AppLocale; variant: Variant; labels: Labels; kitLinks?: MembershipKitLinks; signedIn?: boolean}>) {
   const login = localizedPath(locale, "/member-login");
   const profile = localizedPath(locale, "/portal/profile");
   const events = localizedPath(locale, "/events");
@@ -41,7 +42,7 @@ export function JoinNextSteps({
       <ul className="mt-4 space-y-3">
         {welcomeKit ? <li><ExternalLink href={welcomeKit}>{labels.welcomeKit}</ExternalLink></li> : null}
         {associationKit ? <li><ExternalLink href={associationKit}>{labels.associationKit}</ExternalLink></li> : null}
-        <li><a className="text-link" href={login}>{labels.login}</a></li>
+        {signedIn ? null : <li><a className="text-link" href={login}>{labels.login}</a></li>}
         <li>
           <a className="text-link" href={profile}>{labels.whatsapp}</a>
           {whatsappCommunity ? <>{" "}<ExternalLink href={whatsappCommunity}>{labels.whatsappCommunity}</ExternalLink></> : null}

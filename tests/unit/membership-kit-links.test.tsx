@@ -94,6 +94,13 @@ describe("membership kit links", () => {
     expect(container.innerHTML).not.toContain("example.com");
   });
 
+  it("does not ask a signed-in member to log in again", () => {
+    render(<JoinNextSteps locale="en" variant="individual" labels={nextStepLabels} signedIn />);
+    expect(screen.queryByRole("link", {name: "Member login"})).toBeNull();
+    expect(screen.getByRole("link", {name: "WhatsApp opt-in on your profile"})).toHaveAttribute("href", "/portal/profile");
+    expect(screen.getByRole("link", {name: "Upcoming events"})).toHaveAttribute("href", "/events");
+  });
+
   it("renders a published join kit link and drops an example.com one", () => {
     render(
       <JoinNextSteps locale="en" variant="organisation" labels={nextStepLabels} kitLinks={publishedKits} />,
