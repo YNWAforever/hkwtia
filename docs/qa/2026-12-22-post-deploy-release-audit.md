@@ -509,3 +509,59 @@ Production deployment `dpl_HFGJFogtW8oMFkkudxBqUqJWeAtJ` is live on
   The follow-up change hides that link for a signed-in viewer.
 - Resend still lists only the verified `fimmick.com` domain. `AGENTS_ENABLED`,
   `CRON_SECRET`, model keys, and Woztell credentials remain unset.
+
+## PR #271 deployment and scoped scheduler configuration
+
+PR [#271](https://github.com/YNWAforever/hkwtia/pull/271) merged as main
+`a120a8886988e720828028733d7783934181c1ef` and was promoted from its ready main
+preview. Production now serves `dpl_8YNXnKsZ1bNU6FVnHScfZgQi98BY`, a redeploy of that build
+with the new scheduler environment.
+
+### Signed-in confirmation copy
+
+The QA member session was used again on `https://hkwtia.vercel.app`:
+
+- `/join/complete?membership_id=c9479a0a-6406-4781-9ed9-26b9d1a3c568` shows no
+  `Member login` link and keeps the activity lead, WhatsApp opt-in and events links.
+- `/zh/join/complete?...` likewise shows no `會員登入` link and keeps the Chinese lead.
+- The member tab was returned to `/portal` with the QA member still signed in.
+
+### Turnstile
+
+The Cloudflare account now has a second widget: `HKWTIA` on `hkwtia.vercel.app`
+(managed mode). `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET` are present in Vercel
+Production, and the contact page includes the public site key. The public concierge
+shows “Human verification” before sending. No challenge was completed in this pass.
+
+### Cloudflare worker
+
+A separate worker `hkwtia-automation` was deployed from `workers/` with source
+`a120a8886988e720828028733d7783934181c1ef`, `APP_URL=https://hkwtia.vercel.app`,
+`WORKER_REVISION` set to the same full commit and `WORKER_JOB_ALLOWLIST=rate-limit-cleanup`.
+`CRON_SECRET` is stored in Vercel Production and on the worker (value not recorded here).
+Vercel Production also has `WORKER_HEALTH_REVISION` set to the same commit and
+`WORKER_HEALTH_JOBS=rate-limit-cleanup`. The stale `hkwtia-m3-preview` worker was
+left unchanged (last deployment 2026-07-26).
+
+Two scheduled windows were observed:
+
+| UTC start | UTC finish | Outcome | Removed | Worker / web revision |
+|---|---|---|---|---|
+| 2026-12-24 03:20:30 | 03:20:33 | completed | 26 | `a120a888` / `a120a888` |
+| 2026-12-24 03:30:30 | 03:30:32 | completed | 0 | `a120a888` / `a120a888` |
+
+Both rows are in `job_health` with `last_succeeded_at` set and no error code; the matching
+`jobs` row for the 03:20 window is `completed` with one attempt. The job route exists and
+answers 405 to an unauthenticated GET. A manual authenticated POST probe was declined by
+the approval review and was not retried; the evidence above comes from the worker’s own
+scheduled runs.
+
+### Remaining owner configuration
+
+- Stripe still needs a valid live secret and publishable key, webhook secret, and the
+  Individual/Platinum price IDs. Paid checkout was not started.
+- Resend still has only the verified `fimmick.com` domain; no HKWTIA sender is configured.
+- Concierge generation remains disabled: `AGENTS_ENABLED`, model keys, and AI budgets are
+  unset. Only the safe `rate-limit-cleanup` job is enabled on the worker; effectful jobs
+  remain outside the allowlist pending provider credentials and policy approval.
+- Woztell credentials and approved templates remain unset.
