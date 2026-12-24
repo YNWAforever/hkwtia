@@ -565,3 +565,41 @@ scheduled runs.
   unset. Only the safe `rate-limit-cleanup` job is enabled on the worker; effectful jobs
   remain outside the allowlist pending provider credentials and policy approval.
 - Woztell credentials and approved templates remain unset.
+
+## Safe worker jobs enabled
+
+On 2026-12-24 the `hkwtia-automation` worker was redeployed with the narrower
+allowlist `rate-limit-cleanup,aiops-metrics,engagement-score` (version
+`e0454fe0-e27f-4bcd-97fd-8d6e76a6a3c4`, source revision `a120a888`) and
+`AUDIT_METRICS_ENABLED=true`. `WORKER_HEALTH_JOBS` in Vercel Production was set to
+the same three jobs and production was redeployed as `dpl_5jYF7qeNZshQULzfJcjD9DtQh6m8`
+(`https://hkwtia-anjwvnnyp-ynwaforevers-projects.vercel.app`). Homepages returned
+200 after the switch.
+
+Observed receipts:
+
+| Job | Schedule | Latest receipt (UTC) | Result |
+|---|---|---|---|
+| `rate-limit-cleanup` | every 10 min | 18:00:30–18:00:32 | completed; 0 removed |
+| `aiops-metrics` | hourly | 18:00:02–18:00:05 | completed; materialized view refreshed |
+| `engagement-score` | daily 18:00 | 18:00:46–18:00:49 | completed; scanned 6, skipped 0, upserted 6 |
+
+Between 04:30 and 18:00 UTC the `jobs` table recorded 14 completed `aiops-metrics`
+runs, 82 completed `rate-limit-cleanup` runs, one completed `engagement-score` run
+and no failed or uncertain runs. `engagement_scores` now holds six scored rows.
+Every receipt carries worker revision `a120a888` and web revision `a120a888`.
+
+### Deliberately not enabled
+
+- `chat-retention` can delete or redact conversation and message rows older than 12
+  months. Production currently has zero conversations and zero messages, but the
+  allowlist change including it was declined by the approval review and was not
+  retried. It needs explicit owner approval for the retention scope.
+- `approvals-expirer` expires pending approvals older than 72 hours (0 pending today).
+- `renewal-runner` enrolls renewal journey steps (no membership has a billing period
+  end today).
+- `event-cancellation-refunds` needs valid Stripe credentials; email, WhatsApp and AI
+  jobs need the providers listed above; flag-gated jobs remain disabled by their
+  flags.
+- All jobs outside the allowlist stay uninvoked by the worker and are not reported as
+  enabled.
