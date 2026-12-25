@@ -603,3 +603,43 @@ Every receipt carries worker revision `a120a888` and web revision `a120a888`.
   flags.
 - All jobs outside the allowlist stay uninvoked by the worker and are not reported as
   enabled.
+
+## Five safe worker jobs verified — 2026-12-24/25 UTC
+
+The operator then asked to enable the remaining safe jobs. The allowlist was widened to
+`rate-limit-cleanup,aiops-metrics,engagement-score,approvals-expirer,renewal-runner`
+(worker version `a08533c1-9107-4d3b-a57b-27565a79c95f`, source revision `a120a888`).
+Vercel Production `WORKER_HEALTH_JOBS` was set to the same five jobs and production was
+redeployed as `dpl_4sU6hNqoUdcnwMgx4VN11sbphR3d`
+(`https://hkwtia-hc145uzeb-ynwaforevers-projects.vercel.app`).
+
+Observed receipts (worker and web revision `a120a888` on every row):
+
+| Job | First verified window (UTC) | Outcome | Counters |
+|---|---|---|---|
+| `approvals-expirer` | 2026-12-24 19:00:03–19:00:05 | completed | scanned 0, expired 0, skipped 0 |
+| `renewal-runner` | 2026-12-25 02:00:37–02:00:38 | completed | scanned 0, skipped 0, createdSteps 0, existingSteps 0 |
+| `aiops-metrics` | hourly | completed | 22 runs in the 24 h to 02:01 UTC |
+| `engagement-score` | 2026-12-24 18:00:46–18:00:49 | completed | scanned 6, skipped 0 |
+| `rate-limit-cleanup` | every 10 min | completed | 137 runs in the 24 h to 02:01 UTC |
+
+The signed-in staff view of `/zh/admin/automations` was refreshed after the redeploy.
+The five enabled jobs each showed `健康` / `已核實完成` (Healthy / Verified complete) with
+worker version `a120a8886988`. The other thirteen rows showed `已停用` (Disabled,
+`配置已停用此工作`). The panel also showed nine due and nine upcoming journey steps, with
+zero failed or processing jobs.
+
+### Still disabled
+
+- `chat-retention` remains off: it can delete or redact conversation and message rows
+  older than 12 months and needs the operator's explicit approval for that scope.
+- `journey-runner` remains off because it reads the missing `RESEND_API_KEY` and
+  `EMAIL_FROM`; the nine due onboarding journey steps cannot be attempted until a
+  sender is configured.
+- `approvals-expirer` and `renewal-runner` are now enabled as above; all flag-gated
+  and provider-dependent jobs (`whatsapp-send-queue`, `event-notifications`,
+  `event-cancellation-refunds`, `showcase-lead-emails`, `ticket-emails`,
+  `admin-batches`, `membership-grant-expiry`, `member-import-retention`,
+  `retention-analyst`, `board-reporter`, `lead-reminders`) stay disabled.
+- Provider credentials remain unchanged: Stripe, Resend, AI and Woztell still require
+  owner-supplied live values.
